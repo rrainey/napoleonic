@@ -1,46 +1,44 @@
 # napoleonic
 
-Research and design notes for Napoleonic-era board-game scenarios, complementing the Waterloo-scale game in [`naw`](https://github.com/rrainey/naw).
+An MIT-licensed historical Napoleonic hex-and-counter wargame engine, human-playable web UI, and recursive self-improvement (RSI) player evolution platform — beginning with **The Battle of Austerlitz (2 December 1805)**.
 
-## Selection criteria
+This project extends the ruleset and RSI research methodology developed in [`naw`](https://github.com/rrainey/naw) (*Napoleon at Waterloo*) onto a larger, multi-sector operational-tactical battlefield featuring terrain elevation, impassable hex-side streams with bridges, engine-tracked echelon demoralization (Formation Cohesion), lines of communication, and campaign-level victory conditions.
 
-Candidate battles were screened against four conditions:
+## Quickstart
 
-1. Well-understood order of battle for all sides from historical records.
-2. Core outcome settled in a single day's fighting.
-3. Combined strength within ±30% of Waterloo's ~190,000 combatants (~133k – 247k).
-4. Preference for battles where significant maneuver was required for victory by one or both sides.
+```bash
+npm install
+npm test                # Run engine, sim, and RSI test suites
+npm run dev             # Launch the human-playable web UI (http://localhost:3000)
+npm run sim:baseline    # Run Phase 00 baseline balance & matchup evaluation
+```
 
-## Scenario shortlist
+Regenerate the Austerlitz map, 07:00 setup, counters, and engine scenario JSON from the cartographic source scripts:
 
-| # | Battle | Date | Combined strength | Movement character |
-|---|---|---|---:|---|
-| 1 | **Austerlitz** | 2 Dec 1805 | ~153,000 | Allied wheel off the Pratzen, Soult's counter-thrust up the plateau, Davout's forced march. |
-| 2 | **Jena** | 14 Oct 1806 | ~149,000 | French deployment out of the Landgrafenberg defile, Prussian lateral shifts. |
-| 3 | **Friedland** | 14 Jun 1807 | ~140,000 | Ney's grand wheel pinning Bennigsen against the Alle bend. |
-| 4 | **Borodino** | 7 Sep 1812 | ~250,000 | At the upper edge of the band; mostly frontal attritional grind. |
-| 5 | **Lützen (Gross-Görschen)** | 2 May 1813 | ~151,000 | Meeting engagement; French pivot from marching column. |
-| 6 | **Katzbach** | 26 Aug 1813 | ~160,000 | Blücher's crossing of the Neisse and envelopment of Macdonald in a rainstorm. |
-| 7 | **Dennewitz** | 6 Sep 1813 | ~138,000 | Ney's uncoordinated attack columns vs. Bülow/Tauentzien converging from the north. |
-| 8 | **Vitoria** | 21 Jun 1813 | ~144,000 | Wellington's four converging columns across a wide front. |
-| 9 | **La Rothière** | 1 Feb 1814 | ~155,000 | Allied concentric attack in snow; Napoleon's fighting withdrawal through Brienne. |
-| 10 | **Ligny** | 16 Jun 1815 | ~147,000 | Napoleon's fix-and-punch against Blücher; the d'Erlon phantom march. |
+```bash
+npm run map:austerlitz
+```
 
-### Borderline / notable exclusions
+## Architecture
 
-- **Salamanca (22 Jul 1812)** — ~99,000 combined, ~48% below the Waterloo baseline, so it fails the size test, but arguably the era's best pure-maneuver battle (Wellington's oblique pounce on Marmont's overextended left). Included as a variety scenario despite failing criterion 3.
-- **Wagram, Eylau, Aspern-Essling, Bautzen, Dresden, Hanau, Laon** — meet scale and OOB criteria but were fought over two days.
-- **Marengo, Eckmühl, Quatre Bras, Craonne** — single-day and well-documented but below the 133k floor.
+| Workspace | Role |
+|---|---|
+| [`packages/engine`](packages/engine) | Single pure TypeScript rules referee (zero Node/DB/UI dependencies). Owns hex geometry, elevation, streams/bridges, LoC, Formation Cohesion, CRT, legal actions, and live Victory Point scoring. |
+| [`packages/sim`](packages/sim) | Synchronous headless rollout runner, paired-seed statistical evaluator (Wilson CIs, McNemar), frozen opponent archive, and baseline AI policies. Imports `@napoleonic/engine` directly with no duplicate rules code. |
+| [`packages/rsi`](packages/rsi) | Parallel French & Allied player-evolution harness against locked, versioned rules packs (`austerlitz-v1.0`) and held-out seed/opponent gates. |
+| [`web`](web) | Next.js + Mantine human-playable interface with SVG hex board, objective hex markers, live Victory Conditions & Cohesion panel, CRT odds breakdown, SQLite game journal, and replay scrubbing. |
 
-## Prototype targets
+## Documentation
 
-Three battles have OOB reference docs drafted in [`docs/`](docs/):
+- **Rules:** [`docs/rules/austerlitz.md`](docs/rules/austerlitz.md) — Canonical Austerlitz `v1.0` rules (including scale basis, terrain height, Formation Cohesion, and campaign victory conditions).
+- **Architecture:** [`docs/architecture/overview.md`](docs/architecture/overview.md) — Engine referee boundary, scenario-pack schema, and RSI containment model.
+- **Scenarios:**
+  - [`docs/scenarios/austerlitz/`](docs/scenarios/austerlitz/README.md) — Map design, cardboard OOB, 07:00 setup, print SVGs, and cartographic provenance.
+  - [`docs/scenarios/map-principles.md`](docs/scenarios/map-principles.md) — Historical source hierarchy for all maps.
+  - [`docs/scenarios/candidates/`](docs/scenarios/candidates/) — Future candidate OOBs (Salamanca, Vitoria, Wagram, Raab) and retained Ligny reference (`docs/scenarios/ligny/`).
+- **Research:** [`docs/research/reports/`](docs/research/reports/) — Combined arms evidence, RSI architecture tradeoffs, and phased scope / league play analysis.
+- **AI Evolution Ledger:** [`evolution/README.md`](evolution/README.md) — Phase-by-phase documentation of baseline players, parallel French/Allied RSI experiments, matchup matrices, and promoted artifacts.
 
-- [Austerlitz](docs/oob-austerlitz.md) — canonical maneuver, near-perfect OOB.
-- [Vitoria](docs/oob-vitoria.md) — converging columns force real movement decisions.
-- [Ligny](docs/oob-ligny.md) — natural companion to the Waterloo scenario in `naw`; shared campaign, shared unit graphics.
-- [Salamanca](docs/oob-salamanca.md) — variety scenario; smaller counter-count, punish-the-mistake structure.
+## License
 
-## Source reconciliation
-
-Unit strengths and brigade compositions in the OOB docs are drawn from standard secondary sources (Bowden, Oman, Fortescue, Hofschröer, Muir, Nafziger, Smith, Chandler, Duffy). Inter-source variance at brigade level is 5–10%. Before any doc is used to build a published scenario, reconcile against a **single chosen authority**; each doc names the sources it drew from.
+MIT — see [`LICENSE`](LICENSE).

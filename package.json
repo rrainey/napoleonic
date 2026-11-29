@@ -1,0 +1,26 @@
+{
+  "name": "napoleonic",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Historical Napoleonic hex-and-counter wargame engine, playable web UI, and documented RSI player evolution platform (starting with Austerlitz, 2 December 1805).",
+  "workspaces": [
+    "packages/*",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "test": "npm --workspace @napoleonic/engine run test && npm --workspace @napoleonic/sim run test && npm --workspace @napoleonic/rsi run test",
+    "test:engine": "npm --workspace @napoleonic/engine run test",
+    "test:sim": "npm --workspace @napoleonic/sim run test",
+    "test:rsi": "npm --workspace @napoleonic/rsi run test",
+    "typecheck": "npm --workspace @napoleonic/engine run typecheck && npm --workspace @napoleonic/sim run typecheck && npm --workspace @napoleonic/rsi run typecheck",
+    "sim:baseline": "npm --workspace @napoleonic/sim run baseline",
+    "rsi:run": "npm --workspace @napoleonic/rsi run evolve",
+    "map:austerlitz": "python3 scripts/generate-austerlitz-map.py && python3 scripts/generate-austerlitz-setup.py && python3 scripts/generate-austerlitz-counters.py"
+  }
+}

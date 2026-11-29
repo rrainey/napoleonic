@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140mm" height="102mm" viewBox="0 0 140 102">
+<rect width="140" height="102" fill="#f7f1e6"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1a1a1a"/></marker></defs>
+<polygon points="28,26.39 22,36.78 10,36.78 4,26.39 10,16 22,16" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="28,47.18 22,57.57 10,57.57 4,47.18 10,36.78 22,36.78" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="28,67.96 22,78.35 10,78.35 4,67.96 10,57.57 22,57.57" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46,16 40,26.39 28,26.39 22,16 28,5.61 40,5.61" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46,36.78 40,47.18 28,47.18 22,36.78 28,26.39 40,26.39" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46,57.57 40,67.96 28,67.96 22,57.57 28,47.18 40,47.18" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="64,26.39 58,36.78 46,36.78 40,26.39 46,16 58,16" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="64,47.18 58,57.57 46,57.57 40,47.18 46,36.78 58,36.78" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="64,67.96 58,78.35 46,78.35 40,67.96 46,57.57 58,57.57" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="82,16 76,26.39 64,26.39 58,16 64,5.61 76,5.61" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="82,36.78 76,47.18 64,47.18 58,36.78 64,26.39 76,26.39" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="82,57.57 76,67.96 64,67.96 58,57.57 64,47.18 76,47.18" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<rect x="27.4" y="32.58" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="34" y="35.73" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="28.5" y="39.73" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">5</text>
+<text x="39.5" y="39.73" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="45.4" y="42.98" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="52" y="46.13" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="46.5" y="50.13" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<text x="57.5" y="50.13" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<line x1="40.2" y1="35.28" x2="45.8" y2="45.68" stroke="#1a1a1a" stroke-width="0.55" marker-end="url(#arrow)"/>
+<text x="8" y="8" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.6" font-weight="700" fill="#1a1a1a">Figure 2. One unit attacks one adjacent unit.</text>
+<text x="8" y="84" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Attack strength 5. Defense strength 4. The hexes are the same elevation.</text>
+<text x="8" y="89" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Not a building or a woods-road hex, so the defense is not doubled.</text>
+<text x="8" y="94" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Ratio 5 to 4. The column is 1-1. Ratios round in favor of the defender.</text>
+</svg>

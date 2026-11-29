@@ -1,0 +1,578 @@
+"use client";
+
+import React, { useMemo } from "react";
+import {
+  DIRECTIONS,
+  hexCol,
+  hexRow,
+  neighborInDir,
+  type GameState,
+  type HexDef,
+  type HexId,
+  type ScenarioIndex,
+  type UnitState,
+} from "@napoleonic/engine";
+
+const HEX_R = 24;
+const SQRT3 = Math.sqrt(3);
+const PAD_X = 34;
+const PAD_Y = 34;
+
+function hexCenter(col: number, row: number): [number, number] {
+  const x = PAD_X + HEX_R * 1.5 * (col - 1) + HEX_R;
+  const y = PAD_Y + HEX_R * SQRT3 * (row - 1 + 0.5 * (1 - (col & 1))) + HEX_R;
+  return [x, y];
+}
+
+function hexVertices(cx: number, cy: number): Array<[number, number]> {
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 180) * (60 * i);
+    pts.push([cx + HEX_R * Math.cos(a), cy + HEX_R * Math.sin(a)]);
+  }
+  return pts;
+}
+
+function hexPointsStr(cx: number, cy: number): string {
+  return hexVertices(cx, cy)
+    .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
+    .join(" ");
+}
+
+const DIR_EDGE_VERTS: Record<string, [number, number]> = {
+  SE: [0, 1],
+  S: [1, 2],
+  SW: [2, 3],
+  NW: [3, 4],
+  N: [4, 5],
+  NE: [5, 0],
+};
+
+function hexFill(h: HexDef): string {
+  if (h.terrain === "pond") return "#9ebfd4";
+  if (h.terrain === "walled") return "#c5d2a4";
+  if (h.terrain === "woods" || h.terrain === "woods-road") return "#7eae72";
+  if (h.elevation === "crest") return "#e4d7a8";
+  if (h.elevation === "shoulder") return "#efe4c4";
+  return "#f7f1e6";
+}
+
+function unitColors(nationality: string): { bg: string; fg: string } {
+  if (nationality === "french") return { bg: "#1B4F9C", fg: "#FFFFFF" };
+  if (nationality === "austrian") return { bg: "#F2C200", fg: "#1A1A1A" };
+  return { bg: "#16613C", fg: "#FFFFFF" };
+}
+
+export interface HexBoardProps {
+  state: GameState;
+  index: ScenarioIndex;
+  selectedUnitId: string | null;
+  reachableCosts: Map<HexId, number>;
+  selectedAttackerIds: string[];
+  selectedBombardIds: string[];
+  selectedDefenderIds: string[];
+  advanceHexes: Set<HexId>;
+  showVcOverlays: boolean;
+  showWestBank: boolean;
+  showHexIds: boolean;
+  onHexClick: (hexId: HexId) => void;
+  onUnitClick: (unitId: string, hexId: HexId) => void;
+}
+
+export function HexBoard({
+  state,
+  index,
+  selectedUnitId,
+  reachableCosts,
+  selectedAttackerIds,
+  selectedBombardIds,
+  selectedDefenderIds,
+  advanceHexes,
+  showVcOverlays,
+  showWestBank,
+  showHexIds,
+  onHexClick,
+  onUnitClick,
+}: HexBoardProps) {
+  const { cols, rows } = index.pack;
+  const width = Math.ceil(PAD_X * 2 + HEX_R * 1.5 * (cols - 1) + HEX_R * 2);
+  const height = Math.ceil(PAD_Y * 2 + HEX_R * SQRT3 * (rows + 0.5) + HEX_R);
+
+  const unitByHex = useMemo(() => {
+    const map = new Map<HexId, UnitState>();
+    for (const u of state.units) {
+      if (!u.eliminated && !u.offMap && u.hex !== null) {
+        map.set(u.hex, u);
+      }
+    }
+    return map;
+  }, [state.units]);
+
+  // Precompute road segments and stream edge coordinates once per scenario
+  const { roadSegments, streamSegments, bridgeDots } = useMemo(() => {
+    const rSegs: Array<[number, number, number, number]> = [];
+    const seenRoads = new Set<string>();
+    for (const h of index.pack.hexes) {
+      if (!h.roadNeighbors) continue;
+      const [x1, y1] = hexCenter(h.col, h.row);
+      for (const nb of h.roadNeighbors) {
+        const key = h.id < nb ? `${h.id}:${nb}` : `${nb}:${h.id}`;
+        if (seenRoads.has(key)) continue;
+        seenRoads.add(key);
+        const nbDef = index.hexById.get(nb);
+        if (!nbDef) continue;
+        const [x2, y2] = hexCenter(nbDef.col, nbDef.row);
+        rSegs.push([x1, y1, x2, y2]);
+      }
+    }
+
+    const sSegs: Array<{ x1: number; y1: number; x2: number; y2: number; stream: string }> = [];
+    const bDots: Array<{ mx: number; my: number; name?: string }> = [];
+
+    for (const se of index.pack.streamEdges) {
+      const c = hexCol(se.from);
+      const r = hexRow(se.from);
+      let matchedDir: string | null = null;
+      for (const dir of DIRECTIONS) {
+        if (neighborInDir(se.from, dir, cols, rows) === se.to) {
+          matchedDir = dir;
+          break;
+        }
+      }
+      if (!matchedDir) continue;
+      const [cx, cy] = hexCenter(c, r);
+      const verts = hexVertices(cx, cy);
+      const [va, vb] = DIR_EDGE_VERTS[matchedDir]!;
+      const [x1, y1] = verts[va]!;
+      const [x2, y2] = verts[vb]!;
+      sSegs.push({ x1, y1, x2, y2, stream: se.stream });
+      if (se.crossing === "bridge") {
+        bDots.push({ mx: (x1 + x2) / 2, my: (y1 + y2) / 2, name: se.crossingName });
+      }
+    }
+
+    return { roadSegments: rSegs, streamSegments: sSegs, bridgeDots: bDots };
+  }, [index, cols, rows]);
+
+  const attSet = useMemo(() => new Set(selectedAttackerIds), [selectedAttackerIds]);
+  const bombSet = useMemo(() => new Set(selectedBombardIds), [selectedBombardIds]);
+  const defSet = useMemo(() => new Set(selectedDefenderIds), [selectedDefenderIds]);
+
+  const counterSide = HEX_R * 1.18;
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        overflow: "auto",
+        background: "#efe8da",
+        borderRadius: 6,
+        border: "1px solid #d4cab8",
+      }}
+    >
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        style={{ width: "100%", minWidth: 960, height: "auto", display: "block" }}
+      >
+        <rect x={0} y={0} width={width} height={height} fill="#f7f1e6" />
+
+        {/* Base hexes */}
+        <g id="hexes">
+          {index.pack.hexes.map((h) => {
+            const [cx, cy] = hexCenter(h.col, h.row);
+            const pts = hexPointsStr(cx, cy);
+            const reachCost = reachableCosts.get(h.id);
+            const isAdv = advanceHexes.has(h.id);
+            const isWestBank = showWestBank && h.westBankGoldbach;
+
+            return (
+              <g
+                key={h.id}
+                onClick={() => onHexClick(h.id)}
+                style={{ cursor: reachCost !== undefined || isAdv ? "pointer" : "default" }}
+              >
+                <polygon
+                  points={pts}
+                  fill={hexFill(h)}
+                  stroke="#9a907f"
+                  strokeWidth={0.65}
+                />
+                {isWestBank && (
+                  <polygon
+                    points={pts}
+                    fill="#3b82f6"
+                    fillOpacity={0.09}
+                    pointerEvents="none"
+                  />
+                )}
+                {h.terrain === "building" && (
+                  <rect
+                    x={cx - 6}
+                    y={cy - 4}
+                    width={12}
+                    height={8}
+                    fill="#2b3a4a"
+                    opacity={0.75}
+                    rx={1}
+                    pointerEvents="none"
+                  />
+                )}
+                {h.terrain === "walled" && (
+                  <rect
+                    x={cx - 8}
+                    y={cy - 9}
+                    width={16}
+                    height={18}
+                    fill="none"
+                    stroke="#2f4f2f"
+                    strokeWidth={1.8}
+                    pointerEvents="none"
+                  />
+                )}
+                {h.terrain === "fortified" && (
+                  <polygon
+                    points={`${cx},${cy - 9} ${cx + 9},${cy + 6} ${cx - 9},${cy + 6}`}
+                    fill="none"
+                    stroke="#7c2d12"
+                    strokeWidth={1.8}
+                    pointerEvents="none"
+                  />
+                )}
+                {reachCost !== undefined && (
+                  <>
+                    <polygon
+                      points={pts}
+                      fill={reachCost >= 2 ? "#f59e0b" : "#22c55e"}
+                      fillOpacity={0.28}
+                      stroke={reachCost >= 2 ? "#b45309" : "#15803d"}
+                      strokeWidth={1.6}
+                    />
+                    <text
+                      x={cx}
+                      y={cy + 4}
+                      textAnchor="middle"
+                      fontSize={10}
+                      fontWeight={700}
+                      fill="#14532d"
+                      pointerEvents="none"
+                    >
+                      {reachCost}
+                    </text>
+                  </>
+                )}
+                {isAdv && (
+                  <polygon
+                    points={pts}
+                    fill="#2563eb"
+                    fillOpacity={0.32}
+                    stroke="#1d4ed8"
+                    strokeWidth={2.2}
+                  />
+                )}
+                {showHexIds && (
+                  <text
+                    x={cx}
+                    y={cy - HEX_R * 0.56}
+                    textAnchor="middle"
+                    fontSize={6.2}
+                    fill="#8a8172"
+                    pointerEvents="none"
+                  >
+                    {String(h.id).padStart(4, "0")}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Roads */}
+        <g id="roads" stroke="#8a5a2b" strokeWidth={2.8} strokeLinecap="round" opacity={0.85} pointerEvents="none">
+          {roadSegments.map(([x1, y1, x2, y2], i) => (
+            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />
+          ))}
+        </g>
+
+        {/* Streams */}
+        <g id="streams" stroke="#2a6fbf" strokeWidth={3.8} strokeLinecap="round" pointerEvents="none">
+          {streamSegments.map((s, i) => (
+            <line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />
+          ))}
+        </g>
+
+        {/* Bridges */}
+        <g id="bridges" pointerEvents="none">
+          {bridgeDots.map((b, i) => (
+            <circle
+              key={i}
+              cx={b.mx}
+              cy={b.my}
+              r={4.6}
+              fill="#ffffff"
+              stroke="#1a1a1a"
+              strokeWidth={1.4}
+            />
+          ))}
+        </g>
+
+        {/* VC Objective Hex Overlays */}
+        {showVcOverlays && (
+          <g id="vc-markers" pointerEvents="none">
+            {index.pack.hexes
+              .filter((h) => h.objectiveTag !== undefined)
+              .map((h) => {
+                const [cx, cy] = hexCenter(h.col, h.row);
+                const owner = state.objectiveControl[h.id];
+                const ringColor =
+                  h.objectiveTag === "pratzen"
+                    ? "#d97706"
+                    : h.objectiveTag === "allied_obj"
+                      ? "#dc2626"
+                      : "#1d4ed8";
+                const tagText =
+                  h.objectiveTag === "pratzen"
+                    ? "★ PRATZEN"
+                    : h.objectiveTag === "allied_obj"
+                      ? "◆ AL OBJ"
+                      : "◆ FR OBJ";
+                return (
+                  <g key={`vc-${h.id}`}>
+                    <polygon
+                      points={hexPointsStr(cx, cy)}
+                      fill="none"
+                      stroke={ringColor}
+                      strokeWidth={2.6}
+                      strokeDasharray={h.objectiveTag === "pratzen" ? undefined : "4 2"}
+                    />
+                    <rect
+                      x={cx - 21}
+                      y={cy - HEX_R - 5}
+                      width={42}
+                      height={11}
+                      rx={3}
+                      fill={owner === "french" ? "#1B4F9C" : "#b91c1c"}
+                      stroke="#ffffff"
+                      strokeWidth={0.8}
+                    />
+                    <text
+                      x={cx}
+                      y={cy - HEX_R + 3}
+                      textAnchor="middle"
+                      fontSize={6.5}
+                      fontWeight={700}
+                      fill="#ffffff"
+                    >
+                      {tagText}
+                    </text>
+                  </g>
+                );
+              })}
+          </g>
+        )}
+
+        {/* Place Labels */}
+        <g id="place-labels" pointerEvents="none">
+          {index.pack.hexes
+            .filter((h) => Boolean(h.label))
+            .map((h) => {
+              const [cx, cy] = hexCenter(h.col, h.row);
+              const occupied = unitByHex.has(h.id);
+              return (
+                <text
+                  key={`lbl-${h.id}`}
+                  x={cx}
+                  y={occupied ? cy + HEX_R * 0.92 : cy + 12}
+                  textAnchor="middle"
+                  fontSize={7.5}
+                  fontWeight={700}
+                  fill="#2a241c"
+                  stroke="#f7f1e6"
+                  strokeWidth={2.2}
+                  paintOrder="stroke"
+                >
+                  {h.label}
+                </text>
+              );
+            })}
+        </g>
+
+        {/* Entry Hex Markers */}
+        <g id="entry-markers" pointerEvents="none">
+          {[
+            { hex: 127, text: "T2 Friant" },
+            { hex: 108, text: "T3 Bernad." },
+          ].map((e) => {
+            const [cx, cy] = hexCenter(hexCol(e.hex), hexRow(e.hex));
+            return (
+              <g key={e.hex}>
+                <circle cx={cx - HEX_R * 0.7} cy={cy} r={3.5} fill="#1B4F9C" />
+                <text
+                  x={cx - HEX_R * 0.7}
+                  y={cy - 6}
+                  textAnchor="start"
+                  fontSize={7}
+                  fontWeight={700}
+                  fill="#1B4F9C"
+                  stroke="#f7f1e6"
+                  strokeWidth={2}
+                  paintOrder="stroke"
+                >
+                  {e.text}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Units */}
+        <g id="units">
+          {state.units
+            .filter((u) => !u.eliminated && !u.offMap && u.hex !== null)
+            .map((u) => {
+              const uDef = index.unitDefById.get(u.id)!;
+              const pDef = index.parentDefById.get(uDef.parentId)!;
+              const pSt = state.parents[uDef.parentId]!;
+              const [cx, cy] = hexCenter(hexCol(u.hex!), hexRow(u.hex!));
+              const { bg, fg } = unitColors(uDef.nationality);
+              const x = cx - counterSide / 2;
+              const y = cy - counterSide / 2;
+              const isSelected = selectedUnitId === u.id;
+              const isAtt = attSet.has(u.id);
+              const isBomb = bombSet.has(u.id);
+              const isDef = defSet.has(u.id);
+              const ring = isSelected
+                ? "#facc15"
+                : isAtt
+                  ? "#38bdf8"
+                  : isBomb
+                    ? "#c084fc"
+                    : isDef
+                      ? "#ef4444"
+                      : null;
+
+              const fw = counterSide * 0.46;
+              const fh = counterSide * 0.25;
+              const fx = x + (counterSide - fw) / 2;
+              const fy = y + counterSide * 0.16;
+
+              return (
+                <g
+                  key={u.id}
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    onUnitClick(u.id, u.hex!);
+                  }}
+                  style={{ cursor: "pointer" }}
+                >
+                  {ring && (
+                    <rect
+                      x={x - 2.5}
+                      y={y - 2.5}
+                      width={counterSide + 5}
+                      height={counterSide + 5}
+                      rx={3}
+                      fill="none"
+                      stroke={ring}
+                      strokeWidth={2.8}
+                    />
+                  )}
+                  <rect
+                    x={x}
+                    y={y}
+                    width={counterSide}
+                    height={counterSide}
+                    rx={2}
+                    fill={bg}
+                    stroke="#111111"
+                    strokeWidth={1.1}
+                    opacity={u.hasAttacked ? 0.72 : 1}
+                  />
+                  {/* NATO frame */}
+                  <rect
+                    x={fx}
+                    y={fy}
+                    width={fw}
+                    height={fh}
+                    fill="none"
+                    stroke={fg}
+                    strokeWidth={1}
+                  />
+                  {uDef.type === "infantry" && (
+                    <>
+                      <line x1={fx} y1={fy} x2={fx + fw} y2={fy + fh} stroke={fg} strokeWidth={1} />
+                      <line x1={fx} y1={fy + fh} x2={fx + fw} y2={fy} stroke={fg} strokeWidth={1} />
+                    </>
+                  )}
+                  {uDef.type === "cavalry" && (
+                    <line x1={fx} y1={fy + fh} x2={fx + fw} y2={fy} stroke={fg} strokeWidth={1.1} />
+                  )}
+                  {uDef.type === "artillery" && (
+                    <circle cx={fx + fw / 2} cy={fy + fh / 2} r={2.2} fill={fg} />
+                  )}
+                  <text
+                    x={cx}
+                    y={y + counterSide * 0.61}
+                    textAnchor="middle"
+                    fontSize={5.8}
+                    fontWeight={700}
+                    fill={fg}
+                  >
+                    {uDef.designation.slice(0, 9)}
+                  </text>
+                  <text
+                    x={cx}
+                    y={y + counterSide * 0.76}
+                    textAnchor="middle"
+                    fontSize={4.8}
+                    fill={fg}
+                    opacity={0.85}
+                  >
+                    {pDef.shortLabel}
+                  </text>
+                  <text
+                    x={x + 2.4}
+                    y={y + counterSide - 2}
+                    textAnchor="start"
+                    fontSize={7.2}
+                    fontWeight={800}
+                    fill={fg}
+                  >
+                    {uDef.combatStrength}
+                  </text>
+                  <text
+                    x={x + counterSide - 2.4}
+                    y={y + counterSide - 2}
+                    textAnchor="end"
+                    fontSize={7.2}
+                    fontWeight={800}
+                    fill={fg}
+                  >
+                    {uDef.movementAllowance - u.mpSpent}
+                  </text>
+
+                  {/* Demoralized / Isolated status pips */}
+                  {pSt.demoralized && (
+                    <g>
+                      <circle cx={x + counterSide} cy={y} r={5.2} fill="#dc2626" stroke="#fff" strokeWidth={0.8} />
+                      <text x={x + counterSide} y={y + 2.4} textAnchor="middle" fontSize={7} fontWeight={800} fill="#fff">
+                        !
+                      </text>
+                    </g>
+                  )}
+                  {pSt.isolated && (
+                    <g>
+                      <circle cx={x} cy={y} r={5.2} fill="#ea580c" stroke="#fff" strokeWidth={0.8} />
+                      <text x={x} y={y + 2.3} textAnchor="middle" fontSize={6.5} fontWeight={800} fill="#fff">
+                        ⊘
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+        </g>
+      </svg>
+    </div>
+  );
+}

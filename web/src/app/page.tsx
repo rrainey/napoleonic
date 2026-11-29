@@ -1,0 +1,172 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Badge,
+  Button,
+  Card,
+  Container,
+  Divider,
+  Group,
+  NumberInput,
+  Paper,
+  SegmentedControl,
+  Select,
+  SimpleGrid,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
+import { AUSTERLITZ_PACK } from "@napoleonic/engine";
+
+type PlayMode = "human_human" | "human_french" | "human_allied" | "ai_ai";
+
+const AI_POLICIES = [
+  { value: "tactical-v0", label: "Tactical v0 (Phase 00 Baseline)" },
+  { value: "greedy-ev", label: "Greedy EV (1-ply Combat)" },
+  { value: "random-legal", label: "Random Legal (Floor)" },
+];
+
+export default function HomePage() {
+  const router = useRouter();
+  const [mode, setMode] = useState<PlayMode>("human_french");
+  const [frenchPolicy, setFrenchPolicy] = useState<string>("tactical-v0");
+  const [alliedPolicy, setAlliedPolicy] = useState<string>("tactical-v0");
+  const [seed, setSeed] = useState<number>(1805);
+
+  const launch = () => {
+    const params = new URLSearchParams({
+      scenario: "austerlitz",
+      mode,
+      seed: String(seed || 1805),
+      frAi: frenchPolicy,
+      alAi: alliedPolicy,
+    });
+    router.push(`/play?${params.toString()}`);
+  };
+
+  return (
+    <Container size="md" py="xl">
+      <Stack gap="lg">
+        <Group justify="space-between" align="flex-end">
+          <div>
+            <Group gap="xs" mb={4}>
+              <Badge color="indigo" variant="filled">
+                MIT Open Source
+              </Badge>
+              <Badge color="teal" variant="light">
+                {AUSTERLITZ_PACK.rulesPackVersion}
+              </Badge>
+              <Badge color="gray" variant="outline">
+                {AUSTERLITZ_PACK.hexScaleMeters} m/hex · {AUSTERLITZ_PACK.cols}×{AUSTERLITZ_PACK.rows}
+              </Badge>
+            </Group>
+            <Title order={1}>Napoleonic Wargame &amp; RSI Platform</Title>
+            <Text c="dimmed" size="sm" mt={4}>
+              Historical hex-and-counter rules referee, human-playable battlefield, and parallel AI evolution testbed.
+            </Text>
+          </div>
+        </Group>
+
+        <Card withBorder shadow="sm" padding="lg" radius="md" bg="white">
+          <Stack gap="md">
+            <Group justify="space-between" align="flex-start">
+              <div>
+                <Text size="xs" tt="uppercase" fw={700} c="indigo">
+                  Active Scenario
+                </Text>
+                <Title order={2} mt={2}>
+                  {AUSTERLITZ_PACK.title}
+                </Title>
+                <Text size="sm" c="dimmed" mt={4}>
+                  10 hourly turns (07:00–16:00) · 62 units (98 French CS vs. 110 Allied CS) ·
+                  16 Parent Formations · Elevation, Goldbach/Litava streams, LoC Isolation, and Campaign VPs.
+                </Text>
+              </div>
+            </Group>
+
+            <Divider />
+
+            <div>
+              <Text size="sm" fw={600} mb={6}>
+                Play Mode
+              </Text>
+              <SegmentedControl
+                fullWidth
+                value={mode}
+                onChange={(v) => setMode(v as PlayMode)}
+                data={[
+                  { value: "human_french", label: "Play French vs AI" },
+                  { value: "human_allied", label: "Play Allied vs AI" },
+                  { value: "human_human", label: "Hotseat (2 Human)" },
+                  { value: "ai_ai", label: "Watch AI vs AI" },
+                ]}
+              />
+            </div>
+
+            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+              <Select
+                label="French AI Seat"
+                data={AI_POLICIES}
+                value={frenchPolicy}
+                onChange={(v) => v && setFrenchPolicy(v)}
+                disabled={mode === "human_human" || mode === "human_french"}
+              />
+              <Select
+                label="Allied AI Seat"
+                data={AI_POLICIES}
+                value={alliedPolicy}
+                onChange={(v) => v && setAlliedPolicy(v)}
+                disabled={mode === "human_human" || mode === "human_allied"}
+              />
+              <NumberInput
+                label="Deterministic RNG Seed"
+                value={seed}
+                onChange={(v) => setSeed(typeof v === "number" ? v : 1805)}
+                min={1}
+                max={99999999}
+              />
+            </SimpleGrid>
+
+            <Group justify="flex-end" mt="xs">
+              <Button size="md" color="indigo" onClick={launch}>
+                Launch Battle of Austerlitz
+              </Button>
+            </Group>
+          </Stack>
+        </Card>
+
+        <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
+          <Paper withBorder p="md" bg="white">
+            <Text fw={700} size="sm" mb={4}>
+              Terrain &amp; Elevation
+            </Text>
+            <Text size="xs" c="dimmed">
+              +1 MP uphill (negated by roads), −1 column shift defending strictly uphill,
+              Crest artillery range 3, impassable Goldbach &amp; Litava stream edges with 5 bridges.
+            </Text>
+          </Paper>
+          <Paper withBorder p="md" bg="white">
+            <Text fw={700} size="sm" mb={4}>
+              Formation Cohesion
+            </Text>
+            <Text size="xs" c="dimmed">
+              Engine-tracked echelon demoralization across 16 parents (eliminations + retreat
+              strain + start-of-turn LoC isolation). Local ±1 shifts, no army-wide cascade.
+            </Text>
+          </Paper>
+          <Paper withBorder p="md" bg="white">
+            <Text fw={700} size="sm" mb={4}>
+              Campaign Victory Points
+            </Text>
+            <Text size="xs" c="dimmed">
+              Pratzen Heights, Brünn–Vienna west-bank envelopment, Santon &amp; Blasowitz/Holubitz
+              anchors, echelon breaks, and Southern Pocket cutoffs evaluated at 16:00.
+            </Text>
+          </Paper>
+        </SimpleGrid>
+      </Stack>
+    </Container>
+  );
+}

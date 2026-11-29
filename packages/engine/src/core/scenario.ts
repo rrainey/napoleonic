@@ -1,0 +1,148 @@
+/** Indexed read-only view of a ScenarioPack for fast O(1) engine queries. */
+
+import { getNeighbors, hexCol, hexRow } from "./hex";
+import type {
+  EdgeSide,
+  Elevation,
+  HexDef,
+  HexId,
+  ParentDef,
+  ScenarioPack,
+  Side,
+  StreamEdgeDef,
+  UnitDef,
+} from "./types";
+
+export function edgeKey(a: HexId, b: HexId): string {
+  return a < b ? `${a}:${b}` : `${b}:${a}`;
+}
+
+export const ELEVATION_RANK: Record<Elevation, number> = {
+  low: 0,
+  shoulder: 1,
+  crest: 2,
+};
+
+export interface ScenarioIndex {
+  pack: ScenarioPack;
+  hexById: Map<HexId, HexDef>;
+  neighborsById: Map<HexId, HexId[]>;
+  streamByEdge: Map<string, StreamEdgeDef>;
+  roadEdges: Set<string>;
+  unitDefById: Map<string, UnitDef>;
+  parentDefById: Map<string, ParentDef>;
+  unitIdsByParent: Map<string, string[]>;
+  westBankGoldbachSet: Set<HexId>;
+  objectiveHexIds: Set<HexId>;
+  isImpassableStreamEdge(a: HexId, b: HexId): boolean;
+  isRoadConnected(a: HexId, b: HexId): boolean;
+  canCrossEdge(a: HexId, b: HexId): boolean;
+  isHexOnEdge(hex: HexId, edge: EdgeSide): boolean;
+  isFriendlyLocEdge(hex: HexId, side: Side): boolean;
+}
+
+export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
+  const hexById = new Map<HexId, HexDef>();
+  const neighborsById = new Map<HexId, HexId[]>();
+  const roadEdges = new Set<string>();
+
+  for (const h of pack.hexes) {
+    hexById.set(h.id, h);
+    if (h.roadNeighbors) {
+      for (const nb of h.roadNeighbors) {
+        roadEdges.add(edgeKey(h.id, nb));
+      }
+    }
+  }
+
+  for (const h of pack.hexes) {
+    neighborsById.set(
+      h.id,
+      getNeighbors(h.id, pack.cols, pack.rows).filter((nb) => hexById.has(nb))
+    );
+  }
+
+  const streamByEdge = new Map<string, StreamEdgeDef>();
+  for (const se of pack.streamEdges) {
+    streamByEdge.set(edgeKey(se.from, se.to), se);
+  }
+
+  const unitDefById = new Map<string, UnitDef>();
+  const unitIdsByParent = new Map<string, string[]>();
+  for (const u of pack.units) {
+    unitDefById.set(u.id, u);
+    const list = unitIdsByParent.get(u.parentId) ?? [];
+    list.push(u.id);
+    unitIdsByParent.set(u.parentId, list);
+  }
+
+  const parentDefById = new Map<string, ParentDef>();
+  for (const p of pack.parents) {
+    parentDefById.set(p.id, p);
+  }
+
+  const westBankGoldbachSet = new Set<HexId>(pack.objectives.goldbachWestBankHexes);
+  const objectiveHexIds = new Set<HexId>([
+    pack.objectives.pratzenVillageHex,
+    pack.objectives.pratzenSummitHex,
+    pack.objectives.santonHex,
+    pack.objectives.schlapanitzHex,
+    pack.objectives.zuranHex,
+    pack.objectives.blasowitzHex,
+    pack.objectives.holubitzHex,
+  ]);
+
+  const isImpassableStreamEdge = (a: HexId, b: HexId): boolean => {
+    const se = streamByEdge.get(edgeKey(a, b));
+    return se !== undefined && se.crossing === "none";
+  };
+
+  const isRoadConnected = (a: HexId, b: HexId): boolean =>
+    roadEdges.has(edgeKey(a, b));
+
+  const canCrossEdge = (a: HexId, b: HexId): boolean => {
+    const ha = hexById.get(a);
+    const hb = hexById.get(b);
+    if (!ha || !hb) return false;
+    if (hb.terrain === "pond" || hb.terrain === "woods") return false;
+    if (isImpassableStreamEdge(a, b)) return false;
+    if (ha.terrain === "woods-road" || hb.terrain === "woods-road") {
+      return isRoadConnected(a, b);
+    }
+    return true;
+  };
+
+  const isHexOnEdge = (hex: HexId, edge: EdgeSide): boolean => {
+    const c = hexCol(hex);
+    const r = hexRow(hex);
+    if (edge === "west") return c === 1;
+    if (edge === "east") return c === pack.cols;
+    if (edge === "north") return r === 1;
+    return r === pack.rows;
+  };
+
+  const isFriendlyLocEdge = (hex: HexId, side: Side): boolean => {
+    if (side === "french") {
+      return isHexOnEdge(hex, pack.objectives.frenchLocEdge);
+    }
+    return pack.objectives.alliedLocEdges.some((e) => isHexOnEdge(hex, e));
+  };
+
+  return {
+    pack,
+    hexById,
+    neighborsById,
+    streamByEdge,
+    roadEdges,
+    unitDefById,
+    parentDefById,
+    unitIdsByParent,
+    westBankGoldbachSet,
+    objectiveHexIds,
+    isImpassableStreamEdge,
+    isRoadConnected,
+    canCrossEdge,
+    isHexOnEdge,
+    isFriendlyLocEdge,
+  };
+}

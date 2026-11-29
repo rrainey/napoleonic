@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="140mm" viewBox="0 0 210 140">
+<rect width="210" height="140" fill="#f7f1e6"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1a1a1a"/></marker></defs>
+<polygon points="32.2,32.83 27.1,41.67 16.9,41.67 11.8,32.83 16.9,24 27.1,24" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="32.2,50.5 27.1,59.33 16.9,59.33 11.8,50.5 16.9,41.67 27.1,41.67" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="32.2,68.17 27.1,77 16.9,77 11.8,68.17 16.9,59.33 27.1,59.33" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="32.2,85.83 27.1,94.67 16.9,94.67 11.8,85.83 16.9,77 27.1,77" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="32.2,103.5 27.1,112.33 16.9,112.33 11.8,103.5 16.9,94.67 27.1,94.67" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="47.5,24 42.4,32.83 32.2,32.83 27.1,24 32.2,15.17 42.4,15.17" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="47.5,41.67 42.4,50.5 32.2,50.5 27.1,41.67 32.2,32.83 42.4,32.83" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="47.5,59.33 42.4,68.17 32.2,68.17 27.1,59.33 32.2,50.5 42.4,50.5" fill="#f0c4b8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="47.5,77 42.4,85.83 32.2,85.83 27.1,77 32.2,68.17 42.4,68.17" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="47.5,94.67 42.4,103.5 32.2,103.5 27.1,94.67 32.2,85.83 42.4,85.83" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62.8,32.83 57.7,41.67 47.5,41.67 42.4,32.83 47.5,24 57.7,24" fill="#f0c4b8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62.8,50.5 57.7,59.33 47.5,59.33 42.4,50.5 47.5,41.67 57.7,41.67" fill="#f0c4b8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62.8,68.17 57.7,77 47.5,77 42.4,68.17 47.5,59.33 57.7,59.33" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62.8,85.83 57.7,94.67 47.5,94.67 42.4,85.83 47.5,77 57.7,77" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62.8,103.5 57.7,112.33 47.5,112.33 42.4,103.5 47.5,94.67 57.7,94.67" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="78.1,24 73,32.83 62.8,32.83 57.7,24 62.8,15.17 73,15.17" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="78.1,41.67 73,50.5 62.8,50.5 57.7,41.67 62.8,32.83 73,32.83" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="78.1,59.33 73,68.17 62.8,68.17 57.7,59.33 62.8,50.5 73,50.5" fill="#f0c4b8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="78.1,77 73,85.83 62.8,85.83 57.7,77 62.8,68.17 73,68.17" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="78.1,94.67 73,103.5 62.8,103.5 57.7,94.67 62.8,85.83 73,85.83" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="93.4,32.83 88.3,41.67 78.1,41.67 73,32.83 78.1,24 88.3,24" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="93.4,50.5 88.3,59.33 78.1,59.33 73,50.5 78.1,41.67 88.3,41.67" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="93.4,68.17 88.3,77 78.1,77 73,68.17 78.1,59.33 88.3,59.33" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="93.4,85.83 88.3,94.67 78.1,94.67 73,85.83 78.1,77 88.3,77" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="93.4,103.5 88.3,112.33 78.1,112.33 73,103.5 78.1,94.67 88.3,94.67" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<rect x="30.7" y="37.47" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="37.3" y="40.62" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="31.8" y="44.62" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
+<text x="42.8" y="44.62" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="46" y="46.3" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="52.6" y="49.45" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="47.1" y="53.45" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<text x="58.1" y="53.45" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="61.3" y="37.47" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="67.9" y="40.62" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Cav</text>
+<text x="62.4" y="44.62" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">2</text>
+<text x="73.4" y="44.62" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">5</text>
+<rect x="46" y="63.97" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="52.6" y="67.12" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="47.1" y="71.12" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>
+<text x="58.1" y="71.12" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<line x1="52.6" y1="55.7" x2="52.6" y2="62.97" stroke="#1a1a1a" stroke-width="0.55" marker-end="url(#arrow)"/>
+<line x1="55.1" y1="72.67" x2="52.6" y2="80.33" stroke="#1a1a1a" stroke-width="0.55" marker-end="url(#arrow)"/>
+<line x1="44.7" y1="40.47" x2="45.2" y2="47.3" stroke="#1a1a1a" stroke-width="0.55" marker-end="url(#arrow)" stroke-dasharray="1.4 0.9"/>
+<text x="8" y="8" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.6" font-weight="700" fill="#1a1a1a">Figure 5. Retreat, displacement, and advance.</text>
+<text x="118" y="28" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Pink hex: enemy zone of control.</text>
+<text x="118" y="34" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">A retreat cannot enter a pink hex.</text>
+<text x="118" y="40" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">A retreat cannot enter an enemy unit.</text>
+<text x="118" y="48" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Solid arrows. The defender retreats</text>
+<text x="118" y="53" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">onto the friendly unit. That unit</text>
+<text x="118" y="58" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">displaces one hex to an empty safe hex.</text>
+<text x="118" y="66" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Dashed arrow. One attacking unit may</text>
+<text x="118" y="71" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">advance into the vacated hex. That hex</text>
+<text x="118" y="76" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">is in an enemy zone of control.</text>
+<text x="118" y="82" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Advance into a zone of control is legal.</text>
+<text x="118" y="90" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">The defender stands in a pink hex.</text>
+<text x="118" y="95" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">That hex is a zone. It is not a</text>
+<text x="118" y="100" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">retreat destination for this unit.</text>
+<text x="8" y="132" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">If the south hex were also in an enemy zone of control, the defender would have no safe hex and would be eliminated.</text>
+</svg>

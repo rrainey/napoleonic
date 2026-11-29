@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="152mm" viewBox="0 0 210 152">
+<rect width="210" height="152" fill="#f7f1e6"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1a1a1a"/></marker></defs>
+<polygon points="46.25,20 41,29.09 30.5,29.09 25.25,20 30.5,10.91 41,10.91" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46.25,38.19 41,47.28 30.5,47.28 25.25,38.19 30.5,29.09 41,29.09" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46.25,56.37 41,65.47 30.5,65.47 25.25,56.37 30.5,47.28 41,47.28" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46.25,74.56 41,83.65 30.5,83.65 25.25,74.56 30.5,65.47 41,65.47" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46.25,92.75 41,101.84 30.5,101.84 25.25,92.75 30.5,83.65 41,83.65" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62,29.09 56.75,38.19 46.25,38.19 41,29.09 46.25,20 56.75,20" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62,47.28 56.75,56.37 46.25,56.37 41,47.28 46.25,38.19 56.75,38.19" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62,65.47 56.75,74.56 46.25,74.56 41,65.47 46.25,56.37 56.75,56.37" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62,83.65 56.75,92.75 46.25,92.75 41,83.65 46.25,74.56 56.75,74.56" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="62,101.84 56.75,110.93 46.25,110.93 41,101.84 46.25,92.75 56.75,92.75" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="77.75,20 72.5,29.09 62,29.09 56.75,20 62,10.91 72.5,10.91" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="77.75,38.19 72.5,47.28 62,47.28 56.75,38.19 62,29.09 72.5,29.09" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="77.75,56.37 72.5,65.47 62,65.47 56.75,56.37 62,47.28 72.5,47.28" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="77.75,74.56 72.5,83.65 62,83.65 56.75,74.56 62,65.47 72.5,65.47" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="77.75,92.75 72.5,101.84 62,101.84 56.75,92.75 62,83.65 72.5,83.65" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<rect x="44.9" y="79.45" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="51.5" y="82.6" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Gun</text>
+<text x="46" y="86.6" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>
+<text x="57" y="86.6" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>
+<rect x="29.15" y="33.99" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="35.75" y="37.14" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="30.25" y="41.14" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
+<text x="41.25" y="41.14" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="44.9" y="43.08" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="51.5" y="46.23" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="46" y="50.23" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<text x="57" y="50.23" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<line x1="51.5" y1="77.65" x2="51.5" y2="53.28" stroke="#1a1a1a" stroke-width="0.55" marker-end="url(#arrow)"/>
+<polygon points="144.25,20 139,29.09 128.5,29.09 123.25,20 128.5,10.91 139,10.91" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="144.25,38.19 139,47.28 128.5,47.28 123.25,38.19 128.5,29.09 139,29.09" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="144.25,56.37 139,65.47 128.5,65.47 123.25,56.37 128.5,47.28 139,47.28" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="144.25,74.56 139,83.65 128.5,83.65 123.25,74.56 128.5,65.47 139,65.47" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="144.25,92.75 139,101.84 128.5,101.84 123.25,92.75 128.5,83.65 139,83.65" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="160,29.09 154.75,38.19 144.25,38.19 139,29.09 144.25,20 154.75,20" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="160,47.28 154.75,56.37 144.25,56.37 139,47.28 144.25,38.19 154.75,38.19" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="160,65.47 154.75,74.56 144.25,74.56 139,65.47 144.25,56.37 154.75,56.37" fill="#7eae72" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="160,83.65 154.75,92.75 144.25,92.75 139,83.65 144.25,74.56 154.75,74.56" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="160,101.84 154.75,110.93 144.25,110.93 139,101.84 144.25,92.75 154.75,92.75" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="175.75,20 170.5,29.09 160,29.09 154.75,20 160,10.91 170.5,10.91" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="175.75,38.19 170.5,47.28 160,47.28 154.75,38.19 160,29.09 170.5,29.09" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="175.75,56.37 170.5,65.47 160,65.47 154.75,56.37 160,47.28 170.5,47.28" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="175.75,74.56 170.5,83.65 160,83.65 154.75,74.56 160,65.47 170.5,65.47" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="175.75,92.75 170.5,101.84 160,101.84 154.75,92.75 160,83.65 170.5,83.65" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<rect x="142.9" y="79.45" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="149.5" y="82.6" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Gun</text>
+<text x="144" y="86.6" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>
+<text x="155" y="86.6" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>
+<rect x="127.15" y="33.99" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="133.75" y="37.14" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="128.25" y="41.14" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
+<text x="139.25" y="41.14" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="142.9" y="43.08" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="149.5" y="46.23" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="144" y="50.23" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<text x="155" y="50.23" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<text x="149.5" y="66.57" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.6" font-weight="700" fill="#1a1a1a">woods</text>
+<text x="8" y="8" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.6" font-weight="700" fill="#1a1a1a">Figure 4. Bombardment, range two hexes.</text>
+<text x="8" y="128" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Left. The gun is not in an enemy zone of control. The middle hex is clear. The gun may fire.</text>
+<text x="8" y="133" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">The infantry is adjacent, so the gun's 3 is added. Attack 9, defense 4. Same elevation. Column 2-1.</text>
+<text x="8" y="140" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Right. A woods hex between the gun and the target blocks the bombardment.</text>
+<text x="8" y="145" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">The adjacent infantry may still attack. The gun does not add its strength.</text>
+</svg>

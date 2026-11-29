@@ -1,0 +1,53 @@
+# generated placement — do not edit
+sheet 31 cols × 34 rows, shift (0, 0)
+
+## Places
+- Bosenitz: 1702 (17,2)
+- Santon: 1503 (15,3)
+- Bellowitz: 605 (6,5)
+- Zuran: 1005 (10,5)
+- Holubitz: 2606 (26,6)
+- Schlapanitz: 808 (8,8)
+- Girzikowitz: 1409 (14,9)
+- Blasowitz: 2009 (20,9)
+- Puntowitz: 1113 (11,13)
+- Krzenowitz: 2916 (29,16)
+- Kobelnitz: 917 (9,17)
+- Pratzen: 1617 (16,17)
+- Sbischow: 2418 (24,18)
+- Birnbaum: 3019 (30,19)
+- Pratzen summit: 1520 (15,20)
+- Pheasantry: 821 (8,21)
+- Hostieradek: 2022 (20,22)
+- Sok. castle: 723 (7,23)
+- Scharatitz: 2423 (24,23)
+- Sokolnitz: 724 (7,24)
+- Augezd: 1426 (14,26)
+- Telnitz: 427 (4,27)
+- Satschan: 931 (9,31)
+- Menitz: 133 (1,33)
+
+## Bridges
+- Girzikowitz: 1209 edge NE
+- Puntowitz: 1113 edge SE
+- Kobelnitz: 917 edge SE
+- Sokolnitz: 723 edge SE
+- Telnitz: 427 edge SE
+
+## Road crossings of a stream
+- Girzikowitz road: 1209 -> 1309 via NE (Goldbach, bridge)
+- Girzikowitz road: 1213 -> 1113 via SE (from the far hex) (Goldbach, bridge)
+- Onto the Pratzen: 1113 -> 1213 via SE (Goldbach, bridge)
+- South shore: 427 -> 528 via SE (Goldbach, bridge)
+
+## Goldbach chain
+edges 49, breaks 0, mean angle 30.5°, max angle 70.0°, cover 0.97, horizontal sides 9
+
+## Litava chain
+edges 48, breaks 0, mean angle 30.3°, max angle 70.5°, cover 0.97, horizontal sides 20
+
+pond hexes: 21
+brook edges: 97
+crest hexes: 86
+slope hexes: 203
+woods hexes: 4

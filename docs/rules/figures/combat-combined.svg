@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132mm" height="112mm" viewBox="0 0 132 112">
+<rect width="132" height="112" fill="#f7f1e6"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1a1a1a"/></marker></defs>
+<polygon points="29.5,31.96 23.75,41.92 12.25,41.92 6.5,31.96 12.25,22 23.75,22" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="29.5,51.88 23.75,61.84 12.25,61.84 6.5,51.88 12.25,41.92 23.75,41.92" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="29.5,71.8 23.75,81.76 12.25,81.76 6.5,71.8 12.25,61.84 23.75,61.84" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46.75,22 41,31.96 29.5,31.96 23.75,22 29.5,12.04 41,12.04" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46.75,41.92 41,51.88 29.5,51.88 23.75,41.92 29.5,31.96 41,31.96" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="46.75,61.84 41,71.8 29.5,71.8 23.75,61.84 29.5,51.88 41,51.88" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="64,31.96 58.25,41.92 46.75,41.92 41,31.96 46.75,22 58.25,22" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="64,51.88 58.25,61.84 46.75,61.84 41,51.88 46.75,41.92 58.25,41.92" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="64,71.8 58.25,81.76 46.75,81.76 41,71.8 46.75,61.84 58.25,61.84" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="81.25,22 75.5,31.96 64,31.96 58.25,22 64,12.04 75.5,12.04" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="81.25,41.92 75.5,51.88 64,51.88 58.25,41.92 64,31.96 75.5,31.96" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="81.25,61.84 75.5,71.8 64,71.8 58.25,61.84 64,51.88 75.5,51.88" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="98.5,31.96 92.75,41.92 81.25,41.92 75.5,31.96 81.25,22 92.75,22" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="98.5,51.88 92.75,61.84 81.25,61.84 75.5,51.88 81.25,41.92 92.75,41.92" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<polygon points="98.5,71.8 92.75,81.76 81.25,81.76 75.5,71.8 81.25,61.84 92.75,61.84" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
+<rect x="28.65" y="37.72" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="35.25" y="40.87" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="29.75" y="44.87" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
+<text x="40.75" y="44.87" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="63.15" y="37.72" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="69.75" y="40.87" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="64.25" y="44.87" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
+<text x="75.25" y="44.87" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="45.9" y="27.76" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="52.5" y="30.91" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="47" y="34.91" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>
+<text x="58" y="34.91" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="45.9" y="47.68" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
+<text x="52.5" y="50.83" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
+<text x="47" y="54.83" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>
+<text x="58" y="54.83" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<text x="8" y="8" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.6" font-weight="700" fill="#1a1a1a">Figure 3. One attack against two defending units.</text>
+<text x="8" y="92" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.1" font-weight="400" fill="#1a1a1a">Each attacking unit is adjacent to both defending units. One attack is legal.</text>
+<text x="8" y="97" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.0" font-weight="400" fill="#1a1a1a">Attack strength 12. Defense strength 6. Same elevation. Column 2-1.</text>
+<text x="8" y="104" text-anchor="start" font-family="Liberation Sans, sans-serif" font-size="3.1" font-weight="400" fill="#1a1a1a">If either attacker were not adjacent to one defender, this attack would be illegal.</text>
+</svg>

@@ -1,0 +1,252 @@
+/** Live Campaign Victory Point calculator and Outcome Tier evaluator. */
+
+import { findIsolatedUnitIds } from "./loc";
+import type { ScenarioIndex } from "./scenario";
+import type { GameState, OutcomeTier, Side, VictoryBreakdown } from "./types";
+
+export function createInitialObjectiveControl(
+  index: ScenarioIndex
+): Record<number, Side> {
+  const obj = index.pack.objectives;
+  return {
+    [obj.pratzenVillageHex]: "allied",
+    [obj.pratzenSummitHex]: "allied",
+    [obj.blasowitzHex]: "allied",
+    [obj.holubitzHex]: "allied",
+    [obj.santonHex]: "french",
+    [obj.schlapanitzHex]: "french",
+    [obj.zuranHex]: "french",
+  };
+}
+
+/**
+ * Updates objectiveControl for every objective hex currently occupied by an
+ * undemoralized unit (or any unit if objectiveControl is updated on occupation).
+ * Per rules §7.1: control transfers when occupied by an undemoralized unit.
+ */
+export function syncObjectiveControl(
+  state: GameState,
+  index: ScenarioIndex
+): void {
+  for (const u of state.units) {
+    if (u.eliminated || u.offMap || u.hex === null) continue;
+    if (!index.objectiveHexIds.has(u.hex)) continue;
+    const uDef = index.unitDefById.get(u.id)!;
+    const pState = state.parents[uDef.parentId];
+    if (pState?.demoralized) continue;
+    state.objectiveControl[u.hex] = uDef.side;
+  }
+}
+
+export function computeVictoryBreakdown(
+  state: GameState,
+  index: ScenarioIndex
+): VictoryBreakdown {
+  const obj = index.pack.objectives;
+  const vc = index.pack.victoryConfig;
+
+  const frenchItems: Array<{ label: string; vp: number; detail?: string }> = [];
+  const alliedItems: Array<{ label: string; vp: number; detail?: string }> = [];
+
+  // 1. Pocketed Allied units (units currently unable to trace LoC to North/East edge)
+  const pocketedAlliedUnitIds = findIsolatedUnitIds(state, index, "allied");
+  const pocketedSet = new Set(pocketedAlliedUnitIds);
+  let pocketedAlliedCs = 0;
+  for (const uid of pocketedAlliedUnitIds) {
+    pocketedAlliedCs += index.unitDefById.get(uid)!.combatStrength;
+  }
+
+  // 2. Eliminated CS + Parent demoralization/shatter (including pocketed Allied units for end-of-day scoring)
+  let alliedElimCs = 0;
+  let frenchElimCs = 0;
+  for (const u of state.units) {
+    const def = index.unitDefById.get(u.id)!;
+    if (u.eliminated) {
+      if (def.side === "allied") alliedElimCs += def.combatStrength;
+      else frenchElimCs += def.combatStrength;
+    }
+  }
+  if (alliedElimCs > 0) {
+    frenchItems.push({ label: "Allied CS eliminated", vp: alliedElimCs });
+  }
+  if (frenchElimCs > 0) {
+    alliedItems.push({ label: "French CS eliminated", vp: frenchElimCs });
+  }
+  if (pocketedAlliedCs > 0) {
+    frenchItems.push({
+      label: "Southern Pocket (Allied CS cut off)",
+      vp: pocketedAlliedCs,
+      detail: `${pocketedAlliedUnitIds.length} unit(s)`,
+    });
+  }
+
+  // Parent demoralization & shatter VP
+  let frenchReserveShattered = false;
+  for (const pDef of index.pack.parents) {
+    const pState = state.parents[pDef.id]!;
+    const memberIds = index.unitIdsByParent.get(pDef.id) ?? [];
+
+    // For Allied parents, pocketed units also count toward end-of-day demoralization/shatter
+    let effectiveElimCs = pState.eliminatedCs;
+    let effectiveStrain = pState.strain;
+    let effectiveManeuverTouched = pState.maneuverTouched;
+    let hasManeuver = false;
+    let survivingUnpocketedManeuver = 0;
+
+    for (const uid of memberIds) {
+      const uDef = index.unitDefById.get(uid)!;
+      const uState = state.units.find((u) => u.id === uid);
+      const isPocketed = pDef.side === "allied" && pocketedSet.has(uid);
+      if (isPocketed) {
+        effectiveElimCs += uDef.combatStrength;
+        effectiveStrain += uDef.combatStrength;
+        if (uDef.type !== "artillery") effectiveManeuverTouched = true;
+      }
+      if (uDef.type !== "artillery") {
+        hasManeuver = true;
+        if (uState && !uState.eliminated && !isPocketed) {
+          survivingUnpocketedManeuver++;
+        }
+      }
+    }
+
+    const effectiveDemoralized =
+      pState.demoralized ||
+      (effectiveManeuverTouched && effectiveStrain >= pDef.cohesionThreshold);
+    const effectiveShattered =
+      pState.shattered ||
+      effectiveElimCs >= Math.ceil(pDef.startingCs * 0.75) ||
+      (hasManeuver && survivingUnpocketedManeuver === 0);
+
+    if (pDef.id === "fr_reserve" && effectiveShattered) {
+      frenchReserveShattered = true;
+    }
+
+    if (effectiveDemoralized) {
+      const target = pDef.side === "allied" ? frenchItems : alliedItems;
+      target.push({
+        label: `Demoralized ${pDef.shortLabel}`,
+        vp: pDef.demoralizeVp,
+        detail: pDef.name,
+      });
+    }
+    if (effectiveShattered) {
+      const target = pDef.side === "allied" ? frenchItems : alliedItems;
+      target.push({
+        label: `Shattered ${pDef.shortLabel}`,
+        vp: pDef.shatterVp,
+        detail: pDef.name,
+      });
+    }
+  }
+
+  // 3. Strategic Terrain Control
+  const ownerOf = (hex: number, fallback: Side): Side =>
+    state.objectiveControl[hex] ?? fallback;
+
+  const pratzenVillageOwner = ownerOf(obj.pratzenVillageHex, "allied");
+  const pratzenSummitOwner = ownerOf(obj.pratzenSummitHex, "allied");
+  const santonOwner = ownerOf(obj.santonHex, "french");
+  const schlapanitzOwner = ownerOf(obj.schlapanitzHex, "french");
+  const zuranOwner = ownerOf(obj.zuranHex, "french");
+  const blasowitzOwner = ownerOf(obj.blasowitzHex, "allied");
+  const holubitzOwner = ownerOf(obj.holubitzHex, "allied");
+
+  if (pratzenVillageOwner === "french" && pratzenSummitOwner === "french") {
+    frenchItems.push({ label: "Pratzen Heights (both)", vp: vc.pratzenBothFrenchVp });
+  } else if (pratzenVillageOwner === "french" || pratzenSummitOwner === "french") {
+    frenchItems.push({ label: "Pratzen Heights (one hex)", vp: vc.pratzenOneFrenchVp });
+  } else {
+    alliedItems.push({ label: "Pratzen Heights held", vp: vc.pratzenBothAlliedVp });
+  }
+
+  // Brünn-Vienna Line: undemoralized Allied infantry CS on west bank of Goldbach south of Schlapanitz
+  let westBankAlliedInfCs = 0;
+  for (const u of state.units) {
+    if (u.eliminated || u.offMap || u.hex === null) continue;
+    const uDef = index.unitDefById.get(u.id)!;
+    if (uDef.side !== "allied" || uDef.type !== "infantry") continue;
+    if (!index.westBankGoldbachSet.has(u.hex)) continue;
+    if (state.parents[uDef.parentId]?.demoralized) continue;
+    westBankAlliedInfCs += uDef.combatStrength;
+  }
+  const westBankVp = Math.min(vc.westBankInfCsCapVp, westBankAlliedInfCs);
+  if (westBankVp > 0) {
+    alliedItems.push({
+      label: "Brünn–Vienna line (west bank)",
+      vp: westBankVp,
+      detail: `${westBankAlliedInfCs} Allied inf CS`,
+    });
+  }
+
+  // Brünn Road Severed: undemoralized Allied unit occupying Schlapanitz or Zuran
+  let brunnRoadCut = false;
+  for (const u of state.units) {
+    if (u.eliminated || u.offMap || u.hex === null) continue;
+    if (u.hex !== obj.schlapanitzHex && u.hex !== obj.zuranHex) continue;
+    const uDef = index.unitDefById.get(u.id)!;
+    if (uDef.side === "allied" && !state.parents[uDef.parentId]?.demoralized) {
+      brunnRoadCut = true;
+      break;
+    }
+  }
+  if (brunnRoadCut) {
+    alliedItems.push({
+      label: "Brünn road severed (Schlapanitz/Zuran)",
+      vp: vc.schlapanitzOrZuranAlliedVp,
+    });
+  }
+
+  // Northern anchor
+  if (santonOwner === "allied") {
+    alliedItems.push({ label: "Santon captured", vp: vc.santonAlliedVp });
+  }
+  if (blasowitzOwner === "french" && holubitzOwner === "french") {
+    frenchItems.push({
+      label: "Blasowitz & Holubitz captured",
+      vp: vc.blasowitzAndHolubitzFrenchVp,
+    });
+  }
+
+  const frenchVp = frenchItems.reduce((s, it) => s + it.vp, 0);
+  const alliedVp = alliedItems.reduce((s, it) => s + it.vp, 0);
+  const netVp = frenchVp - alliedVp;
+
+  let projectedOutcome: OutcomeTier;
+  let winner: Side | "draw";
+  if (netVp >= vc.frenchDecisiveNetVp && !frenchReserveShattered && !brunnRoadCut) {
+    projectedOutcome = "french_decisive";
+    winner = "french";
+  } else if (netVp >= vc.frenchTacticalNetVp) {
+    projectedOutcome = "french_tactical";
+    winner = "french";
+  } else if (netVp >= vc.drawMinNetVp) {
+    projectedOutcome = "draw";
+    winner = "draw";
+  } else {
+    projectedOutcome = "allied_strategic";
+    winner = "allied";
+  }
+
+  return {
+    frenchVp,
+    alliedVp,
+    netVp,
+    projectedOutcome,
+    winner,
+    frenchItems,
+    alliedItems,
+    pratzenVillageOwner,
+    pratzenSummitOwner,
+    santonOwner,
+    schlapanitzOwner,
+    zuranOwner,
+    blasowitzOwner,
+    holubitzOwner,
+    westBankAlliedInfCs,
+    pocketedAlliedUnitIds,
+    pocketedAlliedCs,
+    frenchReserveShattered,
+    brunnRoadCut,
+  };
+}
