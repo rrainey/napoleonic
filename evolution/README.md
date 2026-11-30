@@ -15,6 +15,7 @@ This directory records the complete, reproducible history of AI player developme
 |---|---|---|---|
 | **00** | [`phase-00-baseline/`](phase-00-baseline/README.md) | `austerlitz-v1.0` | Initial baseline agents (`random-legal`, `greedy-ev`, `tactical-v0`), paired-seed cross-play matrix, and rules/VP balance verification. |
 | **01** | [`phase-01-expectimax-rsi/`](phase-01-expectimax-rsi/README.md) | `austerlitz-v1.0` | Chance-node CRT expectimax (`expectimax-v1`) + parallel French/Allied archive RSI. French champion (`fr-gen1-c1`) jumps from 15% to 55% win rate (+35 Net VP) vs Pratzen-camping `greedy-ev`; Allied expectimax improves to 60% vs Phase 00 French; Champion vs Champion balances at 40% / 5% / 55% (`-0.5` Net VP). |
+| **02** | [`phase-02-cordon-rsi/`](phase-02-cordon-rsi/README.md) | `austerlitz-v1.1` | Re-baselined on `austerlitz-v1.1` (Kobelnitz ford, split Legrand garrisons, bridgehead-free west bank, Turn 1 Morning Fog Hold) with `expectimax-v2` (Pratzen–Augezd LoC cordon pressure, Goldbach bridgehead defense, parent cohesion brinkmanship). Turn 1 west-bank Allied inf dropped `11.1 → 1.5 CS`, French vs `greedy-ev` rose to **60% (`+28.1` Net VP)**, first non-zero end-of-game Southern Pocket (**5%**), and promoted Allied champion `al-gen1-c1` surged to **100%** vs `greedy-ev` and **75%** vs `fr-gen0-expectimax-v2` by punishing exposed Turn 1–2 French units in the north (identifying **2-ply opponent-reply threat awareness during Movement** as the key Phase 03 target). |
 
 ## Standard Phase Folder Layout
 

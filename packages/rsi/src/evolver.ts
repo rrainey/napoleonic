@@ -63,6 +63,9 @@ const MUTABLE_KEYS: ReadonlyArray<keyof SearchEvalWeights> = [
   "operationalThrustWeight",
   "badOddsPenalty",
   "optionalCombatThreshold",
+  "cordonWeight",
+  "bridgeDefenseWeight",
+  "cohesionProtectWeight",
 ];
 
 export function mutateSearchWeights(
@@ -80,14 +83,16 @@ export function mutateSearchWeights(
     const r2 = nextFloat(rng);
     rng = r2.nextState;
     const factor = 1 + (r2.value * 2 - 1) * scale;
-    const nextVal = Number((out[key] * factor).toFixed(4));
+    const curVal = out[key] ?? 1.0;
+    const nextVal = Number((curVal * factor).toFixed(4));
     out[key] = Math.max(0.05, Math.min(5.0, nextVal));
     mutated++;
   }
   if (mutated === 0) {
     const r = nextFloat(rng);
     const key = MUTABLE_KEYS[Math.floor(r.value * MUTABLE_KEYS.length) % MUTABLE_KEYS.length]!;
-    out[key] = Number(Math.max(0.05, Math.min(5.0, out[key] * (1 + scale * 0.5))).toFixed(4));
+    const curVal = out[key] ?? 1.0;
+    out[key] = Number(Math.max(0.05, Math.min(5.0, curVal * (1 + scale * 0.5))).toFixed(4));
   }
   return out;
 }
@@ -159,7 +164,7 @@ export function runParallelEvolution(
 } {
   const frenchArchive: LineageArtifact[] = [
     {
-      id: "fr-gen0-expectimax-v1",
+      id: "fr-gen0-expectimax-v2",
       side: "french",
       generation: 0,
       parentId: null,
@@ -173,7 +178,7 @@ export function runParallelEvolution(
   ];
   const alliedArchive: LineageArtifact[] = [
     {
-      id: "al-gen0-expectimax-v1",
+      id: "al-gen0-expectimax-v2",
       side: "allied",
       generation: 0,
       parentId: null,

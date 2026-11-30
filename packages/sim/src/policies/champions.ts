@@ -28,7 +28,7 @@ export const PROMOTED_CHAMPIONS: PromotedChampionManifest =
 export function createPromotedFrenchChampion(): SimPolicy {
   return createExpectimaxPolicy(
     PROMOTED_CHAMPIONS.french.id,
-    `Phase 01 FR Champion (${PROMOTED_CHAMPIONS.french.id})`,
+    `${PROMOTED_CHAMPIONS.phase} FR Champion (${PROMOTED_CHAMPIONS.french.id})`,
     PROMOTED_CHAMPIONS.french.weights
   );
 }
@@ -36,7 +36,7 @@ export function createPromotedFrenchChampion(): SimPolicy {
 export function createPromotedAlliedChampion(): SimPolicy {
   return createExpectimaxPolicy(
     PROMOTED_CHAMPIONS.allied.id,
-    `Phase 01 AL Champion (${PROMOTED_CHAMPIONS.allied.id})`,
+    `${PROMOTED_CHAMPIONS.phase} AL Champion (${PROMOTED_CHAMPIONS.allied.id})`,
     PROMOTED_CHAMPIONS.allied.weights
   );
 }

@@ -12,6 +12,7 @@ import {
   listLegalActions,
 } from "@napoleonic/engine";
 import {
+  PROMOTED_CHAMPIONS,
   createPromotedAlliedChampion,
   createPromotedFrenchChampion,
   type SimPolicy,
@@ -89,7 +90,7 @@ function main(): void {
 
   console.log(
     `Running Aggregate Historical Progression Audit (${n} games) — ` +
-      `Phase 01 Champions on ${index.pack.rulesPackVersion} (${index.pack.rulesHash.slice(0, 12)})`
+      `${PROMOTED_CHAMPIONS.phase} Champions on ${index.pack.rulesPackVersion} (${index.pack.rulesHash.slice(0, 12)})`
   );
 
   for (const seed of seeds) {
@@ -288,10 +289,10 @@ function main(): void {
     .map((c) => `| **${c.status}** | ${c.name} | ${c.observed} | ${c.note} |`)
     .join("\n");
 
-  const md = `# Aggregate Historical Progression Audit — Phase 01 Champions (${index.pack.rulesPackVersion})
+  const md = `# Aggregate Historical Progression Audit — ${PROMOTED_CHAMPIONS.phase} (${index.pack.rulesPackVersion})
 
 **Rules Pack:** \`${index.pack.rulesPackVersion}\` (hash \`${index.pack.rulesHash.slice(0, 16)}…\`) · \`morningFogHold = true\`  
-**Matchup:** Phase 01 French Champion vs. Phase 01 Allied Champion (\`n = ${n}\` paired seeds)  
+**Matchup:** \`${PROMOTED_CHAMPIONS.french.id}\` vs. \`${PROMOTED_CHAMPIONS.allied.id}\` (\`n = ${n}\` paired seeds)  
 **Outcomes:** French ${frWins} (${pct(frWins / n)}) · Draw ${draws} (${pct(draws / n)}) · Allied ${alWins} (${pct(alWins / n)})  
 **Reference Timeline:** [\`docs/scenarios/austerlitz/notional-timeline.md\`](../../docs/scenarios/austerlitz/notional-timeline.md)
 
@@ -314,7 +315,7 @@ ${turnRows}
 - **South (Sokolnitz / Telnitz / Augezd, rows 22–34):** ${pct(southShare)} (${combatsSouth} combats)
 `;
 
-  const outDir = path.join(REPO_ROOT, "evolution", "phase-01-expectimax-rsi");
+  const outDir = path.join(REPO_ROOT, "evolution", PROMOTED_CHAMPIONS.phase);
   mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `historical-audit-${index.pack.rulesPackVersion}.md`);
   writeFileSync(outPath, md, "utf-8");

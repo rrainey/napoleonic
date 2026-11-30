@@ -19,7 +19,9 @@ import {
   cloneState,
   computeVictoryBreakdown,
   computeZocSet,
+  hexCol,
   hexDistance,
+  hexRow,
   isDefenseDoubledTerrain,
   otherSide,
   previewAttack,
@@ -57,6 +59,12 @@ export interface SearchEvalWeights {
   optionalCombatThreshold: number;
   /** Top-K combat packages to expand with full chance-node expectimax */
   topKCombat: number;
+  /** Phase 02: Weight on sealing (FR) / breaking (AL) the Pratzen-Augezd LoC cordon */
+  cordonWeight?: number;
+  /** Phase 02: Weight on holding Goldbach bridgeheads & denying west-bank crossings */
+  bridgeDefenseWeight?: number;
+  /** Phase 02: Weight on preserving near-demoralized friendly parents & breaking enemy parents */
+  cohesionProtectWeight?: number;
 }
 
 export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
@@ -71,6 +79,9 @@ export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
   badOddsPenalty: 1.4,
   optionalCombatThreshold: 0.15,
   topKCombat: 6,
+  cordonWeight: 1.65,
+  bridgeDefenseWeight: 1.55,
+  cohesionProtectWeight: 1.1,
 };
 
 export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
@@ -85,7 +96,74 @@ export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
   badOddsPenalty: 1.5,
   optionalCombatThreshold: 0.2,
   topKCombat: 6,
+  cordonWeight: 1.35,
+  bridgeDefenseWeight: 1.2,
+  cohesionProtectWeight: 1.1,
 };
+
+/** Pratzen summit (1520) -> Augezd/Litava bank (1427) LoC cordon chain (8 rows). */
+const PRATZEN_AUGEZD_CORDON: readonly HexId[] = [
+  1520, 1521, 1422, 1423, 1424, 1425, 1426, 1427,
+];
+/** Three ideal 3-unit ZOC anchor hexes that seal all 8 rows of the Pratzen-Augezd neck. */
+const CORDON_ANCHORS: readonly HexId[] = [1520, 1423, 1426];
+/** Southern/central Goldbach bridgeheads on the west bank. */
+const GOLDBACH_BRIDGEHEADS: readonly HexId[] = [427, 723, 724, 917];
+
+/**
+ * Computes how tightly French units/ZOC are pinching the Pratzen-Augezd LoC corridor
+ * while Allied combat strength is committed in the southern Goldbach valley.
+ * Completely situational: returns 0 if no Allied CS is committed south/west of the neck.
+ */
+function computeCordonSignal(
+  state: GameState,
+  index: ScenarioIndex
+): { sealedRows: number; trappedSouthCs: number; pressure: number } {
+  let trappedSouthCs = 0;
+  const frHexes = new Set<HexId>();
+  const alRoadHexes = new Set<HexId>();
+  const frZoc = new Set<HexId>();
+
+  for (const u of state.units) {
+    if (u.eliminated || u.offMap || u.hex === null) continue;
+    const def = index.unitDefById.get(u.id)!;
+    if (def.side === "french") {
+      frHexes.add(u.hex);
+      const nbs = index.neighborsById.get(u.hex);
+      if (nbs) {
+        for (const nb of nbs) {
+          if (!index.isImpassableStreamEdge(u.hex, nb)) frZoc.add(nb);
+        }
+      }
+    } else {
+      const c = hexCol(u.hex);
+      const r = hexRow(u.hex);
+      if ((c <= 14 && r >= 21) || index.westBankGoldbachSet.has(u.hex)) {
+        trappedSouthCs += def.combatStrength;
+      }
+      const hDef = index.hexById.get(u.hex);
+      if (hDef && (hDef.roadNeighbors?.length ?? 0) > 0) {
+        alRoadHexes.add(u.hex);
+      }
+    }
+  }
+
+  if (trappedSouthCs === 0) {
+    return { sealedRows: 0, trappedSouthCs: 0, pressure: 0 };
+  }
+
+  let sealedRows = 0;
+  for (const ch of PRATZEN_AUGEZD_CORDON) {
+    if (frHexes.has(ch) || (frZoc.has(ch) && !alRoadHexes.has(ch))) {
+      sealedRows++;
+    }
+  }
+
+  const ratio = sealedRows / PRATZEN_AUGEZD_CORDON.length;
+  // Super-linear ramp so every additional row sealed increases marginal value toward the LoC cutoff
+  const pressure = Math.pow(ratio, 1.55) * Math.min(36, trappedSouthCs) * 0.32;
+  return { sealedRows, trappedSouthCs, pressure };
+}
 
 /**
  * Evaluates a board state from `side`'s perspective (higher is better for `side`).
@@ -96,12 +174,15 @@ export function evaluateBoardState(
   side: Side,
   w: SearchEvalWeights
 ): number {
-  // Only run full-map LoC pocket BFS in late game (turns 8-10) during inner lookahead for 10x speed
+  // Run exact LoC pocket BFS from Turn 6 onward (midday-afternoon encirclement window)
   const vc = computeVictoryBreakdown(state, index, {
-    includePocketCheck: state.turn >= 8,
+    includePocketCheck: state.turn >= 6,
   });
   const sign = side === "french" ? 1 : -1;
   let score = vc.netVp * sign * w.vpWeight;
+  const cordonW = w.cordonWeight ?? 0;
+  const bridgeW = w.bridgeDefenseWeight ?? 0;
+  const cohW = w.cohesionProtectWeight ?? 0;
 
   // Surviving CS balance & parent strain pressure
   let frCs = 0;
@@ -175,6 +256,56 @@ export function evaluateBoardState(
     }
   }
   score += (posFr - posAl) * sign;
+
+  // Phase 02: Smooth Pratzen-Augezd LoC cordon signal (symmetric: FR seals, AL breaks/escapes)
+  if (cordonW > 0 && state.turn >= 3) {
+    const cordon = computeCordonSignal(state, index);
+    score += cordon.pressure * sign * cordonW;
+  }
+
+  // Phase 02: Goldbach bridgehead defense vs west-bank penetration
+  if (bridgeW > 0 && state.turn <= 7) {
+    let bridgeScore = 0;
+    const frOcc = new Set<HexId>();
+    const alInfHexes: HexId[] = [];
+    for (const u of state.units) {
+      if (u.eliminated || u.offMap || u.hex === null) continue;
+      const d = index.unitDefById.get(u.id)!;
+      if (d.side === "french") frOcc.add(u.hex);
+      else if (d.type === "infantry") alInfHexes.push(u.hex);
+    }
+    for (const bh of GOLDBACH_BRIDGEHEADS) {
+      const threatened = alInfHexes.some((ah) => hexDistance(ah, bh) <= 4);
+      if (!threatened) continue;
+      const heldDirectly = frOcc.has(bh);
+      const heldByZoc =
+        !heldDirectly &&
+        (index.neighborsById.get(bh) ?? []).some(
+          (nb) => frOcc.has(nb) && !index.isImpassableStreamEdge(nb, bh)
+        );
+      if (heldDirectly) bridgeScore += 1.4;
+      else if (heldByZoc) bridgeScore += 0.7;
+      else bridgeScore -= 1.2;
+    }
+    score += bridgeScore * sign * bridgeW * 0.45;
+  }
+
+  // Phase 02: Cohesion threshold brinkmanship (bonus for pushing enemy parent within 1-2 strain of break)
+  if (cohW > 0) {
+    let brinkFr = 0;
+    let brinkAl = 0;
+    for (const pDef of index.pack.parents) {
+      const pSt = state.parents[pDef.id]!;
+      if (pSt.demoralized) continue;
+      const rem = pDef.cohesionThreshold - pSt.strain;
+      if (rem <= 2) {
+        const urgency = (3 - Math.max(0, rem)) * 0.4 * (pDef.demoralizeVp / 6);
+        if (pDef.side === "french") brinkFr += urgency;
+        else brinkAl += urgency;
+      }
+    }
+    score += (brinkAl - brinkFr) * sign * cohW;
+  }
 
   return score;
 }
@@ -348,7 +479,9 @@ function sectorTarget(
   unitId: string,
   state: GameState,
   index: ScenarioIndex,
-  side: Side
+  side: Side,
+  cordonSealedRows: number,
+  trappedSouthCs: number
 ): HexId {
   const obj = index.pack.objectives;
   const uDef = index.unitDefById.get(unitId)!;
@@ -356,8 +489,23 @@ function sectorTarget(
 
   if (side === "french") {
     if (pid === "fr_hold" || pid === "fr_friant") {
-      // Anchor Telnitz & Sokolnitz west-bank bridges
-      return state.turn <= 3 ? 427 : 723;
+      // Split Goldbach defense: 3e/Tir. & Friant hold Telnitz (0427); Legrand anchors Sokolnitz (0724/0723)
+      if (unitId === "au-fr-legrand") {
+        return 724;
+      }
+      if (unitId === "au-fr-margaron") {
+        // Screen whichever west-bank gap has enemy infantry closer
+        const hasWestEnemyNearSok = state.units.some(
+          (e) =>
+            !e.eliminated &&
+            !e.offMap &&
+            e.hex !== null &&
+            index.unitDefById.get(e.id)!.side === "allied" &&
+            hexDistance(e.hex, 723) <= 2
+        );
+        return hasWestEnemyNearSok ? 623 : 525;
+      }
+      return 427;
     }
     if (pid === "fr_lannes") {
       return state.objectiveControl[obj.santonHex] !== "french"
@@ -369,27 +517,77 @@ function sectorTarget(
         ? obj.blasowitzHex
         : obj.holubitzHex;
     }
+
+    // Helper: pick an unoccupied Pratzen-Augezd cordon anchor [1520, 1423, 1426] when Allies are committed south
+    const pickCordonAnchor = (fallback: HexId): HexId => {
+      if (trappedSouthCs < 8) return fallback;
+      const frOccupied = new Set<HexId>(
+        state.units
+          .filter(
+            (x) =>
+              !x.eliminated &&
+              !x.offMap &&
+              x.hex !== null &&
+              x.id !== unitId &&
+              index.unitDefById.get(x.id)!.side === "french"
+          )
+          .map((x) => x.hex!)
+      );
+      const u = state.units.find((x) => x.id === unitId);
+      const openAnchors = CORDON_ANCHORS.filter((ah) => !frOccupied.has(ah));
+      if (openAnchors.length === 0) return 1426;
+      if (!u || u.hex === null) return openAnchors[0]!;
+      let best = openAnchors[0]!;
+      let bestD = hexDistance(u.hex, best);
+      for (const ah of openAnchors.slice(1)) {
+        const d = hexDistance(u.hex, ah);
+        if (d < bestD) {
+          bestD = d;
+          best = ah;
+        }
+      }
+      return best;
+    };
+
     if (pid === "fr_st_hilaire" || pid === "fr_vandamme") {
       if (state.objectiveControl[obj.pratzenVillageHex] !== "french") return obj.pratzenVillageHex;
       if (state.objectiveControl[obj.pratzenSummitHex] !== "french") return obj.pratzenSummitHex;
-      return 1426; // Push south to Augezd to pocket the Allied south wing!
+      return pickCordonAnchor(1426);
     }
     if (pid === "fr_bernadotte") {
-      return state.objectiveControl[obj.pratzenVillageHex] !== "french"
-        ? obj.pratzenVillageHex
-        : obj.blasowitzHex;
+      if (state.objectiveControl[obj.pratzenVillageHex] !== "french") return obj.pratzenVillageHex;
+      if (state.turn >= 5 && trappedSouthCs >= 10 && cordonSealedRows < 7) {
+        return pickCordonAnchor(obj.blasowitzHex);
+      }
+      return obj.blasowitzHex;
     }
     // Guard & Oudinot Reserve
     if (state.objectiveControl[obj.pratzenSummitHex] !== "french") return obj.pratzenSummitHex;
+    if (state.turn >= 5 && trappedSouthCs >= 10 && cordonSealedRows < 7) {
+      return pickCordonAnchor(obj.holubitzHex);
+    }
     if (state.objectiveControl[obj.holubitzHex] !== "french") return obj.holubitzHex;
     return 1426;
   }
 
   // Allied sector targets
+  // Counterplay: if French are actively sealing the Pratzen-Augezd cordon, nearby Allied units counter-punch it
+  if (
+    state.turn >= 4 &&
+    cordonSealedRows >= 4 &&
+    (pid === "al_col1" || pid === "al_col2" || pid === "al_col3")
+  ) {
+    const u = state.units.find((x) => x.id === unitId);
+    if (u && u.hex !== null && !index.westBankGoldbachSet.has(u.hex)) {
+      return hexDistance(u.hex, 1426) <= hexDistance(u.hex, 1423) ? 1426 : 1423;
+    }
+  }
   if (pid === "al_kienmayer" || pid === "al_col1" || pid === "al_col2") {
     return 324; // Push west across Goldbach toward Brünn–Vienna road
   }
   if (pid === "al_col3") {
+    // 3rd Col artillery cannot cross Kobelnitz ford; move it to Pratzen heights for range-3 support
+    if (uDef.type === "artillery") return obj.pratzenSummitHex;
     return state.objectiveControl[obj.pratzenVillageHex] === "french"
       ? obj.pratzenVillageHex
       : 723;
@@ -506,6 +704,13 @@ export function createExpectimaxPolicy(
             index.unitDefById.get(u.id)!.side === side
         );
 
+        const cordonBefore = computeCordonSignal(state, index);
+        const cordonW = weights.cordonWeight ?? 0;
+        const bridgeW = weights.bridgeDefenseWeight ?? 0;
+        const cohW = weights.cohesionProtectWeight ?? 0;
+        const bridgeSet = new Set<HexId>(GOLDBACH_BRIDGEHEADS);
+        const cordonAnchorSet = new Set<HexId>(CORDON_ANCHORS);
+
         let bestMove: Action | null = null;
         let bestGain = 0.1;
 
@@ -516,12 +721,20 @@ export function createExpectimaxPolicy(
           if (u.hasMoved && u.mpSpent > 1) continue;
 
           const uDef = index.unitDefById.get(u.id)!;
+          const pDef = index.parentDefById.get(uDef.parentId)!;
           const pSt = state.parents[uDef.parentId]!;
           const curHex = u.hex;
           const dstHex = a.toHex;
           const curDef = index.hexById.get(curHex)!;
           const dstDef = index.hexById.get(dstHex)!;
-          const target = sectorTarget(u.id, state, index, side);
+          const target = sectorTarget(
+            u.id,
+            state,
+            index,
+            side,
+            cordonBefore.sealedRows,
+            cordonBefore.trappedSouthCs
+          );
 
           // Progress toward sector target
           let score =
@@ -558,14 +771,63 @@ export function createExpectimaxPolicy(
           ) {
             score += 2.8 * weights.operationalThrustWeight;
           }
-          // French pocketing pressure toward Augezd (1426)
-          if (side === "french" && dstHex === 1426) {
-            score += 2.2 * weights.operationalThrustWeight;
+
+          // Phase 02: French Goldbach bridgehead anchor discipline (never abandon Sokolnitz/Telnitz while threatened!)
+          if (side === "french" && bridgeW > 0 && state.turn <= 7) {
+            const curIsBridge = bridgeSet.has(curHex);
+            const dstIsBridge = bridgeSet.has(dstHex);
+            if (curIsBridge && !dstIsBridge) {
+              const enemyNear = activeEnemies.some(
+                (e) =>
+                  index.unitDefById.get(e.id)!.type === "infantry" &&
+                  hexDistance(e.hex!, curHex) <= 4
+              );
+              if (enemyNear) score -= 4.2 * bridgeW;
+            }
+            if (!curIsBridge && dstIsBridge) {
+              const enemyNear = activeEnemies.some(
+                (e) =>
+                  index.unitDefById.get(e.id)!.type === "infantry" &&
+                  hexDistance(e.hex!, dstHex) <= 4
+              );
+              if (enemyNear) score += 2.6 * bridgeW;
+            }
+          }
+
+          // Phase 02: French Pratzen-Augezd cordon sealing (reward occupying open cordon anchors & sealing rows!)
+          if (
+            side === "french" &&
+            cordonW > 0 &&
+            state.turn >= 3 &&
+            cordonBefore.trappedSouthCs >= 8
+          ) {
+            if (cordonAnchorSet.has(dstHex) && !cordonAnchorSet.has(curHex)) {
+              score += 2.8 * cordonW;
+            } else if (cordonAnchorSet.has(curHex) && !cordonAnchorSet.has(dstHex) && state.turn >= 5) {
+              // Hold the sealed cordon once in position!
+              score -= 2.4 * cordonW;
+            }
+            // Also reward any step that newly seals rows of the Pratzen-Augezd neck
+            if (hexCol(dstHex) >= 13 && hexCol(dstHex) <= 16 && hexRow(dstHex) >= 20 && hexRow(dstHex) <= 27) {
+              const newlyCovered = PRATZEN_AUGEZD_CORDON.filter(
+                (ch) => ch === dstHex || areInContact(dstHex, ch, index)
+              ).length;
+              const prevCovered = PRATZEN_AUGEZD_CORDON.filter(
+                (ch) => ch === curHex || areInContact(curHex, ch, index)
+              ).length;
+              score += (newlyCovered - prevCovered) * 0.75 * cordonW;
+            }
           }
 
           // Don't step off a held objective hex unless moving to another objective
           if (curDef.objectiveTag && !dstDef.objectiveTag) {
             score -= 2.8 * weights.objectiveWeight;
+          }
+
+          // Phase 02: Cohesion preservation for near-demoralized friendly parents
+          const nearBreak = !pSt.demoralized && pSt.strain >= pDef.cohesionThreshold - 2;
+          if (cohW > 0 && nearBreak && defDelta > 0) {
+            score += 0.9 * cohW;
           }
 
           // Artillery: stay out of EZOC, climb onto Crest for range-3 bombardment
@@ -590,7 +852,7 @@ export function createExpectimaxPolicy(
                 const eh = index.hexById.get(e.hex!)!;
                 return sum + eDef.combatStrength * (isDefenseDoubledTerrain(eh.terrain) ? 2 : 1);
               }, 0);
-              // Count friendly maneuver CS already adjacent to those same enemies (or within 1 hex of dstHex)
+              // Count friendly maneuver CS already adjacent to those same enemies
               const supportCs = activeFriendlies
                 .filter(
                   (f) =>
@@ -610,8 +872,23 @@ export function createExpectimaxPolicy(
               );
               const adjRatio = attackingUphill ? effectiveRatio * 0.65 : effectiveRatio;
 
+              // Bonus for pressuring an enemy parent within 2 strain of demoralization
+              if (cohW > 0 && adjEnemies.length > 0) {
+                const enemyNearBreak = adjEnemies.some((e) => {
+                  const ed = index.unitDefById.get(e.id)!;
+                  const ep = index.parentDefById.get(ed.parentId)!;
+                  const es = state.parents[ed.parentId]!;
+                  return !es.demoralized && es.strain >= ep.cohesionThreshold - 2;
+                });
+                if (enemyNearBreak && adjRatio >= 1.2) {
+                  score += 1.1 * cohW;
+                }
+              }
+
               if (pSt.demoralized) {
                 score -= 3.2;
+              } else if (nearBreak && adjRatio < 1.5 && cohW > 0) {
+                score -= 1.8 * cohW;
               } else if (adjRatio >= 1.8) {
                 score += weights.concentrationWeight * Math.min(2.5, adjRatio);
               } else if (adjRatio >= 1.0) {

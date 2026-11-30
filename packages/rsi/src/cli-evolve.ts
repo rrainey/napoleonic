@@ -83,7 +83,11 @@ function main(): void {
   const phaseLabel =
     process.argv.includes("--phase") && process.argv[process.argv.indexOf("--phase") + 1]
       ? process.argv[process.argv.indexOf("--phase") + 1]!
-      : "phase-01-expectimax-rsi";
+      : "phase-02-cordon-rsi";
+  const phaseTitle =
+    phaseLabel === "phase-02-cordon-rsi"
+      ? "Phase 02 — LoC-Cordon & Bridgehead Expectimax v2 on Austerlitz v1.1"
+      : `${phaseLabel} — Parallel Archive RSI`;
 
   const index = getAusterlitzIndex();
   const trainSeeds = Array.from({ length: trainN }, (_, i) => 5000 + i * 31);
@@ -112,16 +116,16 @@ function main(): void {
 
   // Final paired-seed benchmark on Phase 00 seeds (1000 + 17*i) so comparisons are apples-to-apples!
   const frChampFactory = () =>
-    createExpectimaxPolicy(out.frenchChampion.id, "Phase 01 FR Champion", out.frenchChampion.weights);
+    createExpectimaxPolicy(out.frenchChampion.id, `${phaseLabel} FR Champion`, out.frenchChampion.weights);
   const alChampFactory = () =>
-    createExpectimaxPolicy(out.alliedChampion.id, "Phase 01 AL Champion", out.alliedChampion.weights);
+    createExpectimaxPolicy(out.alliedChampion.id, `${phaseLabel} AL Champion`, out.alliedChampion.weights);
   const greedyFactory = () => createGreedyEvPolicy();
   const tactFrFactory = () =>
     createTacticalPolicy("tactical-v0-fr", "Tactical v0 FR", DEFAULT_FRENCH_WEIGHTS);
   const tactAlFactory = () =>
     createTacticalPolicy("tactical-v0-al", "Tactical v0 AL", DEFAULT_ALLIED_WEIGHTS);
 
-  console.log("\nBenchmarking Phase 01 Champions on Phase 00 paired seeds:");
+  console.log(`\nBenchmarking ${phaseLabel} Champions on paired seeds (n=${evalN}):`);
   const benchmarks = [
     runBatch(frChampFactory, greedyFactory, benchmarkSeeds, index),
     runBatch(frChampFactory, tactAlFactory, benchmarkSeeds, index),
@@ -215,10 +219,10 @@ function main(): void {
     )
     .join("\n");
 
-  const md = `# Phase 01 — Chance-Node Expectimax + Parallel Archive RSI
+  const md = `# ${phaseTitle}
 
-**Rules Pack:** \`${index.pack.rulesPackVersion}\` (hash \`${index.pack.rulesHash.slice(0, 16)}…\`)  
-**Experiment:** Replaced 1-ply combat EV heuristics with exact CRT chance-node expectimax (\`expectimax-v1\`: expands unique CRT faces on cloned referee states, resolves optimal post-combat exchanges/advances, and evaluates live Net VP, cohesion strain, local force concentration, and Augezd/Goldbach thrusts), then evolved French and Allied \`SearchEvalWeights\` in parallel against the frozen Phase 00 + historical champion archive.
+**Rules Pack:** \`${index.pack.rulesPackVersion}\` (hash \`${index.pack.rulesHash.slice(0, 16)}…\`) · \`morningFogHold = true\`  
+**Experiment:** Upgraded chance-node expectimax to \`expectimax-v2\` with three principled operational evaluators — **Pratzen–Augezd LoC cordon pressure** (\`cordonWeight\`, plus Turn 6+ live pocket checks and 3-anchor cordon spreading across \`1520\` / \`1423\` / \`1426\`), **Goldbach bridgehead defense discipline** (\`bridgeDefenseWeight\`, anchoring both Telnitz \`0427\` and Sokolnitz \`0724\`/\`0723\`), and **parent cohesion brinkmanship** (\`cohesionProtectWeight\`) — then evolved French and Allied 13-weight policies in parallel against the frozen archive on \`${index.pack.rulesPackVersion}\`.
 
 ## Parallel Evolution Ledger (${generations} generations · ${trainN} train / ${holdoutN} paired holdout seeds)
 

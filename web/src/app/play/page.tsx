@@ -62,13 +62,13 @@ import {
 import { VictoryPanel } from "@/components/board/VictoryPanel";
 
 function makePolicy(name: string, side: Side): SimPolicy {
-  if (name === "phase01-champion") {
+  if (name === "promoted-champion" || name === "phase01-champion" || name === "phase02-champion") {
     return side === "french" ? createPromotedFrenchChampion() : createPromotedAlliedChampion();
   }
-  if (name === "expectimax-v1") {
+  if (name === "expectimax-v2" || name === "expectimax-v1") {
     return createExpectimaxPolicy(
-      `expectimax-v1-${side === "french" ? "fr" : "al"}`,
-      `Expectimax v1 (${side})`,
+      `expectimax-v2-${side === "french" ? "fr" : "al"}`,
+      `Expectimax v2 (${side})`,
       side === "french" ? DEFAULT_SEARCH_FRENCH_WEIGHTS : DEFAULT_SEARCH_ALLIED_WEIGHTS
     );
   }
