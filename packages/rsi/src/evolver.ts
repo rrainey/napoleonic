@@ -77,6 +77,7 @@ const MUTABLE_KEYS: ReadonlyArray<keyof SearchEvalWeights> = [
   "threatAvoidWeight",
   "retreatCutWeight",
   "flankGuardWeight",
+  "combinedArmsGateWeight",
 ];
 
 /** Blend crossover between two elite SearchEvalWeights vectors. */
@@ -114,7 +115,8 @@ export function mutateSearchWeights(
     const r2 = nextFloat(rng);
     rng = r2.nextState;
     const factor = 1 + (r2.value * 2 - 1) * scale;
-    const curVal = out[key] ?? 1.0;
+    const rawVal = out[key];
+    const curVal = rawVal === undefined || rawVal === 0 ? 0.75 : rawVal;
     const nextVal = Number((curVal * factor).toFixed(4));
     out[key] = Math.max(0.05, Math.min(5.0, nextVal));
     mutated++;

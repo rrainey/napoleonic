@@ -121,24 +121,34 @@ async function main(): Promise<void> {
   const extraFrozenAllied: PolicySpec[] = [];
 
   if (warmStartPath) {
-    const prev = JSON.parse(readFileSync(warmStartPath, "utf-8")) as {
+    const resolvedWarm = path.isAbsolute(warmStartPath)
+      ? warmStartPath
+      : path.resolve(REPO_ROOT, warmStartPath);
+    const prev = JSON.parse(readFileSync(resolvedWarm, "utf-8")) as {
       frenchChampion: LineageArtifact;
       alliedChampion: LineageArtifact;
     };
-    initialFrenchChampion = prev.frenchChampion;
-    initialAlliedChampion = prev.alliedChampion;
-    // Freeze the warm-start Stage 3 champions inside the opponent archive so polish must strictly beat them!
+    const frGate = prev.frenchChampion.weights.combinedArmsGateWeight ?? 0;
+    const alGate = prev.alliedChampion.weights.combinedArmsGateWeight ?? 0;
+    initialFrenchChampion = {
+      ...prev.frenchChampion,
+      weights: { ...prev.frenchChampion.weights, combinedArmsGateWeight: frGate },
+    };
+    initialAlliedChampion = {
+      ...prev.alliedChampion,
+      weights: { ...prev.alliedChampion.weights, combinedArmsGateWeight: alGate },
+    };
     extraFrozenFrench.push({
       kind: "expectimax",
       id: `${prev.frenchChampion.id}-frozen`,
       name: `Frozen ${prev.frenchChampion.id}`,
-      weights: prev.frenchChampion.weights,
+      weights: { ...prev.frenchChampion.weights, combinedArmsGateWeight: frGate },
     });
     extraFrozenAllied.push({
       kind: "expectimax",
       id: `${prev.alliedChampion.id}-frozen`,
       name: `Frozen ${prev.alliedChampion.id}`,
-      weights: prev.alliedChampion.weights,
+      weights: { ...prev.alliedChampion.weights, combinedArmsGateWeight: alGate },
     });
   }
 

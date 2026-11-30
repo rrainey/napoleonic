@@ -73,6 +73,8 @@ export interface SearchEvalWeights {
   retreatCutWeight?: number;
   /** Phase 03: Weight on mutually supporting friendly flanks & Reserve/Guard preservation */
   flankGuardWeight?: number;
+  /** Phase 03b: Weight on mandatory-combat suicide gate & elevation-flank / artillery strongpoint synergy */
+  combinedArmsGateWeight?: number;
 }
 
 export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
@@ -93,6 +95,7 @@ export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
   threatAvoidWeight: 0.95,
   retreatCutWeight: 1.25,
   flankGuardWeight: 0.9,
+  combinedArmsGateWeight: 0.8,
 };
 
 export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
@@ -113,6 +116,7 @@ export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
   threatAvoidWeight: 0.85,
   retreatCutWeight: 1.15,
   flankGuardWeight: 0.85,
+  combinedArmsGateWeight: 0.8,
 };
 
 /** Pratzen summit (1520) -> Augezd/Litava bank (1427) LoC cordon chain (8 rows). */
@@ -818,6 +822,7 @@ export function createExpectimaxPolicy(
         const threatW = weights.threatAvoidWeight ?? 0;
         const retreatCutW = weights.retreatCutWeight ?? 0;
         const flankW = weights.flankGuardWeight ?? 0;
+        const combinedGateW = weights.combinedArmsGateWeight ?? 0;
         const bridgeSet = new Set<HexId>(GOLDBACH_BRIDGEHEADS);
         const cordonAnchorSet = new Set<HexId>(CORDON_ANCHORS);
 
@@ -974,18 +979,30 @@ export function createExpectimaxPolicy(
           // Track whether this move launches a favorable (>= 2.0:1) combined attack right now
           let launchingStrongAttack = false;
 
-          // Artillery: stay out of EZOC, climb onto Crest for range-3 bombardment
+          // Artillery: stay out of EZOC, climb onto Crest for range-3 bombardment,
+          // and prioritize firing positions that can bombard doubled-defense / elevated strongpoints!
           if (uDef.type === "artillery") {
             if (enemyZoc.has(dstHex)) {
               score -= 6.0;
             } else {
               if (dstDef.elevation === "crest") score += 1.8 * weights.elevationWeight;
               const idealRange = dstDef.elevation === "crest" ? 3 : 2;
-              const targetsInRange = activeEnemies.filter((e) => {
+              const emptyBlocked = new Set<HexId>();
+              let targetsInRange = 0;
+              let strongpointTargets = 0;
+              for (const e of activeEnemies) {
                 const d = hexDistance(dstHex, e.hex!);
-                return d >= 2 && d <= idealRange;
-              }).length;
-              score += Math.min(3, targetsInRange) * 0.9;
+                if (d < 2 || d > idealRange) continue;
+                if (!canArtilleryBombardHex(dstHex, e.hex!, emptyBlocked, index)) continue;
+                targetsInRange++;
+                const eh = index.hexById.get(e.hex!)!;
+                if (isDefenseDoubledTerrain(eh.terrain) || eh.elevation !== "low") {
+                  strongpointTargets++;
+                }
+              }
+              score +=
+                Math.min(3, targetsInRange) * 0.9 +
+                (combinedGateW > 0 ? Math.min(2, strongpointTargets) * 1.1 * combinedGateW : 0);
             }
           } else {
             // Coordinated concentration: evaluate local friendly vs enemy strength when entering EZOC!
@@ -997,15 +1014,18 @@ export function createExpectimaxPolicy(
                 return sum + eDef.combatStrength * (isDefenseDoubledTerrain(eh.terrain) ? 2 : 1);
               }, 0);
               // Count friendly maneuver CS already adjacent to those same enemies,
-              // PLUS unmoved nearby friendlies (<= 3 hexes, not frozen) ready to follow up this phase!
-              const alreadyAdjCs = activeFriendlies
-                .filter(
-                  (f) =>
-                    f.id !== u.id &&
-                    index.unitDefById.get(f.id)!.type !== "artillery" &&
-                    adjEnemies.some((e) => areInContact(f.hex!, e.hex!, index))
-                )
-                .reduce((sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength, 0);
+              // PLUS unmoved nearby friendlies (<= 3 hexes, not frozen) ready to follow up this phase,
+              // PLUS friendly artillery currently able to bombard those enemies!
+              const alreadyAdjFriends = activeFriendlies.filter(
+                (f) =>
+                  f.id !== u.id &&
+                  index.unitDefById.get(f.id)!.type !== "artillery" &&
+                  adjEnemies.some((e) => areInContact(f.hex!, e.hex!, index))
+              );
+              const alreadyAdjCs = alreadyAdjFriends.reduce(
+                (sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength,
+                0
+              );
 
               const potentialFollowupCs = activeFriendlies
                 .filter(
@@ -1019,18 +1039,92 @@ export function createExpectimaxPolicy(
                 )
                 .reduce((sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength, 0);
 
+              const emptyBlocked = new Set<HexId>();
+              const bombardSupportCs = activeFriendlies
+                .filter((f) => {
+                  const fd = index.unitDefById.get(f.id)!;
+                  if (fd.type !== "artillery") return false;
+                  if (enemyZoc.has(f.hex!)) return false;
+                  return adjEnemies.some((e) =>
+                    canArtilleryBombardHex(f.hex!, e.hex!, emptyBlocked, index)
+                  );
+                })
+                .reduce((sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength, 0);
+
               const combinedAttCs =
-                uDef.combatStrength + alreadyAdjCs + potentialFollowupCs * 0.55;
+                uDef.combatStrength +
+                alreadyAdjCs +
+                potentialFollowupCs * 0.5 +
+                bombardSupportCs * 0.9;
               const effectiveRatio = combinedAttCs / Math.max(1, localEnemyDefCs);
 
-              // Check if we'd be attacking uphill
-              const attackingUphill = adjEnemies.some(
-                (e) =>
-                  ELEVATION_RANK[dstDef.elevation] <
-                  ELEVATION_RANK[index.hexById.get(e.hex!)!.elevation]
+              // Exact uphill-shift check: shift (-1 col) only applies if EVERY adjacent attacker
+              // is strictly lower than EVERY defending unit.
+              const minEnemyElev = adjEnemies.reduce(
+                (m, e) => Math.min(m, ELEVATION_RANK[index.hexById.get(e.hex!)!.elevation]),
+                2
               );
-              const adjRatio = attackingUphill ? effectiveRatio * 0.65 : effectiveRatio;
-              if (adjRatio >= 2.0) launchingStrongAttack = true;
+              const maxAttElev = Math.max(
+                ELEVATION_RANK[dstDef.elevation],
+                ...alreadyAdjFriends.map((f) => ELEVATION_RANK[index.hexById.get(f.hex!)!.elevation])
+              );
+              const uphillShift = maxAttElev < minEnemyElev ? -1 : 0;
+
+              // Phase 03b: Elevation-flank bonus! Reward occupying a same-or-higher elevation hex
+              // adjacent to an elevated enemy (canceling the -1 uphill shift for the whole assault!)
+              if (combinedGateW > 0 && minEnemyElev > 0 && ELEVATION_RANK[dstDef.elevation] >= minEnemyElev) {
+                score += 2.2 * weights.elevationWeight * combinedGateW;
+              }
+
+              // Estimate net CRT column index (0 = 1-5 .. 4 = 1-1 .. 9 = 6-1)
+              const baseColIdx =
+                effectiveRatio >= 6
+                  ? 9
+                  : effectiveRatio >= 5
+                    ? 8
+                    : effectiveRatio >= 4
+                      ? 7
+                      : effectiveRatio >= 3
+                        ? 6
+                        : effectiveRatio >= 2
+                          ? 5
+                          : effectiveRatio >= 1
+                            ? 4
+                            : effectiveRatio >= 0.5
+                              ? 3
+                              : effectiveRatio >= 1 / 3
+                                ? 2
+                                : effectiveRatio >= 0.25
+                                  ? 1
+                                  : 0;
+              const defDemorShift = adjEnemies.some(
+                (e) => state.parents[index.unitDefById.get(e.id)!.parentId]!.demoralized
+              )
+                ? 1
+                : 0;
+              const attDemorShift = pSt.demoralized ? -1 : 0;
+              const netColIdx = Math.max(
+                0,
+                Math.min(9, baseColIdx + uphillShift + defDemorShift + attDemorShift)
+              );
+
+              const adjRatio = uphillShift < 0 ? effectiveRatio * 0.62 : effectiveRatio;
+              if (netColIdx >= 5) launchingStrongAttack = true;
+
+              // Phase 03b: Mandatory-Combat Suicide Gate (scaled by evolvable combinedArmsGateWeight).
+              // Entering EZOC forces mandatory combat. Stepping into 1-3 or worse (67-100% Ae!)
+              // or 1-2 (33% Ae!) with a heavy/Guard division shatters entire formations.
+              if (combinedGateW > 0) {
+                const tierMult = pDef.demoralizeVp / 6.0;
+                if (netColIdx <= 2) {
+                  score -= 8.0 * weights.badOddsPenalty * tierMult * combinedGateW;
+                } else if (
+                  netColIdx === 3 &&
+                  (uDef.combatStrength >= 5 || tierMult > 1.2 || uphillShift < 0)
+                ) {
+                  score -= 3.8 * weights.badOddsPenalty * tierMult * combinedGateW;
+                }
+              }
 
               // Bonus for pressuring an enemy parent within 2 strain of demoralization
               if (cohW > 0 && adjEnemies.length > 0) {
