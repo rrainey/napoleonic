@@ -52,16 +52,14 @@ export function VictoryPanel({
   const tier = outcomeLabel(vc.projectedOutcome);
   // Map Net VP [-20, +30] into [0, 100] progress gauge
   const gaugePct = Math.max(0, Math.min(100, ((vc.netVp + 20) / 50) * 100));
-
-  const frenchParents = index.pack.parents.filter((p) => p.side === "french");
-  const alliedParents = index.pack.parents.filter((p) => p.side === "allied");
+  const currentHour = index.pack.turnHours[state.turn - 1] ?? "16:00";
 
   return (
     <Paper withBorder p="sm" radius="sm" bg="white">
       <Stack gap="xs">
         <Group justify="space-between" align="center">
           <Text size="xs" fw={700} tt="uppercase" c="dimmed">
-            Victory Conditions ({state.phase === "game_over" ? "Final" : "Live @ 16:00"})
+            Victory Conditions ({state.phase === "game_over" ? "Final" : `Turn ${state.turn} · ${currentHour}`})
           </Text>
           <Badge color={tier.color} variant="light" size="sm">
             {tier.text}
@@ -206,67 +204,6 @@ export function VictoryPanel({
                     </Group>
                   ))
                 )}
-              </Stack>
-            </Accordion.Panel>
-          </Accordion.Item>
-
-          <Accordion.Item value="cohesion">
-            <Accordion.Control py={4}>
-              <Text size="xs" fw={600}>
-                Formation Cohesion (16 Parents)
-              </Text>
-            </Accordion.Control>
-            <Accordion.Panel>
-              <Stack gap={6}>
-                {[
-                  { title: "French Parents", list: frenchParents, color: "blue" },
-                  { title: "Allied Parents", list: alliedParents, color: "teal" },
-                ].map((grp) => (
-                  <div key={grp.title}>
-                    <Text size="10px" fw={700} c={`${grp.color}.8`} mb={4}>
-                      {grp.title}
-                    </Text>
-                    <Stack gap={3}>
-                      {grp.list.map((p) => {
-                        const st = state.parents[p.id]!;
-                        const pct = Math.min(100, (st.strain / p.cohesionThreshold) * 100);
-                        return (
-                          <div key={p.id}>
-                            <Group justify="space-between" gap={4}>
-                              <Text size="11px" fw={600}>
-                                {p.shortLabel}
-                              </Text>
-                              <Group gap={4}>
-                                {st.isolated && (
-                                  <Badge size="xs" color="orange">
-                                    ISO
-                                  </Badge>
-                                )}
-                                {st.shattered ? (
-                                  <Badge size="xs" color="dark">
-                                    SHAT
-                                  </Badge>
-                                ) : st.demoralized ? (
-                                  <Badge size="xs" color="red">
-                                    DEMOR
-                                  </Badge>
-                                ) : null}
-                                <Text size="10px" c="dimmed">
-                                  {st.strain}/{p.cohesionThreshold}
-                                </Text>
-                              </Group>
-                            </Group>
-                            <Progress
-                              value={pct}
-                              size={4}
-                              color={st.demoralized ? "red" : grp.color}
-                            />
-                          </div>
-                        );
-                      })}
-                    </Stack>
-                  </div>
-                ))}
               </Stack>
             </Accordion.Panel>
           </Accordion.Item>

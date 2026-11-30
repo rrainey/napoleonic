@@ -60,7 +60,7 @@ function hexFill(h: HexDef): string {
 }
 
 function unitColors(nationality: string): { bg: string; fg: string; border: string } {
-  if (nationality === "french") return { bg: "#FFFFFF", fg: "#1B4F9C", border: "#1B4F9C" };
+  if (nationality === "french") return { bg: "#FFFFFF", fg: "#1B4F9C", border: "#7CA7D9" };
   if (nationality === "austrian") return { bg: "#F2C200", fg: "#1A1A1A", border: "#111111" };
   return { bg: "#16613C", fg: "#FFFFFF", border: "#111111" };
 }
@@ -73,6 +73,10 @@ export interface HexBoardProps {
   selectedAttackerIds: string[];
   selectedBombardIds: string[];
   selectedDefenderIds: string[];
+  /** Friendly units still obligated to attack in the current combat phase. */
+  mustAttackIds?: string[];
+  /** Opposing units that still must be attacked in the current combat phase. */
+  mustDefendIds?: string[];
   advanceHexes: Set<HexId>;
   /** True when the human player currently controls pending combat prompts on the map. */
   pendingCanAct: boolean;
@@ -97,6 +101,8 @@ export function HexBoard({
   selectedAttackerIds,
   selectedBombardIds,
   selectedDefenderIds,
+  mustAttackIds = [],
+  mustDefendIds = [],
   advanceHexes,
   pendingCanAct,
   onRetreatChoice,
@@ -176,6 +182,13 @@ export function HexBoard({
   const attSet = useMemo(() => new Set(selectedAttackerIds), [selectedAttackerIds]);
   const bombSet = useMemo(() => new Set(selectedBombardIds), [selectedBombardIds]);
   const defSet = useMemo(() => new Set(selectedDefenderIds), [selectedDefenderIds]);
+  const mustAttackSet = useMemo(() => new Set(mustAttackIds), [mustAttackIds]);
+  const mustDefendSet = useMemo(() => new Set(mustDefendIds), [mustDefendIds]);
+  const attackedDefenderSet = useMemo(
+    () => new Set(state.attackedDefenderIds),
+    [state.attackedDefenderIds]
+  );
+  const isCombatPhase = state.phase === "french_combat" || state.phase === "allied_combat";
 
   const counterSide = HEX_R * 1.18;
 
@@ -314,24 +327,57 @@ export function HexBoard({
                   <>
                     <polygon
                       points={pts}
-                      fill={reachCost >= 2 ? "#f59e0b" : "#22c55e"}
-                      fillOpacity={0.28}
-                      stroke={reachCost >= 2 ? "#b45309" : "#15803d"}
-                      strokeWidth={1.6}
+                      fill="#22c55e"
+                      fillOpacity={0.22}
+                      stroke="#16a34a"
+                      strokeOpacity={0.55}
+                      strokeWidth={1.1}
                     />
                     <text
                       x={cx}
-                      y={cy + 4}
+                      y={cy + 3.5}
                       textAnchor="middle"
-                      fontSize={10}
-                      fontWeight={700}
+                      fontSize={8.5}
+                      fontWeight={600}
                       fill="#14532d"
+                      fillOpacity={0.42}
                       pointerEvents="none"
                     >
                       {reachCost}
                     </text>
                   </>
                 )}
+                {(() => {
+                  const occ = unitByHex.get(h.id);
+                  if (!occ) return null;
+                  if (mustDefendSet.has(occ.id)) {
+                    return (
+                      <polygon
+                        points={pts}
+                        fill="#ef4444"
+                        fillOpacity={0.18}
+                        stroke="#dc2626"
+                        strokeWidth={1.6}
+                        strokeDasharray="3 2"
+                        pointerEvents="none"
+                      />
+                    );
+                  }
+                  if (mustAttackSet.has(occ.id)) {
+                    return (
+                      <polygon
+                        points={pts}
+                        fill="#f59e0b"
+                        fillOpacity={0.18}
+                        stroke="#d97706"
+                        strokeWidth={1.6}
+                        strokeDasharray="3 2"
+                        pointerEvents="none"
+                      />
+                    );
+                  }
+                  return null;
+                })()}
                 {isAdv && (
                   <polygon
                     points={pts}
@@ -536,6 +582,10 @@ export function HexBoard({
               const isAtt = attSet.has(u.id);
               const isBomb = bombSet.has(u.id);
               const isDef = defSet.has(u.id);
+              const isMustAttack = mustAttackSet.has(u.id);
+              const isMustDefend = mustDefendSet.has(u.id);
+              const isSpentInCombat =
+                isCombatPhase && (u.hasAttacked || attackedDefenderSet.has(u.id));
               const ring = isSelected
                 ? "#facc15"
                 : isAtt
@@ -545,6 +595,12 @@ export function HexBoard({
                     : isDef
                       ? "#ef4444"
                       : null;
+              const obligationRing =
+                !ring && isMustDefend
+                  ? "#ef4444"
+                  : !ring && isMustAttack
+                    ? "#f59e0b"
+                    : null;
 
               const fw = counterSide * 0.46;
               const fh = counterSide * 0.25;
@@ -558,8 +614,19 @@ export function HexBoard({
                     ev.stopPropagation();
                     onUnitClick(u.id, u.hex!);
                   }}
-                  style={{ cursor: "pointer" }}
+                  style={{ cursor: isSpentInCombat ? "not-allowed" : "pointer" }}
                 >
+                  <title>
+                    {`${uDef.designation} (${uDef.combatStrength}-${uDef.movementAllowance}) · ${pDef.name}${
+                      isMustDefend
+                        ? " · MUST BE ATTACKED"
+                        : isMustAttack
+                          ? " · MUST ATTACK"
+                          : isSpentInCombat
+                            ? " · Already participated in combat this phase"
+                            : ""
+                    }`}
+                  </title>
                   {ring && (
                     <rect
                       x={x - 2.5}
@@ -572,6 +639,21 @@ export function HexBoard({
                       strokeWidth={2.8}
                     />
                   )}
+                  {obligationRing && (
+                    <rect
+                      x={x - 2.4}
+                      y={y - 2.4}
+                      width={counterSide + 4.8}
+                      height={counterSide + 4.8}
+                      rx={3}
+                      fill="none"
+                      stroke={obligationRing}
+                      strokeWidth={2.1}
+                      strokeDasharray="3 2"
+                      className="map-prompt-pulse"
+                      pointerEvents="none"
+                    />
+                  )}
                   <rect
                     x={x}
                     y={y}
@@ -580,8 +662,8 @@ export function HexBoard({
                     rx={2}
                     fill={bg}
                     stroke={border}
-                    strokeWidth={uDef.nationality === "french" ? 1.7 : 1.1}
-                    opacity={u.hasAttacked ? 0.72 : 1}
+                    strokeWidth={uDef.nationality === "french" ? 0.85 : 1.1}
+                    opacity={isSpentInCombat ? 0.58 : 1}
                   />
                   {/* NATO frame */}
                   <rect
@@ -643,7 +725,7 @@ export function HexBoard({
                     fontWeight={800}
                     fill={fg}
                   >
-                    {uDef.movementAllowance - u.mpSpent}
+                    {uDef.movementAllowance}
                   </text>
 
                   {/* Demoralized / Isolated status pips */}

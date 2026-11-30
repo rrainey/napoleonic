@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -60,6 +60,7 @@ import {
   type CrtLiveOddsSelection,
 } from "@/components/board/CrtFloatingWindow";
 import { VictoryPanel } from "@/components/board/VictoryPanel";
+import { OrderOfBattlePanel } from "@/components/board/OrderOfBattlePanel";
 
 function makePolicy(name: string, side: Side): SimPolicy {
   if (
@@ -107,6 +108,8 @@ function PlayContent() {
   const [state, setState] = useState<GameState>(() =>
     createInitialState(index, { seed, recordEvents: true, morningFogHold })
   );
+  const stateRef = useRef<GameState>(state);
+  stateRef.current = state;
   const [actionLog, setActionLog] = useState<Action[]>([]);
   const [replayMode, setReplayMode] = useState<{
     seed: number;
@@ -153,7 +156,9 @@ function PlayContent() {
   const dispatch = useCallback(
     (action: Action) => {
       try {
-        setState((prev) => applyAction(prev, action, index));
+        const next = applyAction(stateRef.current, action, index);
+        stateRef.current = next;
+        setState(next);
         setActionLog((prev) => [...prev, action]);
         if (action.type === "DECLARE_ATTACK" || action.type === "END_COMBAT" || action.type === "END_MOVEMENT") {
           setSelectedUnitId(null);
@@ -180,6 +185,7 @@ function PlayContent() {
       for (let i = 0; i < clamped; i++) {
         s = applyAction(s, actions[i]!, index);
       }
+      stateRef.current = s;
       setState(s);
     },
     [index]
@@ -375,18 +381,38 @@ function PlayContent() {
     }
 
     if (state.phase === "french_combat" || state.phase === "allied_combat") {
+      if (state.pendingCombat) return;
+      const clickedUnit = state.units.find((u) => u.id === unitId);
+      if (!clickedUnit || clickedUnit.eliminated || clickedUnit.offMap) return;
+
       if (uDef.side !== activeSide) {
+        if (state.attackedDefenderIds.includes(unitId)) {
+          notifications.show({
+            color: "yellow",
+            title: "Already Attacked",
+            message: `${uDef.designation} was already attacked this combat phase.`,
+          });
+          return;
+        }
         setDefIds((prev) =>
           prev.includes(unitId) ? prev.filter((x) => x !== unitId) : [...prev, unitId]
         );
       } else {
-        // Toggle friendly unit in attackerIds or bombardIds (artillery at range >= 2)
+        if (clickedUnit.hasAttacked) {
+          notifications.show({
+            color: "yellow",
+            title: "Unit Already Attacked",
+            message: `${uDef.designation} has already attacked this combat phase.`,
+          });
+          return;
+        }
+        // Toggle friendly unit in attackerIds or bombardIds
         if (attIds.includes(unitId)) {
           setAttIds((prev) => prev.filter((x) => x !== unitId));
         } else if (bombIds.includes(unitId)) {
           setBombIds((prev) => prev.filter((x) => x !== unitId));
         } else if (uDef.type === "artillery" && defIds.length > 0) {
-          // Try melee first if legal, else bombard
+          // Try bombard if legal (range 2–3 or range-1 across impassable stream), else melee
           const tryBomb = previewAttack(state, attIds, [...bombIds, unitId], defIds, reduceOdds, index);
           if (tryBomb.legal) {
             setBombIds((prev) => [...prev, unitId]);
@@ -594,7 +620,7 @@ function PlayContent() {
                     </Group>
                   ) : (
                     <Text size="xs" c="dimmed">
-                      Click a friendly unit to see reachable hexes (green = 1 MP, amber = 2 MP uphill).
+                      Click a friendly unit to highlight feasible moves in green (faint numbers show MP cost).
                     </Text>
                   )}
 
@@ -714,6 +740,9 @@ function PlayContent() {
                     <>
                       <Text size="xs" c="dimmed">
                         Click enemy defender(s), then click friendly melee/bombard unit(s).
+                        {obligations.mustAttackIds.length + obligations.mustDefendIds.length > 0
+                          ? " Highlighted: amber = must attack, red = must be attacked."
+                          : ""}
                       </Text>
                       <Group gap={6}>
                         <Badge variant="outline" color="blue">
@@ -851,8 +880,21 @@ function PlayContent() {
               </Group>
             </Paper>
 
-            {/* Victory Conditions & Formation Cohesion Panel (bottom of left panel) */}
+            {/* Victory Conditions Panel */}
             <VictoryPanel state={state} index={index} vc={vc} />
+
+            {/* Order of Battle Status Panel */}
+            <OrderOfBattlePanel
+              state={state}
+              index={index}
+              selectedUnitId={selectedUnitId}
+              onSelectUnit={(unitId) => {
+                const u = state.units.find((x) => x.id === unitId);
+                if (u && !u.eliminated && !u.offMap && u.hex !== null) {
+                  handleUnitClick(unitId, u.hex);
+                }
+              }}
+            />
           </Stack>
         </ScrollArea>
       </AppShell.Navbar>
@@ -866,6 +908,18 @@ function PlayContent() {
           selectedAttackerIds={attIds}
           selectedBombardIds={bombIds}
           selectedDefenderIds={defIds}
+          mustAttackIds={
+            !state.pendingCombat &&
+            (state.phase === "french_combat" || state.phase === "allied_combat")
+              ? obligations.mustAttackIds
+              : []
+          }
+          mustDefendIds={
+            !state.pendingCombat &&
+            (state.phase === "french_combat" || state.phase === "allied_combat")
+              ? obligations.mustDefendIds
+              : []
+          }
           advanceHexes={advanceHexes}
           pendingCanAct={!isAiTurn && !replayMode}
           onRetreatChoice={handleRetreatChoice}
