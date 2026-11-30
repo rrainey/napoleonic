@@ -92,7 +92,9 @@ PLACES = {
     "Sokolnitz castle": (49.1178666, 16.7248485, "Sok. castle", "castle"),
     "Sokolnitz": (49.1136525, 16.7210969, "Sokolnitz", "village"),
     "Pheasantry": (49.1230, 16.7275, "Pheasantry", "park"),
-    "Telnitz": (49.1004230, 16.7070670, "Telnitz", "village"),
+    # Historic 1805 Telnitz core (Church of St. John the Baptist / Masarykovo namesti),
+    # on the LEFT (EAST) bank of the Goldbach / Ricka immediately north of Satschan pond.
+    "Telnitz": (49.1021, 16.7183, "Telnitz", "village"),
     "Pratzen": (49.1377727, 16.7643378, "Pratzen", "village"),
     "Pratzen summit": (49.12795, 16.76352, "", "summit"),
     "Krzenowitz": (49.1421614, 16.8293197, "Krzenowitz", "village"),
@@ -110,10 +112,10 @@ PLACES = {
 # Counted out of the margin. See build_model.
 _INTERIOR = {"Birnbaum", "Sbischow", "Scharatitz"}
 
-# Goldbach / Říčka, generalized to the valley line. Adjusted to run cleanly
-# EAST of Telnitz (0427), Sokolnitz (0724), Sokolnitz castle (0723), Kobelnitz (0917),
-# and Puntowitz (1113), while keeping the Pheasantry (0821) and Girzikowitz (1409)
-# on the EAST (Allied) bank.
+# Goldbach / Říčka, generalized to the valley line. Runs cleanly
+# EAST of Sokolnitz (0724), Sokolnitz castle (0723), Kobelnitz (0917),
+# and Puntowitz (1113), while keeping Telnitz (0627), the Pheasantry (0821),
+# and Girzikowitz (1409) on the EAST (Allied) bank.
 STREAM = [
     (49.173, 16.742),  # north of Girzikowitz bridge
     (49.167, 16.752),  # west of Girzikowitz
@@ -126,7 +128,7 @@ STREAM = [
     (49.118, 16.727),  # east side of Sokolnitz castle (0723)
     (49.113, 16.726),  # east side of Sokolnitz (0724)
     (49.106, 16.718),
-    (49.100, 16.712),  # east side of Telnitz (0427)
+    (49.100, 16.712),  # west side of Telnitz (0627), past Rozkydaluv mlyn (0527)
     (49.096, 16.710),  # into Satschan pond north shore
 ]
 
@@ -137,7 +139,7 @@ CROSSINGS = {
     "Puntowitz": (49.1525, 16.7455, "bridge"),
     "Kobelnitz": (49.1385, 16.7355, "ford"),
     "Sokolnitz": (49.117, 16.727, "bridge"),
-    "Telnitz": (49.100, 16.712, "bridge"),
+    "Telnitz": (49.1010, 16.7155, "bridge"),  # 0527 <-> 0627 (immediately west of Telnitz)
 }
 
 # Pond basins, generalized for the 400 m/hex grid.
@@ -187,10 +189,12 @@ ROADS = {
         (49.1689, 16.6950),
         (49.1688974, 16.7272687),
     ],
-    # Raygern–Telnitz approach (Friant/Davout Turn 2 entry road from west edge 0127)
+    # Raygern–Telnitz approach (Friant/Davout Turn 2 entry road from west edge 0127,
+    # crossing the Goldbach bridge 0527 <-> 0627 into east-bank Telnitz 0627)
     "Raygern–Telnitz": [
-        (49.1004, 16.6950),
-        (49.1004230, 16.7070670),
+        (49.1018, 16.6950),
+        (49.1022, 16.7125),
+        (49.1021, 16.7183),
     ],
     # West bank. The earlier line ran through Puntowitz and the
     # pheasantry and so walked down the brook. Crossings are the
@@ -201,6 +205,7 @@ ROADS = {
         (49.130, 16.720),
         (49.1178666, 16.7248485),
         (49.1136525, 16.7210969),
+        (49.1004, 16.7120),
         (49.1004230, 16.7070670),
     ],
     "Girzikowitz road": [
@@ -221,8 +226,8 @@ ROADS = {
         (49.145, 16.860),
     ],
     "South shore": [
-        (49.100, 16.707),
-        (49.102, 16.730),
+        (49.1021, 16.7183),
+        (49.102, 16.735),
         (49.104, 16.757),
     ],
     "Causeway road": [

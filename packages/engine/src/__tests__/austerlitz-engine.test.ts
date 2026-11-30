@@ -21,11 +21,11 @@ import {
   stepMpCost,
 } from "../index";
 
-describe("Austerlitz v1.2 Engine", () => {
+describe("Austerlitz v1.3 Engine", () => {
   const index = getAusterlitzIndex();
 
-  it("loads canonical Austerlitz v1.2 pack with deep west bank (cols 1-4), Grande Armée cohesion thresholds, and updated VPs", () => {
-    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.2");
+  it("loads canonical Austerlitz v1.3 pack with east-bank Telnitz (0627), deep west bank (cols 1-4), Grande Armée cohesion thresholds, and updated VPs", () => {
+    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.3");
     expect(AUSTERLITZ_PACK.hexScaleMeters).toBe(400);
     expect(AUSTERLITZ_PACK.cols).toBe(31);
     expect(AUSTERLITZ_PACK.rows).toBe(34);
@@ -41,15 +41,18 @@ describe("Austerlitz v1.2 Engine", () => {
     expect(frenchCs).toBe(98);
     expect(alliedCs).toBe(110);
 
-    // Split Legrand (Sokolnitz 0724, 4 CS) and 3e/Tirailleurs detachment (Telnitz 0427, 3 CS)
+    // Split Legrand (Sokolnitz 0724, west bank, 4 CS) and 3e/Tirailleurs detachment (Telnitz 0627, east bank, 3 CS)
     const legrand = index.unitDefById.get("au-fr-legrand")!;
     const telnitzDet = index.unitDefById.get("au-fr-legrand-telnitz")!;
     expect(legrand.combatStrength).toBe(4);
     expect(legrand.setupHex).toBe(724);
     expect(legrand.parentId).toBe("fr_hold");
     expect(telnitzDet.combatStrength).toBe(3);
-    expect(telnitzDet.setupHex).toBe(427);
+    expect(telnitzDet.setupHex).toBe(627);
     expect(telnitzDet.parentId).toBe("fr_hold");
+    expect(index.hexById.get(627)!.label).toBe("Telnitz");
+    expect(index.hexById.get(627)!.terrain).toBe("building");
+    expect(index.getStreamCrossing(527, 627)).toBe("bridge");
 
     // St-Hilaire and Vandamme are separate parents with v1.2 Grande Armée ceil(0.60*CS) resilience
     expect(index.parentDefById.get("fr_st_hilaire")!.cohesionThreshold).toBe(6);
@@ -162,10 +165,10 @@ describe("Austerlitz v1.2 Engine", () => {
     expect(computeReachableHexes(fogOff, stHilaire, index).costs.size).toBeGreaterThan(0);
   });
 
-  it("allows Friant to enter at 0127 on Turn 2 and reach Telnitz (0427) or reinforce immediately behind it", () => {
+  it("allows Friant & Bourcier to enter at 0127 on Turn 2 and reinforce the Telnitz west-bank approach (0427/0527)", () => {
     let state = createInitialState(index, { seed: 42 });
-    // Advance to Turn 2 French Movement (Note: Turn 1 combat may be mandatory at Telnitz 0427 vs Carneville 0528!)
-    state = applyAction(state, { type: "MOVE_UNIT", unitId: "au-fr-legrand-telnitz", toHex: 326 }, index);
+    // Withdraw 3e/Tir. across the Telnitz bridge (0627 -> 0527 -> 0426) before ending Turn 1 cleanly
+    state = applyAction(state, { type: "MOVE_UNIT", unitId: "au-fr-legrand-telnitz", toHex: 527 }, index);
     state = applyAction(state, { type: "END_MOVEMENT" }, index);
     state = applyAction(state, { type: "END_COMBAT" }, index);
     state = applyAction(state, { type: "END_MOVEMENT" }, index);
@@ -179,7 +182,7 @@ describe("Austerlitz v1.2 Engine", () => {
     expect(friant.mpSpent).toBe(1);
 
     const { costs } = computeReachableHexes(state, friant, index);
-    expect(costs.get(427)).toBe(3); // 0127 -> 0227 -> 0327 -> 0427 = 3 MP remaining -> total 4 MP!
+    expect(costs.get(427)).toBe(3); // 0127 -> 0227 -> 0327 -> 0427 (1 hex behind Telnitz bridgehead 0527)
   });
 
   it("applies uphill -1 shift without 4x super-stacking in Pratzen village and grants Crest range-3 bombardment", () => {
@@ -273,7 +276,8 @@ describe("Austerlitz v1.2 Engine", () => {
     const frSupplied = computeSuppliedHexes(state, index, "french");
     const alSupplied = computeSuppliedHexes(state, index, "allied");
     expect(isUnitInSupply(724, frSupplied, index)).toBe(true); // Legrand on Sokolnitz
-    expect(isUnitInSupply(627, alSupplied, index)).toBe(true); // Carneville approaching Telnitz
+    expect(isUnitInSupply(627, frSupplied, index)).toBe(true); // 3e/Tir. in east-bank Telnitz via Telnitz bridge (0527-0627)
+    expect(isUnitInSupply(827, alSupplied, index)).toBe(true); // Carneville approaching Telnitz
   });
 
   it("computes live VictoryBreakdown and completes a full deterministic 10-turn rollout cleanly", () => {

@@ -23,7 +23,7 @@ sheet 31 cols × 34 rows, shift (0, 0)
 - Scharatitz: 2423 (24,23)
 - Sokolnitz: 724 (7,24)
 - Augezd: 1426 (14,26)
-- Telnitz: 427 (4,27)
+- Telnitz: 627 (6,27)
 - Satschan: 931 (9,31)
 - Menitz: 133 (1,33)
 
@@ -32,13 +32,15 @@ sheet 31 cols × 34 rows, shift (0, 0)
 - Puntowitz (bridge): 1113 edge SE
 - Kobelnitz (ford): 917 edge SE
 - Sokolnitz (bridge): 723 edge SE
-- Telnitz (bridge): 427 edge SE
+- Telnitz (bridge): 527 edge SE
 
 ## Road crossings of a stream
+- Raygern–Telnitz: 527 -> 627 via SE (Goldbach, bridge)
+- Valley road: 527 -> 627 via SE (Goldbach, bridge)
+- Valley road: 627 -> 527 via SE (from the far hex) (Goldbach, bridge)
 - Girzikowitz road: 1209 -> 1309 via NE (Goldbach, bridge)
 - Girzikowitz road: 1213 -> 1113 via SE (from the far hex) (Goldbach, bridge)
 - Onto the Pratzen: 1113 -> 1213 via SE (Goldbach, bridge)
-- South shore: 427 -> 528 via SE (Goldbach, bridge)
 
 ## Goldbach chain
 edges 49, breaks 0, mean angle 30.5°, max angle 70.0°, cover 0.97, horizontal sides 9

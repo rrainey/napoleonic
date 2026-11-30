@@ -1,6 +1,6 @@
-# Austerlitz — Cardboard Order of Battle (`austerlitz-v1.2`)
+# Austerlitz — Cardboard Order of Battle (`austerlitz-v1.3`)
 
-**Status:** Canonical `austerlitz-v1.2` counter mix (63 units: 28 French = 98 CS, 35 Allied = 110 CS; 16 Parent Formations). Rendered on [`counters.svg`](counters.svg) and deployed at 07:00 on [`setup.svg`](setup.svg) / [`setup.txt`](setup.txt). Exported into [`../../../packages/engine/src/scenarios/austerlitz/data.json`](../../../packages/engine/src/scenarios/austerlitz/data.json).
+**Status:** Canonical `austerlitz-v1.3` counter mix (63 units: 28 French = 98 CS, 35 Allied = 110 CS; 16 Parent Formations). Rendered on [`counters.svg`](counters.svg) / [`counters-letter.pdf`](counters-letter.pdf) and deployed at 07:00 on [`setup.svg`](setup.svg) / [`setup.txt`](setup.txt). Exported into [`../../../packages/engine/src/scenarios/austerlitz/data.json`](../../../packages/engine/src/scenarios/austerlitz/data.json).
 
 **Related:** [`../../rules/austerlitz.md`](../../rules/austerlitz.md) · [`map-design.md`](map-design.md) · [`../candidates/oob-austerlitz.md`](../candidates/oob-austerlitz.md) (earlier raw notes)
 
@@ -36,7 +36,7 @@
 | `au-fr-sthilaire` | St-Hilaire | `ST-HIL` | Inf | 6 | 4 | `1013` | West of Puntowitz; includes Morand's 10th Light. |
 | `au-fr-arty-iv` | IV Arty | `ST-HIL` | Arty | 4 | 3 | `0912` | Soult's 35 guns (6 × 12-pdr reserve fought directly with St-Hilaire). |
 | `au-fr-legrand` | Legrand | `HOLD` | Inf | 4 | 4 | `0724` | On Sokolnitz (west bank; ZOC covers Sokolnitz castle `0723`). Merle's brigade (26th Light, 18th/75th Line). |
-| `au-fr-legrand-telnitz` | 3e/Tir. | `HOLD` | Inf | 3 | 4 | `0427` | Garrisoning Telnitz (`0427`) at 07:00. 3rd Line, Tirailleurs du Pô & Corsican Tirailleurs. |
+| `au-fr-legrand-telnitz` | 3e/Tir. | `HOLD` | Inf | 3 | 4 | `0627` | Garrisoning east-bank Telnitz (`0627`) at 07:00 across the Telnitz bridge (`0527–0627`). 3rd Line, Tirailleurs du Pô & Corsican Tirailleurs. |
 | `au-fr-margaron` | Margaron | `HOLD` | Cav | 2 | 5 | `0524` | IV Corps light cav behind Legrand. |
 
 ### 2.2 Morning Reinforcements (6 units, 20 CS)

@@ -68,7 +68,7 @@ function targetHexForUnit(
   if (side === "french") {
     if (pid === "fr_hold" || pid === "fr_friant") {
       // Defend Telnitz/Sokolnitz west bank bridges
-      return 427; // Telnitz bridge anchor
+      return 527; // Telnitz west-bank bridgehead anchor
     }
     if (pid === "fr_lannes") {
       // Hold Santon & pressure Blasowitz
@@ -246,7 +246,7 @@ export function createTacticalPolicy(
           const sectorWeight =
             target === obj.pratzenVillageHex || target === obj.pratzenSummitHex
               ? weights.pratzenWeight
-              : target === 325 || target === 427
+              : target === 325 || target === 527
                 ? weights.westBankWeight
                 : weights.northAnchorWeight;
 

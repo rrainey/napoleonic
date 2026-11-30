@@ -1,7 +1,7 @@
 {
   "scenarioId": "austerlitz",
   "title": "The Battle of Austerlitz (2 December 1805)",
-  "rulesPackVersion": "austerlitz-v1.2",
+  "rulesPackVersion": "austerlitz-v1.3",
   "hexScaleMeters": 400,
   "cols": 31,
   "rows": 34,
@@ -607,7 +607,7 @@
       "parentId": "fr_hold",
       "combatStrength": 3,
       "movementAllowance": 4,
-      "setupHex": 427,
+      "setupHex": 627,
       "entryTurn": null,
       "entryHex": null
     },
@@ -719,7 +719,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 3,
       "movementAllowance": 4,
-      "setupHex": 627,
+      "setupHex": 827,
       "entryTurn": null,
       "entryHex": null
     },
@@ -733,7 +733,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 1,
       "movementAllowance": 5,
-      "setupHex": 727,
+      "setupHex": 927,
       "entryTurn": null,
       "entryHex": null
     },
@@ -747,7 +747,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 1,
       "movementAllowance": 5,
-      "setupHex": 827,
+      "setupHex": 926,
       "entryTurn": null,
       "entryHex": null
     },
@@ -761,7 +761,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 2,
       "movementAllowance": 5,
-      "setupHex": 826,
+      "setupHex": 925,
       "entryTurn": null,
       "entryHex": null
     },
@@ -775,7 +775,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 2,
       "movementAllowance": 3,
-      "setupHex": 726,
+      "setupHex": 826,
       "entryTurn": null,
       "entryHex": null
     },
@@ -1437,21 +1437,21 @@
       "id": 127,
       "col": 1,
       "row": 27,
-      "terrain": "clear",
+      "terrain": "road",
       "elevation": "low",
       "elevationMeters": 200.3,
+      "roadNeighbors": [
+        226
+      ],
       "westBankGoldbach": true
     },
     {
       "id": 128,
       "col": 1,
       "row": 28,
-      "terrain": "road",
+      "terrain": "clear",
       "elevation": "low",
       "elevationMeters": 198.3,
-      "roadNeighbors": [
-        227
-      ],
       "westBankGoldbach": true
     },
     {
@@ -1744,22 +1744,22 @@
       "id": 226,
       "col": 2,
       "row": 26,
-      "terrain": "clear",
+      "terrain": "road",
       "elevation": "low",
       "elevationMeters": 200.6,
+      "roadNeighbors": [
+        127,
+        326
+      ],
       "westBankGoldbach": true
     },
     {
       "id": 227,
       "col": 2,
       "row": 27,
-      "terrain": "road",
+      "terrain": "clear",
       "elevation": "low",
       "elevationMeters": 200.9,
-      "roadNeighbors": [
-        128,
-        327
-      ],
       "westBankGoldbach": true
     },
     {
@@ -2052,22 +2052,22 @@
       "id": 326,
       "col": 3,
       "row": 26,
-      "terrain": "clear",
+      "terrain": "road",
       "elevation": "low",
       "elevationMeters": 200.0,
+      "roadNeighbors": [
+        226,
+        426
+      ],
       "westBankGoldbach": true
     },
     {
       "id": 327,
       "col": 3,
       "row": 27,
-      "terrain": "road",
+      "terrain": "clear",
       "elevation": "low",
       "elevationMeters": 198.4,
-      "roadNeighbors": [
-        227,
-        427
-      ],
       "westBankGoldbach": true
     },
     {
@@ -2361,24 +2361,25 @@
       "id": 426,
       "col": 4,
       "row": 26,
-      "terrain": "clear",
+      "terrain": "road",
       "elevation": "low",
       "elevationMeters": 199.6,
+      "roadNeighbors": [
+        326,
+        527
+      ],
       "westBankGoldbach": true
     },
     {
       "id": 427,
       "col": 4,
       "row": 27,
-      "terrain": "building",
+      "terrain": "road",
       "elevation": "low",
       "elevationMeters": 198.0,
-      "label": "Telnitz",
       "roadNeighbors": [
-        327,
         428,
-        527,
-        528
+        527
       ]
     },
     {
@@ -2698,8 +2699,10 @@
       "elevation": "low",
       "elevationMeters": 195.1,
       "roadNeighbors": [
+        426,
         427,
-        526
+        526,
+        627
       ]
     },
     {
@@ -2710,7 +2713,6 @@
       "elevation": "low",
       "elevationMeters": 197.4,
       "roadNeighbors": [
-        427,
         627
       ]
     },
@@ -2991,10 +2993,12 @@
       "id": 627,
       "col": 6,
       "row": 27,
-      "terrain": "road",
+      "terrain": "building",
       "elevation": "low",
       "elevationMeters": 199.9,
+      "label": "Telnitz",
       "roadNeighbors": [
+        527,
         528,
         727
       ]
@@ -10273,8 +10277,7 @@
       "from": 427,
       "to": 528,
       "stream": "goldbach",
-      "crossing": "bridge",
-      "crossingName": "Telnitz"
+      "crossing": "none"
     },
     {
       "from": 428,
@@ -10304,7 +10307,8 @@
       "from": 527,
       "to": 627,
       "stream": "goldbach",
-      "crossing": "none"
+      "crossing": "bridge",
+      "crossingName": "Telnitz"
     },
     {
       "from": 624,
@@ -10857,5 +10861,5 @@
       "crossing": "none"
     }
   ],
-  "rulesHash": "c10a132926a524f1b3069d57d42a67991a12521c34ebfc87e25bf99d3c2c5de6"
+  "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20"
 }

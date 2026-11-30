@@ -143,8 +143,8 @@ const PRATZEN_AUGEZD_CORDON: readonly HexId[] = [
 ];
 /** Three ideal 3-unit ZOC anchor hexes that seal all 8 rows of the Pratzen-Augezd neck. */
 const CORDON_ANCHORS: readonly HexId[] = [1520, 1423, 1426];
-/** Southern/central Goldbach bridgeheads on the west bank. */
-const GOLDBACH_BRIDGEHEADS: readonly HexId[] = [427, 723, 724, 917];
+/** Southern/central Goldbach bridgeheads on the west bank (Telnitz bridgehead 0527, Sokolnitz 0723/0724, Kobelnitz 0917). */
+const GOLDBACH_BRIDGEHEADS: readonly HexId[] = [527, 723, 724, 917];
 
 /**
  * Computes how tightly French units/ZOC are pinching the Pratzen-Augezd LoC corridor
@@ -701,7 +701,8 @@ function sectorTarget(
 
   if (side === "french") {
     if (pid === "fr_hold" || pid === "fr_friant") {
-      // Split Goldbach defense: 3e/Tir. & Friant hold Telnitz (0427); Legrand anchors Sokolnitz (0724/0723)
+      // Split Goldbach defense: 3e/Tir. & Friant contest east-bank Telnitz (0627) / anchor west-bank bridgehead (0527);
+      // Legrand anchors Sokolnitz (0724/0723).
       if (unitId === "au-fr-legrand") {
         return 724;
       }
@@ -717,7 +718,7 @@ function sectorTarget(
         );
         return hasWestEnemyNearSok ? 623 : 525;
       }
-      return 427;
+      return 527;
     }
     if (pid === "fr_lannes") {
       return state.objectiveControl[obj.santonHex] !== "french"

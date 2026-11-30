@@ -110,8 +110,8 @@ PIECES: list[tuple] = [
      "In the hollow west of Puntowitz."),
     ("au-fr-legrand", "Legrand", "fr", "inf", "XX", 4, 4, 7, 24, "fr_hold", None, None,
      "Merle/Legrand on Sokolnitz (west bank); ZOC covers Sokolnitz castle (0723)."),
-    ("au-fr-legrand-telnitz", "3e/Tir.", "fr", "inf", "X", 3, 4, 4, 27, "fr_hold", None, None,
-     "3rd Line & Corsican/Po Tirailleurs garrisoning Telnitz (0427) at 07:00."),
+    ("au-fr-legrand-telnitz", "3e/Tir.", "fr", "inf", "X", 3, 4, 6, 27, "fr_hold", None, None,
+     "3rd Line & Corsican/Po Tirailleurs garrisoning east-bank Telnitz (0627) at 07:00."),
     ("au-fr-margaron", "Margaron", "fr", "cav", "X", 2, 5, 5, 24, "fr_hold", None, None,
      "West bank, behind Legrand."),
     # --- French reinforcements (6 counters, 20 CS) ---
@@ -128,16 +128,16 @@ PIECES: list[tuple] = [
     ("au-fr-arty-i", "I Arty", "fr", "arty", "", 3, 3, None, None, "fr_bernadotte", 3, 108,
      "09:00, Brünn-Schlapanitz road (hex 0108)."),
     # --- Allied on-map at 07:00 (35 counters, 110 CS) ---
-    # Kienmayer (approaching Telnitz crossing 0427 SE -> 0528 on the Augezd road)
-    ("au-at-carneville", "Carneville", "at", "inf", "X", 3, 4, 6, 27, "al_kienmayer", None, None,
-     "Advance guard, approaching the Telnitz crossing from the east."),
-    ("au-at-stutterheim", "Stutterheim", "at", "cav", "X", 1, 5, 7, 27, "al_kienmayer", None, None,
+    # Kienmayer (approaching east-bank Telnitz 0627 along the Augezd road, 2 hexes east at 07:00)
+    ("au-at-carneville", "Carneville", "at", "inf", "X", 3, 4, 8, 27, "al_kienmayer", None, None,
+     "Advance guard, approaching east-bank Telnitz (0627) from the east."),
+    ("au-at-stutterheim", "Stutterheim", "at", "cav", "X", 1, 5, 9, 27, "al_kienmayer", None, None,
      "With Kienmayer."),
-    ("au-at-nostitz", "Nostitz", "at", "cav", "X", 1, 5, 8, 27, "al_kienmayer", None, None,
+    ("au-at-nostitz", "Nostitz", "at", "cav", "X", 1, 5, 9, 26, "al_kienmayer", None, None,
      "With Kienmayer."),
-    ("au-at-mliechtenstein", "M. Liecht.", "at", "cav", "X", 2, 5, 8, 26, "al_kienmayer", None, None,
+    ("au-at-mliechtenstein", "M. Liecht.", "at", "cav", "X", 2, 5, 9, 25, "al_kienmayer", None, None,
      "Szekler Hussars and Cossacks."),
-    ("au-at-arty-kien", "Kienmayer", "at", "arty", "", 2, 3, 7, 26, "al_kienmayer", None, None,
+    ("au-at-arty-kien", "Kienmayer", "at", "arty", "", 2, 3, 8, 26, "al_kienmayer", None, None,
      "Horse batteries."),
     # 1st Column — Dokhturov
     ("au-ru-lowis", "Löwis", "ru", "inf", "X", 4, 4, 10, 25, "al_col1", None, None,
@@ -289,10 +289,10 @@ def check(module, model, pieces, west_bank: set[tuple[int, int]]) -> None:
     cols, rows = model["cols"], model["rows"]
 
     # Verify critical village bank topology!
-    for vname in ("Telnitz", "Sokolnitz", "Sokolnitz castle", "Kobelnitz", "Puntowitz", "Schlapanitz"):
+    for vname in ("Sokolnitz", "Sokolnitz castle", "Kobelnitz", "Puntowitz", "Schlapanitz"):
         if model["places"][vname] not in west_bank:
             errors.append(f"Village {vname} {model['places'][vname]} is NOT on west bank of Goldbach!")
-    for vname in ("Pheasantry", "Girzikowitz", "Pratzen", "Augezd", "Blasowitz"):
+    for vname in ("Telnitz", "Pheasantry", "Girzikowitz", "Pratzen", "Augezd", "Blasowitz"):
         if model["places"][vname] in west_bank:
             errors.append(f"Village {vname} {model['places'][vname]} should be on EAST bank of Goldbach!")
 
@@ -304,7 +304,10 @@ def check(module, model, pieces, west_bank: set[tuple[int, int]]) -> None:
             errors.append(f"{ident} sits on a pond or wood hex ({col:02d}{row:02d})")
         if parent_id not in PARENTS:
             errors.append(f"{ident} has unknown parent {parent_id}")
-        if parent_id in ("fr_hold", "fr_st_hilaire", "fr_vandamme") and (col, row) not in west_bank:
+        if ident == "au-fr-legrand-telnitz":
+            if (col, row) != model["places"]["Telnitz"]:
+                errors.append(f"{ident} must start in east-bank Telnitz {model['places']['Telnitz']}")
+        elif parent_id in ("fr_hold", "fr_st_hilaire", "fr_vandamme") and (col, row) not in west_bank:
             errors.append(f"{ident} at {col:02d}{row:02d} must start on west bank of Goldbach")
         if parent_id in ("al_kienmayer", "al_col1", "al_col2", "al_col3", "al_col4") and (col, row) in west_bank:
             errors.append(f"{ident} at {col:02d}{row:02d} must start on east bank of Goldbach")
@@ -507,7 +510,7 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
     payload = {
         "scenarioId": "austerlitz",
         "title": "The Battle of Austerlitz (2 December 1805)",
-        "rulesPackVersion": "austerlitz-v1.2",
+        "rulesPackVersion": "austerlitz-v1.3",
         "hexScaleMeters": int(module.HEX_M),
         "cols": cols,
         "rows": rows,
