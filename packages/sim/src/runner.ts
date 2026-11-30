@@ -22,13 +22,15 @@ export function playGame(
 
   while (state.phase !== "game_over" && actionsTaken < maxActions) {
     const side = activeSideFromPhase(state.phase)!;
-    // Pending advance may belong to the non-phasing defender!
+    // Pending retreat/advance may belong to the non-phasing defender!
     const decidingSide =
-      state.pendingCombat?.kind === "advance" && state.pendingCombat.advance
-        ? state.pendingCombat.advance.side
-        : state.pendingCombat?.kind === "bombard_retreat" && state.pendingCombat.bombardRetreat
-          ? state.pendingCombat.bombardRetreat.side
-          : side;
+      state.pendingCombat?.kind === "retreat" && state.pendingCombat.retreat
+        ? state.pendingCombat.retreat.side
+        : state.pendingCombat?.kind === "advance" && state.pendingCombat.advance
+          ? state.pendingCombat.advance.side
+          : state.pendingCombat?.kind === "bombard_retreat" && state.pendingCombat.bombardRetreat
+            ? state.pendingCombat.bombardRetreat.side
+            : side;
 
     const legal = listLegalActions(state, index);
     if (legal.length === 0) {

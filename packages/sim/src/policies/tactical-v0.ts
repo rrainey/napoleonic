@@ -140,6 +140,23 @@ export function createTacticalPolicy(
 
       // 1. Pending combat sub-steps
       if (state.pendingCombat) {
+        if (state.pendingCombat.kind === "retreat") {
+          // Prefer retreating onto higher ground / defensive terrain / toward friendly objective
+          let best = legal[0]!;
+          let bestScore = -Infinity;
+          for (const a of legal) {
+            if (a.type !== "CHOOSE_RETREAT") continue;
+            const hDef = index.hexById.get(a.toHex)!;
+            let s = ELEVATION_RANK[hDef.elevation] * weights.elevationWeight;
+            if (isDefenseDoubledTerrain(hDef.terrain)) s += weights.defenseTerrainWeight;
+            if (hDef.objectiveTag) s += 1.5;
+            if (s > bestScore) {
+              bestScore = s;
+              best = a;
+            }
+          }
+          return best;
+        }
         if (state.pendingCombat.kind === "exchange") {
           // Minimize lost CS + avoid tipping a parent over cohesion threshold
           let best = legal[0]!;

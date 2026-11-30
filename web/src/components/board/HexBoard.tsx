@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, type ReactNode } from "react";
 import {
   DIRECTIONS,
+  areInContact,
+  findRetreatCandidates,
   hexCol,
   hexRow,
   neighborInDir,
@@ -72,6 +74,14 @@ export interface HexBoardProps {
   selectedBombardIds: string[];
   selectedDefenderIds: string[];
   advanceHexes: Set<HexId>;
+  /** True when the human player currently controls pending combat prompts on the map. */
+  pendingCanAct: boolean;
+  /** Direct on-map retreat choice (arrow click -> destHex, optional HOLD -> null). */
+  onRetreatChoice?: (unitId: string, toHex: HexId | null) => void;
+  /** Direct on-map advance choice (arrow click -> unitId + destHex, HOLD -> null). */
+  onAdvanceChoice?: (unitId: string, toHex: HexId | null) => void;
+  /** Docked lower-left viewport overlay (e.g. CrtFloatingWindow). */
+  bottomLeftOverlay?: ReactNode;
   showVcOverlays: boolean;
   showWestBank: boolean;
   showHexIds: boolean;
@@ -88,6 +98,10 @@ export function HexBoard({
   selectedBombardIds,
   selectedDefenderIds,
   advanceHexes,
+  pendingCanAct,
+  onRetreatChoice,
+  onAdvanceChoice,
+  bottomLeftOverlay,
   showVcOverlays,
   showWestBank,
   showHexIds,
@@ -160,17 +174,69 @@ export function HexBoard({
 
   const counterSide = HEX_R * 1.18;
 
+  // Compute active retreat unit & legal retreat target hexes for on-map orange arrows/HOLD
+  const activeRetreatPrompt = useMemo(() => {
+    if (!pendingCanAct || !state.pendingCombat) return null;
+    if (state.pendingCombat.kind === "retreat" && state.pendingCombat.retreat) {
+      const uid = state.pendingCombat.retreat.unitIds[0];
+      if (!uid) return null;
+      const u = state.units.find((x) => x.id === uid);
+      if (!u || u.eliminated || u.hex === null) return null;
+      const { empty, occupiedFriendly } = findRetreatCandidates(
+        state,
+        u,
+        state.pendingCombat.retreat.awayHexes,
+        index,
+        new Set<HexId>()
+      );
+      return {
+        unitId: uid,
+        fromHex: u.hex,
+        targets: empty.length > 0 ? empty : occupiedFriendly,
+        optional: false,
+      };
+    }
+    if (state.pendingCombat.kind === "bombard_retreat" && state.pendingCombat.bombardRetreat) {
+      const uid = state.pendingCombat.bombardRetreat.eligibleUnitIds[0];
+      if (!uid) return null;
+      const u = state.units.find((x) => x.id === uid);
+      if (!u || u.eliminated || u.hex === null) return null;
+      const { empty } = findRetreatCandidates(
+        state,
+        u,
+        state.pendingCombat.bombardRetreat.awayHexes,
+        index,
+        new Set<HexId>()
+      );
+      return {
+        unitId: uid,
+        fromHex: u.hex,
+        targets: empty,
+        optional: true,
+      };
+    }
+    return null;
+  }, [index, pendingCanAct, state]);
+
   return (
     <div
       style={{
+        position: "relative",
         width: "100%",
         height: "100%",
-        overflow: "auto",
         background: "#efe8da",
         borderRadius: 6,
         border: "1px solid #d4cab8",
+        overflow: "hidden",
       }}
     >
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          overflow: "auto",
+        }}
+      >
       <svg
         viewBox={`0 0 ${width} ${height}`}
         style={{ width: "100%", minWidth: 960, height: "auto", display: "block" }}
@@ -572,7 +638,223 @@ export function HexBoard({
               );
             })}
         </g>
+
+        {/*
+          Interactive on-map Retreat & Advance prompts (drawn above unit counters, NaW style):
+          - Pulsing orange hex-side arrows for mandatory/optional retreats + pulsing HOLD pill for optional bombard retreat
+          - Pulsing cyan hex-side arrows for every eligible advancing unit + pulsing HOLD pill inside vacated hexes
+        */}
+        {pendingCanAct && (activeRetreatPrompt || (state.pendingCombat?.kind === "advance" && state.pendingCombat.advance)) && (
+          <g data-testid="map-pending-prompts">
+            {activeRetreatPrompt &&
+              (() => {
+                const [fx, fy] = hexCenter(
+                  hexCol(activeRetreatPrompt.fromHex),
+                  hexRow(activeRetreatPrompt.fromHex)
+                );
+                const uLabel =
+                  index.unitDefById.get(activeRetreatPrompt.unitId)?.designation ??
+                  activeRetreatPrompt.unitId;
+                return (
+                  <g data-testid="map-retreat-prompts">
+                    <circle
+                      cx={fx}
+                      cy={fy}
+                      r={HEX_R * 0.85}
+                      fill="none"
+                      stroke="#ffb74d"
+                      strokeWidth={2}
+                      strokeDasharray="3 2"
+                      className="map-prompt-pulse"
+                      pointerEvents="none"
+                    />
+                    {activeRetreatPrompt.targets.map((destHex) => {
+                      const [tx, ty] = hexCenter(hexCol(destHex), hexRow(destHex));
+                      const mx = (fx + tx) / 2;
+                      const my = (fy + ty) / 2;
+                      const deg = (Math.atan2(ty - fy, tx - fx) * 180) / Math.PI;
+                      return (
+                        <g
+                          key={`ret-arr-${activeRetreatPrompt.unitId}-${destHex}`}
+                          transform={`translate(${mx.toFixed(1)}, ${my.toFixed(1)}) rotate(${deg.toFixed(1)})`}
+                          className="map-prompt-pulse"
+                          style={{ cursor: "pointer" }}
+                          data-testid={`map-retreat-arrow-${destHex}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onRetreatChoice?.(activeRetreatPrompt.unitId, destHex);
+                          }}
+                        >
+                          <title>
+                            Retreat {uLabel} → {String(destHex).padStart(4, "0")}
+                          </title>
+                          <circle r={12} fill="transparent" />
+                          <polygon
+                            points="-7,-4.6 1,-4.6 1,-8 9.8,0 1,8 1,4.6 -7,4.6"
+                            fill="#ff9800"
+                            stroke="#1c140d"
+                            strokeWidth={1.35}
+                            strokeLinejoin="round"
+                          />
+                        </g>
+                      );
+                    })}
+                    {activeRetreatPrompt.optional && (
+                      <g
+                        className="map-prompt-pulse"
+                        style={{ cursor: "pointer" }}
+                        data-testid="map-retreat-hold"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRetreatChoice?.(activeRetreatPrompt.unitId, null);
+                        }}
+                      >
+                        <title>Hold position (decline optional bombard retreat for {uLabel})</title>
+                        <rect
+                          x={fx - 17}
+                          y={fy - 7}
+                          width={34}
+                          height={14}
+                          rx={3.5}
+                          fill="rgba(22, 18, 14, 0.92)"
+                          stroke="#ffb74d"
+                          strokeWidth={1.3}
+                        />
+                        <text
+                          x={fx}
+                          y={fy + 0.5}
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize={7.6}
+                          fontWeight={800}
+                          letterSpacing={0.5}
+                          fill="#fff3e0"
+                        >
+                          HOLD
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                );
+              })()}
+
+            {state.pendingCombat?.kind === "advance" &&
+              state.pendingCombat.advance &&
+              (() => {
+                const adv = state.pendingCombat.advance;
+                const fallbackUnitId = adv.eligibleUnitIds[0] ?? null;
+                return (
+                  <g data-testid="map-advance-prompts">
+                    {adv.eligibleUnitIds.map((uid) => {
+                      const u = state.units.find((x) => x.id === uid);
+                      if (!u || u.eliminated || u.hex === null) return null;
+                      const [fx, fy] = hexCenter(hexCol(u.hex), hexRow(u.hex));
+                      const uLabel = index.unitDefById.get(uid)?.designation ?? uid;
+                      return adv.vacatedHexes
+                        .filter(
+                          (vh) =>
+                            !unitByHex.has(vh) &&
+                            areInContact(u.hex!, vh, index) &&
+                            index.canCrossEdge(u.hex!, vh)
+                        )
+                        .map((targetHex) => {
+                          const [tx, ty] = hexCenter(hexCol(targetHex), hexRow(targetHex));
+                          const mx = (fx + tx) / 2;
+                          const my = (fy + ty) / 2;
+                          const deg = (Math.atan2(ty - fy, tx - fx) * 180) / Math.PI;
+                          return (
+                            <g
+                              key={`adv-arr-${uid}-${targetHex}`}
+                              transform={`translate(${mx.toFixed(1)}, ${my.toFixed(1)}) rotate(${deg.toFixed(1)})`}
+                              className="map-prompt-pulse"
+                              style={{ cursor: "pointer" }}
+                              data-testid={`map-advance-arrow-${uid}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onAdvanceChoice?.(uid, targetHex);
+                              }}
+                            >
+                              <title>
+                                Advance {uLabel} → {String(targetHex).padStart(4, "0")}
+                              </title>
+                              <circle r={12} fill="transparent" />
+                              <polygon
+                                points="-7,-4.6 1,-4.6 1,-8 9.8,0 1,8 1,4.6 -7,4.6"
+                                fill="#26c6da"
+                                stroke="#0c1c20"
+                                strokeWidth={1.35}
+                                strokeLinejoin="round"
+                              />
+                            </g>
+                          );
+                        });
+                    })}
+                    {fallbackUnitId &&
+                      adv.vacatedHexes
+                        .filter((vh) => !unitByHex.has(vh))
+                        .map((targetHex) => {
+                          const [tx, ty] = hexCenter(hexCol(targetHex), hexRow(targetHex));
+                          return (
+                            <g
+                              key={`adv-hold-${targetHex}`}
+                              className="map-prompt-pulse"
+                              style={{ cursor: "pointer" }}
+                              data-testid="map-advance-hold"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onAdvanceChoice?.(fallbackUnitId, null);
+                              }}
+                            >
+                              <title>
+                                Hold (decline advance into {String(targetHex).padStart(4, "0")})
+                              </title>
+                              <rect
+                                x={tx - 17}
+                                y={ty - 7}
+                                width={34}
+                                height={14}
+                                rx={3.5}
+                                fill="rgba(16, 26, 30, 0.92)"
+                                stroke="#4dd0e1"
+                                strokeWidth={1.3}
+                              />
+                              <text
+                                x={tx}
+                                y={ty + 0.5}
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fontSize={7.6}
+                                fontWeight={800}
+                                letterSpacing={0.5}
+                                fill="#e0f7fa"
+                              >
+                                HOLD
+                              </text>
+                            </g>
+                          );
+                        })}
+                  </g>
+                );
+              })()}
+          </g>
+        )}
       </svg>
+      </div>
+
+      {/* Docked lower-left viewport overlay (1979 CRT inset with odds-column selector) */}
+      {bottomLeftOverlay && (
+        <div
+          style={{
+            position: "absolute",
+            left: 12,
+            bottom: 12,
+            zIndex: 35,
+            pointerEvents: "auto",
+          }}
+        >
+          {bottomLeftOverlay}
+        </div>
+      )}
     </div>
   );
 }

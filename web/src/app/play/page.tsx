@@ -23,6 +23,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import {
   CRT_1979,
+  ODDS_COLUMNS,
   activeSideFromPhase,
   applyAction,
   canEnterReinforcement,
@@ -36,6 +37,7 @@ import {
   type Action,
   type GameState,
   type HexId,
+  type OddsColumn,
   type Side,
 } from "@napoleonic/engine";
 import {
@@ -52,6 +54,10 @@ import {
   type SimPolicy,
 } from "@napoleonic/sim";
 import { HexBoard } from "@/components/board/HexBoard";
+import {
+  CrtFloatingWindow,
+  type CrtLiveOddsSelection,
+} from "@/components/board/CrtFloatingWindow";
 import { VictoryPanel } from "@/components/board/VictoryPanel";
 
 function makePolicy(name: string, side: Side): SimPolicy {
@@ -117,11 +123,13 @@ function PlayContent() {
 
   const activeSide = activeSideFromPhase(state.phase);
   const decidingSide: Side | null =
-    state.pendingCombat?.kind === "advance" && state.pendingCombat.advance
-      ? state.pendingCombat.advance.side
-      : state.pendingCombat?.kind === "bombard_retreat" && state.pendingCombat.bombardRetreat
-        ? state.pendingCombat.bombardRetreat.side
-        : activeSide;
+    state.pendingCombat?.kind === "retreat" && state.pendingCombat.retreat
+      ? state.pendingCombat.retreat.side
+      : state.pendingCombat?.kind === "advance" && state.pendingCombat.advance
+        ? state.pendingCombat.advance.side
+        : state.pendingCombat?.kind === "bombard_retreat" && state.pendingCombat.bombardRetreat
+          ? state.pendingCombat.bombardRetreat.side
+          : activeSide;
 
   const isAiTurn =
     replayMode === null &&
@@ -248,6 +256,78 @@ function PlayContent() {
     if (defIds.length === 0 || (attIds.length === 0 && bombIds.length === 0)) return null;
     return previewAttack(state, attIds, bombIds, defIds, reduceOdds, index);
   }, [attIds, bombIds, defIds, index, reduceOdds, state]);
+
+  // Native (unreduced) preview for the docked CRT odds slider
+  const nativeCombatPreview = useMemo(() => {
+    if (state.phase !== "french_combat" && state.phase !== "allied_combat") return null;
+    if (defIds.length === 0 || (attIds.length === 0 && bombIds.length === 0)) return null;
+    return previewAttack(state, attIds, bombIds, defIds, 0, index);
+  }, [attIds, bombIds, defIds, index, state]);
+
+  const liveOddsSelection = useMemo<CrtLiveOddsSelection | null>(() => {
+    if (!combatPreview?.legal || !nativeCombatPreview?.legal) return null;
+    const nativeIdx = ODDS_COLUMNS.indexOf(nativeCombatPreview.finalColumn);
+    const allowedColumns = ODDS_COLUMNS.slice(0, nativeIdx + 1);
+    const modifiers: string[] = [];
+    if (combatPreview.doubledDefenderIds.length > 0) modifiers.push("Terrain ×2");
+    if (combatPreview.uphillShift !== 0) modifiers.push(`Uphill ${combatPreview.uphillShift}`);
+    if (combatPreview.attackerDemoralizedShift !== 0) modifiers.push("Att Demor −1");
+    if (combatPreview.defenderDemoralizedShift !== 0) modifiers.push("Def Demor +1");
+    return {
+      nativeOdds: nativeCombatPreview.finalColumn,
+      selectedOdds: combatPreview.finalColumn,
+      allowedColumns,
+      canSlide: !isAiTurn && !replayMode && allowedColumns.length > 1,
+      label: `ATK ${combatPreview.attackStrength} vs DEF ${combatPreview.defenseStrength} → ${combatPreview.finalColumn}`,
+      reducedSteps: reduceOdds,
+      modifiers,
+    };
+  }, [combatPreview, isAiTurn, nativeCombatPreview, reduceOdds, replayMode]);
+
+  const handleSelectOddsColumn = useCallback(
+    (col: OddsColumn) => {
+      if (!nativeCombatPreview?.legal) return;
+      const nativeIdx = ODDS_COLUMNS.indexOf(nativeCombatPreview.finalColumn);
+      const targetIdx = ODDS_COLUMNS.indexOf(col);
+      if (targetIdx < 0 || targetIdx > nativeIdx) return;
+      // Map final-column delta directly to voluntary reduceOddsSteps
+      setReduceOdds(nativeIdx - targetIdx);
+    },
+    [nativeCombatPreview]
+  );
+
+  const handleResolveSelectedAttack = useCallback(() => {
+    if (!combatPreview?.legal) return;
+    dispatch({
+      type: "DECLARE_ATTACK",
+      attackerIds: attIds,
+      bombardIds: bombIds,
+      defenderIds: defIds,
+      reduceOddsSteps: reduceOdds,
+    });
+  }, [attIds, bombIds, combatPreview, defIds, dispatch, reduceOdds]);
+
+  const handleRetreatChoice = useCallback(
+    (unitId: string, toHex: HexId | null) => {
+      if (state.pendingCombat?.kind === "retreat" && toHex !== null) {
+        dispatch({ type: "CHOOSE_RETREAT", unitId, toHex });
+      } else if (state.pendingCombat?.kind === "bombard_retreat") {
+        dispatch({ type: "BOMBARD_RETREAT", unitId, toHex });
+      }
+    },
+    [dispatch, state.pendingCombat]
+  );
+
+  const handleAdvanceChoice = useCallback(
+    (unitId: string, toHex: HexId | null) => {
+      if (toHex === null) {
+        dispatch({ type: "DECLINE_ADVANCE" });
+      } else {
+        dispatch({ type: "ADVANCE_AFTER_COMBAT", unitId, toHex });
+      }
+    },
+    [dispatch]
+  );
 
   const handleHexClick = (hexId: HexId) => {
     if (isAiTurn) return;
@@ -553,13 +633,22 @@ function PlayContent() {
 
                   {state.pendingCombat ? (
                     <Alert color="orange" title={`Pending: ${state.pendingCombat.kind}`}>
+                      {state.pendingCombat.kind === "retreat" && state.pendingCombat.retreat && (
+                        <Text size="xs">
+                          Click a pulsing orange retreat arrow on the map for{" "}
+                          <strong>
+                            {index.unitDefById.get(state.pendingCombat.retreat.unitIds[0]!)?.designation}
+                          </strong>
+                          .
+                        </Text>
+                      )}
                       {state.pendingCombat.kind === "advance" && (
                         <Stack gap="xs">
                           <Text size="xs">
-                            Click an eligible unit, then click a highlighted vacated hex, or decline.
+                            Click a pulsing cyan advance arrow on the map (or click <strong>HOLD</strong> on the vacated hex).
                           </Text>
                           <Button size="xs" variant="light" onClick={() => dispatch({ type: "DECLINE_ADVANCE" })}>
-                            Decline Advance
+                            Decline Advance (HOLD)
                           </Button>
                         </Stack>
                       )}
@@ -757,6 +846,19 @@ function PlayContent() {
           selectedBombardIds={bombIds}
           selectedDefenderIds={defIds}
           advanceHexes={advanceHexes}
+          pendingCanAct={!isAiTurn && !replayMode}
+          onRetreatChoice={handleRetreatChoice}
+          onAdvanceChoice={handleAdvanceChoice}
+          bottomLeftOverlay={
+            <CrtFloatingWindow
+              open
+              docked
+              liveOddsSelection={liveOddsSelection}
+              onSelectOddsColumn={handleSelectOddsColumn}
+              onResolveAttack={handleResolveSelectedAttack}
+              canResolve={Boolean(combatPreview?.legal && !isAiTurn && !replayMode)}
+            />
+          }
           showVcOverlays={showVcOverlays}
           showWestBank={showWestBank}
           showHexIds={showHexIds}

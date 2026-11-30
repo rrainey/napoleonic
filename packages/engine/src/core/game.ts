@@ -5,10 +5,12 @@ import {
   createInitialParentStates,
   isUnitParentDemoralized,
   recordUnitElimination,
+  recordUnitRetreatStrain,
 } from "./cohesion";
 import {
   activeSideFromPhase,
   computeCombatMandatory,
+  executeRetreat,
   findRetreatCandidates,
   getRemainingObligations,
   resolveAttackMutating,
@@ -140,7 +142,11 @@ function beginMovementPhase(state: GameState, side: Side, index: ScenarioIndex):
 function advancePendingCombat(state: GameState): void {
   const pc = state.pendingCombat;
   if (!pc) return;
-  if (pc.nextAdvance) {
+  if (
+    pc.nextAdvance &&
+    pc.nextAdvance.eligibleUnitIds.length > 0 &&
+    pc.nextAdvance.vacatedHexes.length > 0
+  ) {
     state.pendingCombat = {
       kind: "advance",
       advance: pc.nextAdvance,
@@ -269,6 +275,60 @@ export function applyActionMutating(
       die: res.die,
       result: res.result,
     });
+    return state;
+  }
+
+  if (action.type === "CHOOSE_RETREAT") {
+    const pc = state.pendingCombat;
+    if (!pc || pc.kind !== "retreat" || !pc.retreat) {
+      throw new Error("No pending retreat");
+    }
+    if (!pc.retreat.unitIds.includes(action.unitId)) {
+      throw new Error(`Unit ${action.unitId} is not pending retreat`);
+    }
+    const u = state.units.find((x) => x.id === action.unitId)!;
+    if (!u || u.eliminated || u.hex === null) {
+      throw new Error(`Unit ${action.unitId} cannot retreat`);
+    }
+    const fromHex = u.hex;
+    const { empty, occupiedFriendly } = findRetreatCandidates(
+      state,
+      u,
+      pc.retreat.awayHexes,
+      index,
+      new Set<HexId>()
+    );
+    if (empty.length > 0) {
+      if (!empty.includes(action.toHex)) {
+        throw new Error(`Hex ${action.toHex} is not a legal retreat hex for ${u.id}`);
+      }
+      u.hex = action.toHex;
+      recordUnitRetreatStrain(state, u.id, index);
+      syncObjectiveControl(state, index);
+      logEvent(state, "RETREAT", { unitId: u.id, fromHex, toHex: action.toHex });
+    } else if (occupiedFriendly.length > 0) {
+      executeRetreat(state, u.id, pc.retreat.awayHexes, index, true);
+      syncObjectiveControl(state, index);
+      logEvent(state, "RETREAT", { unitId: u.id, fromHex, toHex: u.hex });
+    } else {
+      u.eliminated = true;
+      u.hex = null;
+      recordUnitElimination(state, u.id, index);
+      logEvent(state, "RETREAT_ELIMINATED", { unitId: u.id, fromHex });
+    }
+
+    if (pc.nextAdvance) {
+      pc.nextAdvance.vacatedHexes.push(fromHex);
+      // Re-filter eligible advancers in case retreat strain/demoralization changed anything
+      pc.nextAdvance.eligibleUnitIds = pc.nextAdvance.eligibleUnitIds.filter(
+        (id) => !isUnitParentDemoralized(state, id, index)
+      );
+    }
+
+    pc.retreat.unitIds = pc.retreat.unitIds.filter((id) => id !== u.id);
+    if (pc.retreat.unitIds.length === 0) {
+      advancePendingCombat(state);
+    }
     return state;
   }
 

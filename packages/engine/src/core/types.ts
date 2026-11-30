@@ -179,8 +179,16 @@ export interface PendingBombardRetreat {
   awayHexes: HexId[];
 }
 
+export interface PendingRetreat {
+  side: Side;
+  unitIds: string[];
+  awayHexes: HexId[];
+  optional: boolean;
+}
+
 export interface PendingCombatResolution {
-  kind: "exchange" | "advance" | "bombard_retreat";
+  kind: "retreat" | "exchange" | "advance" | "bombard_retreat";
+  retreat?: PendingRetreat;
   exchange?: PendingExchange;
   advance?: PendingAdvance;
   bombardRetreat?: PendingBombardRetreat;
@@ -276,6 +284,7 @@ export type Action =
       defenderIds: string[];
       reduceOddsSteps?: number;
     }
+  | { type: "CHOOSE_RETREAT"; unitId: string; toHex: HexId }
   | { type: "CHOOSE_EXCHANGE_LOSSES"; unitIds: string[] }
   | { type: "ADVANCE_AFTER_COMBAT"; unitId: string; toHex: HexId }
   | { type: "DECLINE_ADVANCE" }

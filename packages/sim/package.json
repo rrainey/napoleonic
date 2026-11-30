@@ -11,7 +11,8 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "baseline": "tsx src/cli-baseline.ts"
+    "baseline": "tsx src/cli-baseline.ts",
+    "audit": "tsx src/cli-audit.ts"
   },
   "dependencies": {
     "@napoleonic/engine": "0.1.0"

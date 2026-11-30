@@ -58,6 +58,24 @@ export function listLegalActions(
   // Pending combat sub-steps take strict priority
   if (state.pendingCombat) {
     const pc = state.pendingCombat;
+    if (pc.kind === "retreat" && pc.retreat) {
+      const uid = pc.retreat.unitIds[0]!;
+      const u = state.units.find((x) => x.id === uid);
+      if (!u || u.eliminated || u.hex === null) return [];
+      const { empty, occupiedFriendly } = findRetreatCandidates(
+        state,
+        u,
+        pc.retreat.awayHexes,
+        index,
+        new Set<HexId>()
+      );
+      const targets = empty.length > 0 ? empty : occupiedFriendly;
+      if (targets.length === 0) {
+        // Fallback sentinel: retreating to current hex triggers elimination cleanly
+        return [{ type: "CHOOSE_RETREAT", unitId: uid, toHex: u.hex }];
+      }
+      return targets.map((toHex) => ({ type: "CHOOSE_RETREAT", unitId: uid, toHex }));
+    }
     if (pc.kind === "exchange" && pc.exchange) {
       return validExchangeSubsets(
         pc.exchange.adjacentAttackerIds,

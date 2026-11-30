@@ -611,17 +611,52 @@ export function resolveAttackMutating(
     }
   } else if (result === "Ar") {
     const vacated: HexId[] = [];
+    const pendingRetreatIds: string[] = [];
     for (const id of attackerIds) {
-      const r = executeRetreat(state, id, defHexes, index, true);
-      if (r.vacatedHex !== null) vacated.push(r.vacatedHex);
+      const u = unitById.get(id)!;
+      const { empty, occupiedFriendly } = findRetreatCandidates(
+        state,
+        u,
+        defHexes,
+        index,
+        new Set<HexId>()
+      );
+      if (empty.length > 0) {
+        pendingRetreatIds.push(id);
+      } else if (occupiedFriendly.length > 0) {
+        const r = executeRetreat(state, id, defHexes, index, true);
+        if (r.vacatedHex !== null) vacated.push(r.vacatedHex);
+      } else {
+        // Surrounded: eliminated immediately
+        if (u.hex !== null) vacated.push(u.hex);
+        u.eliminated = true;
+        u.hex = null;
+        recordUnitElimination(state, id, index);
+      }
     }
     const eligibleAdv = defenderIds.filter(
       (id) => !isUnitParentDemoralized(state, id, index)
     );
-    if (eligibleAdv.length > 0 && vacated.length > 0) {
+    const nextAdv =
+      eligibleAdv.length > 0
+        ? { side: enemy, eligibleUnitIds: eligibleAdv, vacatedHexes: vacated }
+        : undefined;
+    if (pendingRetreatIds.length > 0) {
+      state.pendingCombat = {
+        kind: "retreat",
+        retreat: {
+          side,
+          unitIds: pendingRetreatIds,
+          awayHexes: [...defHexes],
+          optional: false,
+        },
+        nextAdvance: nextAdv,
+        nextBombardRetreat: bombardRetreatObj,
+      };
+    } else if (nextAdv && nextAdv.vacatedHexes.length > 0) {
       state.pendingCombat = {
         kind: "advance",
-        advance: { side: enemy, eligibleUnitIds: eligibleAdv, vacatedHexes: vacated },
+        advance: nextAdv,
         nextBombardRetreat: bombardRetreatObj,
       };
     } else if (bombardRetreatObj) {
@@ -649,18 +684,55 @@ export function resolveAttackMutating(
       };
     }
   } else if (result === "Dr") {
+    const away =
+      attHexes.length > 0
+        ? attHexes
+        : bombardIds.map((b) => unitById.get(b)!.hex!);
     const vacated: HexId[] = [];
+    const pendingRetreatIds: string[] = [];
     for (const id of defenderIds) {
-      const r = executeRetreat(state, id, attHexes.length > 0 ? attHexes : bombardIds.map((b) => unitById.get(b)!.hex!), index, true);
-      if (r.vacatedHex !== null) vacated.push(r.vacatedHex);
+      const u = unitById.get(id)!;
+      const { empty, occupiedFriendly } = findRetreatCandidates(
+        state,
+        u,
+        away,
+        index,
+        new Set<HexId>()
+      );
+      if (empty.length > 0) {
+        pendingRetreatIds.push(id);
+      } else if (occupiedFriendly.length > 0) {
+        const r = executeRetreat(state, id, away, index, true);
+        if (r.vacatedHex !== null) vacated.push(r.vacatedHex);
+      } else {
+        if (u.hex !== null) vacated.push(u.hex);
+        u.eliminated = true;
+        u.hex = null;
+        recordUnitElimination(state, id, index);
+      }
     }
     const eligibleAdv = attackerIds.filter(
       (id) => !isUnitParentDemoralized(state, id, index)
     );
-    if (eligibleAdv.length > 0 && vacated.length > 0) {
+    const nextAdv =
+      eligibleAdv.length > 0
+        ? { side, eligibleUnitIds: eligibleAdv, vacatedHexes: vacated }
+        : undefined;
+    if (pendingRetreatIds.length > 0) {
+      state.pendingCombat = {
+        kind: "retreat",
+        retreat: {
+          side: enemy,
+          unitIds: pendingRetreatIds,
+          awayHexes: [...away],
+          optional: false,
+        },
+        nextAdvance: nextAdv,
+      };
+    } else if (nextAdv && nextAdv.vacatedHexes.length > 0) {
       state.pendingCombat = {
         kind: "advance",
-        advance: { side, eligibleUnitIds: eligibleAdv, vacatedHexes: vacated },
+        advance: nextAdv,
       };
     }
   } else if (result === "Ee") {

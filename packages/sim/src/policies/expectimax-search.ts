@@ -207,10 +207,33 @@ function settlePendingCombatInClone(
   w: SearchEvalWeights
 ): void {
   let guard = 0;
-  while (clone.pendingCombat && guard < 8) {
+  while (clone.pendingCombat && guard < 12) {
     guard++;
     const pc = clone.pendingCombat;
-    if (pc.kind === "exchange" && pc.exchange) {
+    if (pc.kind === "retreat" && pc.retreat) {
+      const uid = pc.retreat.unitIds[0]!;
+      const u = clone.units.find((x) => x.id === uid);
+      if (!u || u.eliminated || u.hex === null) break;
+      const retSide = pc.retreat.side;
+      // Pick the best retreat hex for the retreating side
+      const nbs = index.neighborsById.get(u.hex) ?? [];
+      let bestHex: HexId = u.hex;
+      let bestVal = -Infinity;
+      for (const nb of nbs) {
+        try {
+          const trial = cloneState(clone, false);
+          applyActionMutating(trial, { type: "CHOOSE_RETREAT", unitId: uid, toHex: nb }, index);
+          const v = evaluateBoardState(trial, index, retSide, w);
+          if (v > bestVal) {
+            bestVal = v;
+            bestHex = nb;
+          }
+        } catch {
+          /* illegal retreat hex */
+        }
+      }
+      applyActionMutating(clone, { type: "CHOOSE_RETREAT", unitId: uid, toHex: bestHex }, index);
+    } else if (pc.kind === "exchange" && pc.exchange) {
       // Pick minimum-CS subset >= requiredCs
       const ids = pc.exchange.adjacentAttackerIds;
       const req = pc.exchange.requiredCs;
@@ -400,6 +423,21 @@ export function createExpectimaxPolicy(
 
       // 1. Pending combat sub-steps evaluated via exact board evaluator
       if (state.pendingCombat) {
+        if (state.pendingCombat.kind === "retreat") {
+          let best = legal[0]!;
+          let bestVal = -Infinity;
+          for (const a of legal) {
+            if (a.type !== "CHOOSE_RETREAT") continue;
+            const c = cloneState(state, false);
+            applyActionMutating(c, a, index);
+            const v = evaluateBoardState(c, index, side, weights);
+            if (v > bestVal) {
+              bestVal = v;
+              best = a;
+            }
+          }
+          return best;
+        }
         if (state.pendingCombat.kind === "exchange") {
           let best = legal[0]!;
           let bestVal = -Infinity;

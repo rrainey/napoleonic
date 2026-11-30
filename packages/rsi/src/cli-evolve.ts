@@ -47,11 +47,13 @@ function recordFullReplay(
   while (state.phase !== "game_over" && steps < 5000) {
     const active = activeSideFromPhase(state.phase)!;
     const deciding =
-      state.pendingCombat?.kind === "advance" && state.pendingCombat.advance
-        ? state.pendingCombat.advance.side
-        : state.pendingCombat?.kind === "bombard_retreat" && state.pendingCombat.bombardRetreat
-          ? state.pendingCombat.bombardRetreat.side
-          : active;
+      state.pendingCombat?.kind === "retreat" && state.pendingCombat.retreat
+        ? state.pendingCombat.retreat.side
+        : state.pendingCombat?.kind === "advance" && state.pendingCombat.advance
+          ? state.pendingCombat.advance.side
+          : state.pendingCombat?.kind === "bombard_retreat" && state.pendingCombat.bombardRetreat
+            ? state.pendingCombat.bombardRetreat.side
+            : active;
     const legal = listLegalActions(state, index);
     const act = (deciding === "french" ? french : allied).chooseAction(state, legal, index, deciding);
     actions.push(act);
