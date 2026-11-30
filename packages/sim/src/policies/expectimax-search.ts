@@ -21,10 +21,12 @@ import {
   computeReachableHexes,
   computeVictoryBreakdown,
   computeZocSet,
+  getRemainingObligations,
   hexCol,
   hexDistance,
   hexRow,
   isDefenseDoubledTerrain,
+  isUnitHeldByMorningFog,
   otherSide,
   previewAttack,
 } from "@napoleonic/engine";
@@ -77,6 +79,12 @@ export interface SearchEvalWeights {
   combinedArmsGateWeight?: number;
   /** Phase 04: Weight on Top-5 post-move exact board-state verification (evaluateBoardState delta) */
   moveEvalWeight?: number;
+  /** Phase 05: Weight on Joint Movement-to-Combat Beam Planning & 2-ply expected combat rollout */
+  jointPlanWeight?: number;
+  /** Phase 05: Weight on Combat-Phase multi-attack ordering synergy & enriched Top-K pre-ranking */
+  combatOrderWeight?: number;
+  /** Phase 05: Weight on unscreened VP objective guard, Guard shatter avoidance, and pocket closing */
+  objGuardWeight?: number;
 }
 
 export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
@@ -90,37 +98,43 @@ export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
   operationalThrustWeight: 1.2548,
   badOddsPenalty: 1.1366,
   optionalCombatThreshold: 0.1728,
-  topKCombat: 6,
+  topKCombat: 8,
   cordonWeight: 1.9457,
   bridgeDefenseWeight: 1.1918,
   cohesionProtectWeight: 1.5163,
   threatAvoidWeight: 1.4699,
   retreatCutWeight: 0.7385,
   flankGuardWeight: 0.7646,
-  combinedArmsGateWeight: 0.05,
+  combinedArmsGateWeight: 0.35,
   moveEvalWeight: 0.45,
+  jointPlanWeight: 1.15,
+  combatOrderWeight: 1.0,
+  objGuardWeight: 1.25,
 };
 
 export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
-  vpWeight: 2.31,
-  csBalanceWeight: 1.0733,
+  vpWeight: 2.4963,
+  csBalanceWeight: 0.9969,
   strainWeight: 0.6542,
   objectiveWeight: 1.4055,
-  concentrationWeight: 0.8997,
-  elevationWeight: 0.8151,
-  terrainWeight: 0.5397,
-  operationalThrustWeight: 1.4424,
-  badOddsPenalty: 1.2234,
+  concentrationWeight: 0.9717,
+  elevationWeight: 0.8685,
+  terrainWeight: 0.6218,
+  operationalThrustWeight: 1.7379,
+  badOddsPenalty: 1.4907,
   optionalCombatThreshold: 0.144,
-  topKCombat: 6,
-  cordonWeight: 1.6614,
+  topKCombat: 8,
+  cordonWeight: 1.494,
   bridgeDefenseWeight: 1.2835,
-  cohesionProtectWeight: 0.9221,
-  threatAvoidWeight: 0.7481,
+  cohesionProtectWeight: 0.9646,
+  threatAvoidWeight: 0.7757,
   retreatCutWeight: 2.0464,
-  flankGuardWeight: 0.6785,
+  flankGuardWeight: 0.8184,
   combinedArmsGateWeight: 0.1996,
-  moveEvalWeight: 0.45,
+  moveEvalWeight: 0.355,
+  jointPlanWeight: 1.15,
+  combatOrderWeight: 1.0,
+  objGuardWeight: 1.25,
 };
 
 /** Pratzen summit (1520) -> Augezd/Litava bank (1427) LoC cordon chain (8 rows). */
@@ -419,6 +433,92 @@ export function evaluateBoardState(
     score += (brinkAl - brinkFr) * sign * cohW;
   }
 
+  // Phase 05: General unscreened VP objective guard, Guard shatter avoidance, and Southern Pocket closing
+  const objGuardW = w.objGuardWeight ?? 0;
+  if (objGuardW > 0) {
+    const objList: Array<{ hex: HexId; vp: number }> = [
+      { hex: obj.pratzenVillageHex, vp: 10 },
+      { hex: obj.pratzenSummitHex, vp: 10 },
+      { hex: obj.santonHex, vp: 6 },
+      { hex: obj.schlapanitzHex, vp: 6 },
+      { hex: obj.zuranHex, vp: 5 },
+      { hex: obj.blasowitzHex, vp: 3 },
+      { hex: obj.holubitzHex, vp: 3 },
+    ];
+    const frOcc = new Set<HexId>();
+    const alOcc = new Set<HexId>();
+    const frManeuver: Array<{ hex: HexId; ma: number }> = [];
+    const alManeuver: Array<{ hex: HexId; ma: number }> = [];
+    for (const u of state.units) {
+      if (u.eliminated || u.offMap || u.hex === null) continue;
+      const ud = index.unitDefById.get(u.id)!;
+      if (ud.side === "french") {
+        frOcc.add(u.hex);
+        if (ud.type !== "artillery") frManeuver.push({ hex: u.hex, ma: ud.movementAllowance });
+      } else {
+        alOcc.add(u.hex);
+        if (ud.type !== "artillery") alManeuver.push({ hex: u.hex, ma: ud.movementAllowance });
+      }
+    }
+
+    let objRiskFr = 0;
+    let objRiskAl = 0;
+    for (const o of objList) {
+      const owner = state.objectiveControl[o.hex];
+      if (!owner) continue;
+      const ownerOcc = owner === "french" ? frOcc : alOcc;
+      if (ownerOcc.has(o.hex)) continue;
+      // Check if covered by owner's ZOC
+      const nbs = index.neighborsById.get(o.hex) ?? [];
+      const zocCovered = nbs.some(
+        (nb) => ownerOcc.has(nb) && !index.isImpassableStreamEdge(nb, o.hex)
+      );
+      if (zocCovered) continue;
+      const attackers = owner === "french" ? alManeuver : frManeuver;
+      let threat = 0;
+      for (const a of attackers) {
+        const d = hexDistance(a.hex, o.hex);
+        if (d <= a.ma) {
+          threat = Math.max(threat, d <= 2 ? 0.65 : 0.35);
+        }
+      }
+      if (threat > 0) {
+        if (owner === "french") objRiskFr += o.vp * threat;
+        else objRiskAl += o.vp * threat;
+      }
+    }
+    score += (objRiskAl - objRiskFr) * sign * 0.45 * objGuardW;
+
+    // Guard / Reserve shatter-risk avoidance (symmetric: fr_reserve & al_ru_guard carry 14 VP + Decisive gate)
+    let guardRiskFr = 0;
+    let guardRiskAl = 0;
+    for (const pDef of index.pack.parents) {
+      if (pDef.tier !== "guard") continue;
+      const pSt = state.parents[pDef.id]!;
+      let pen = 0;
+      if (pSt.shattered) {
+        pen = 4.5;
+      } else if (pSt.demoralized) {
+        pen = 1.6 + (pSt.eliminatedCs / Math.max(1, pDef.startingCs)) * 2.5;
+      } else if (pSt.strain >= pDef.cohesionThreshold - 3) {
+        pen = (4 - Math.max(0, pDef.cohesionThreshold - pSt.strain)) * 0.38;
+      }
+      if (pDef.side === "french") guardRiskFr += pen;
+      else guardRiskAl += pen;
+    }
+    score += (guardRiskAl - guardRiskFr) * sign * objGuardW;
+
+    // Late-game Southern Pocket closing pressure once Pratzen Village is French
+    if (state.turn >= 5 && vc.pratzenVillageOwner === "french") {
+      const cordon = computeCordonSignal(state, index);
+      if (cordon.sealedRows >= 5 && cordon.trappedSouthCs >= 8) {
+        const closeBonus =
+          (cordon.sealedRows - 4) * Math.min(28, cordon.trappedSouthCs) * 0.045;
+        score += closeBonus * sign * objGuardW;
+      }
+    }
+  }
+
   return score;
 }
 
@@ -715,14 +815,942 @@ function sectorTarget(
   return obj.pratzenSummitHex;
 }
 
+/**
+ * Phase 05: Fast deterministic 2-ply Movement-to-Combat expected-value evaluator.
+ *
+ * Transitions a candidate end-of-movement state into the Combat Phase (on a clone),
+ * partitions all mandatory & best opportunistic attacks using `@napoleonic/engine`,
+ * computes exact 1/6..6/6 CRT expected swings (including retreat-trapped De,
+ * objective capture, and parent demoralization/shatter risk), and identifies any
+ * friendly units left stuck in unfavorable mandatory combats (`flaggedUnitIds`).
+ */
+function evaluatePostMovementWithCombat(
+  postMoveState: GameState,
+  index: ScenarioIndex,
+  side: Side,
+  w: SearchEvalWeights,
+  threatMap: EnemyThreatMap | null
+): { totalScore: number; flaggedUnitIds: string[] } {
+  const enemy = otherSide(side);
+  const obj = index.pack.objectives;
+  const jointW = w.jointPlanWeight ?? 1.0;
+  const threatW = w.threatAvoidWeight ?? 0;
+
+  // Base end-of-movement board evaluation (includes live VP, cordon, unscreened objectives, Guard risk)
+  const boardVal = evaluateBoardState(postMoveState, index, side, w);
+
+  // Transition clone into Combat Phase to get exact engine mandatory obligations!
+  const sim = cloneState(postMoveState, false);
+  applyActionMutating(sim, { type: "END_MOVEMENT" }, index);
+
+  const obligations = getRemainingObligations(sim, index);
+  const enemyZoc = computeZocSet(sim, index, enemy);
+  const friendlyZoc = computeZocSet(sim, index, side);
+
+  const unitById = new Map(sim.units.map((u) => [u.id, u]));
+  const activeFriendlies = sim.units.filter(
+    (u) => !u.eliminated && !u.offMap && u.hex !== null && index.unitDefById.get(u.id)!.side === side
+  );
+  const activeEnemies = sim.units.filter(
+    (u) => !u.eliminated && !u.offMap && u.hex !== null && index.unitDefById.get(u.id)!.side === enemy
+  );
+  const friendlyOcc = new Set<HexId>(activeFriendlies.map((f) => f.hex!));
+  const enemyOcc = new Set<HexId>(activeEnemies.map((e) => e.hex!));
+
+  const objVpValue = (hx: HexId): number => {
+    if (hx === obj.pratzenVillageHex || hx === obj.pratzenSummitHex) return 10;
+    if (hx === obj.santonHex || hx === obj.schlapanitzHex) return 6;
+    if (hx === obj.zuranHex) return 5;
+    if (hx === obj.blasowitzHex || hx === obj.holubitzHex) return 3;
+    return 0;
+  };
+
+  const isRetreatTrapped = (eHex: HexId, eType: "infantry" | "cavalry" | "artillery"): boolean => {
+    const nbs = index.neighborsById.get(eHex) ?? [];
+    for (const nb of nbs) {
+      if (!index.canCrossEdge(eHex, nb, eType)) continue;
+      if (friendlyOcc.has(nb) || enemyOcc.has(nb) || friendlyZoc.has(nb)) continue;
+      return false;
+    }
+    return true;
+  };
+
+  // Evaluate a single combat package using exact 1/6..6/6 CRT outcome weights
+  const scoreCombatPackage = (
+    attIds: string[],
+    bombIds: string[],
+    defId: string,
+    mandatory: boolean
+  ): { ev: number; badOdds: boolean; netColIdx: number } => {
+    const defU = unitById.get(defId)!;
+    const defDef = index.unitDefById.get(defId)!;
+    const defParentDef = index.parentDefById.get(defDef.parentId)!;
+    const defParentSt = sim.parents[defDef.parentId]!;
+
+    const prev = previewAttack(sim, attIds, bombIds, [defId], 0, index);
+    let col = prev.finalColumn;
+    if (!prev.legal) {
+      // Fallback exact ratio estimate when sole-unit constraints require merging two targets
+      let attCs = 0;
+      let maxAttElev = -1;
+      let anyAttDemor = false;
+      for (const aid of attIds) {
+        const au = unitById.get(aid)!;
+        const ad = index.unitDefById.get(aid)!;
+        attCs += ad.combatStrength;
+        maxAttElev = Math.max(maxAttElev, ELEVATION_RANK[index.hexById.get(au.hex!)!.elevation]);
+        if (sim.parents[ad.parentId]!.demoralized) anyAttDemor = true;
+      }
+      for (const bid of bombIds) {
+        attCs += index.unitDefById.get(bid)!.combatStrength;
+      }
+      const dh = index.hexById.get(defU.hex!)!;
+      const defCs = defDef.combatStrength * (isDefenseDoubledTerrain(dh.terrain) ? 2 : 1);
+      const ratio = attCs / Math.max(1, defCs);
+      const cols = ["1-5", "1-4", "1-3", "1-2", "1-1", "2-1", "3-1", "4-1", "5-1", "6-1"] as const;
+      let idxCol =
+        ratio >= 6 ? 9 : ratio >= 5 ? 8 : ratio >= 4 ? 7 : ratio >= 3 ? 6 : ratio >= 2 ? 5 : ratio >= 1 ? 4 : ratio >= 0.5 ? 3 : ratio >= 1 / 3 ? 2 : ratio >= 0.25 ? 1 : 0;
+      if (attIds.length > 0 && maxAttElev < ELEVATION_RANK[dh.elevation]) idxCol--;
+      if (anyAttDemor) idxCol--;
+      if (defParentSt.demoralized) idxCol++;
+      col = cols[Math.max(0, Math.min(9, idxCol))]!;
+    }
+
+    const cols = ["1-5", "1-4", "1-3", "1-2", "1-1", "2-1", "3-1", "4-1", "5-1", "6-1"] as const;
+    const netColIdx = cols.indexOf(col);
+    const row = CRT_1979[col];
+    const trapped = isRetreatTrapped(defU.hex!, defDef.type);
+    const defObj = objVpValue(defU.hex!);
+
+    const defWouldBreak =
+      !defParentSt.demoralized &&
+      defParentSt.strain + defDef.combatStrength >= defParentDef.cohesionThreshold;
+    const defBreakVal = defWouldBreak ? defParentDef.demoralizeVp * 0.75 : 0;
+
+    let totalAttCs = 0;
+    let minAttCs = Infinity;
+    let attBreakRisk = 0;
+    let hasGuardOrNearBreak = false;
+    for (const aid of attIds) {
+      const ad = index.unitDefById.get(aid)!;
+      const ap = index.parentDefById.get(ad.parentId)!;
+      const as = sim.parents[ad.parentId]!;
+      totalAttCs += ad.combatStrength;
+      if (ad.combatStrength < minAttCs) minAttCs = ad.combatStrength;
+      const tierMult = ap.tier === "guard" ? 1.65 : 1.0;
+      if (!as.demoralized && as.strain + ad.combatStrength >= ap.cohesionThreshold) {
+        attBreakRisk += ap.demoralizeVp * 0.85 * tierMult;
+        hasGuardOrNearBreak = true;
+      } else if (ap.tier === "guard") {
+        attBreakRisk += 2.2;
+        hasGuardOrNearBreak = true;
+      }
+    }
+    if (!Number.isFinite(minAttCs)) minAttCs = 0;
+
+    let ev = 0;
+    const isPureBombard = attIds.length === 0;
+    for (let d = 0; d < 6; d++) {
+      const code = row[d]!;
+      if (code === "De") {
+        ev += (defDef.combatStrength * 1.25 + defObj * 0.9 + defBreakVal) / 6;
+      } else if (code === "Dr") {
+        if (trapped && !isPureBombard) {
+          ev += (defDef.combatStrength * 1.25 + defObj * 0.9 + defBreakVal) / 6;
+        } else {
+          ev += (defDef.combatStrength * 0.35 + defObj * 0.65 + (defWouldBreak ? 1.2 : 0)) / 6;
+        }
+      } else if (code === "Ee") {
+        if (isPureBombard) {
+          ev += (defDef.combatStrength * 0.15) / 6;
+        } else {
+          ev += (defDef.combatStrength * 1.0 - minAttCs * 1.2 + defBreakVal * 0.6 - attBreakRisk * 0.45) / 6;
+        }
+      } else if (code === "Ar") {
+        if (!isPureBombard) {
+          ev -= (totalAttCs * 0.25 + (hasGuardOrNearBreak ? 0.9 : 0.2)) / 6;
+        }
+      } else if (code === "Ae") {
+        if (!isPureBombard) {
+          ev -= (totalAttCs * 1.45 + attBreakRisk * 1.35) / 6;
+        }
+      }
+    }
+
+    if (mandatory && netColIdx <= 2) {
+      ev -= w.badOddsPenalty * 3.5;
+    } else if (mandatory && netColIdx === 3) {
+      ev -= w.badOddsPenalty * 1.5;
+    }
+
+    const badOdds =
+      mandatory &&
+      !isPureBombard &&
+      (netColIdx <= 3 ||
+        (netColIdx === 4 && (hasGuardOrNearBreak || ev < -0.8)));
+    return { ev, badOdds, netColIdx };
+  };
+
+  // Partition mandatory defenders into coordinated attacks
+  const usedAtt = new Set<string>();
+  const usedBomb = new Set<string>();
+  const flaggedSet = new Set<string>();
+  let combatSwing = 0;
+
+  const mandatoryDefIds = [...obligations.mustDefendIds].sort((a, b) => {
+    const ua = unitById.get(a)!;
+    const ub = unitById.get(b)!;
+    return objVpValue(ub.hex!) - objVpValue(ua.hex!);
+  });
+
+  // Precompute adjacent friendly contacts per mandatory defender
+  const contactEnemiesByFriendly = new Map<string, string[]>();
+  for (const f of activeFriendlies) {
+    const hits: string[] = [];
+    for (const eid of mandatoryDefIds) {
+      const eu = unitById.get(eid)!;
+      if (areInContact(f.hex!, eu.hex!, index)) hits.push(eid);
+    }
+    if (hits.length > 0) contactEnemiesByFriendly.set(f.id, hits);
+  }
+
+  for (const eid of mandatoryDefIds) {
+    const eu = unitById.get(eid)!;
+    const adjAtt: string[] = [];
+    for (const f of activeFriendlies) {
+      if (usedAtt.has(f.id)) continue;
+      if (!areInContact(f.hex!, eu.hex!, index)) continue;
+      // Don't pull away the sole friendly unit covering another unattacked mandatory defender
+      const otherContacts = (contactEnemiesByFriendly.get(f.id) ?? []).filter(
+        (oe) => oe !== eid && mandatoryDefIds.indexOf(oe) > mandatoryDefIds.indexOf(eid)
+      );
+      const isSoleCoverElsewhere = otherContacts.some((oe) => {
+        const oeu = unitById.get(oe)!;
+        return !activeFriendlies.some(
+          (other) => other.id !== f.id && !usedAtt.has(other.id) && areInContact(other.hex!, oeu.hex!, index)
+        );
+      });
+      if (!isSoleCoverElsewhere) adjAtt.push(f.id);
+    }
+
+    // Attach free friendly artillery able to bombard this defender
+    const freeBomb: string[] = [];
+    for (const f of activeFriendlies) {
+      if (usedAtt.has(f.id) || usedBomb.has(f.id)) continue;
+      if (index.unitDefById.get(f.id)!.type !== "artillery") continue;
+      if (canArtilleryBombardHex(f.hex!, eu.hex!, enemyZoc, index)) {
+        freeBomb.push(f.id);
+      }
+    }
+
+    if (adjAtt.length === 0 && freeBomb.length === 0) continue;
+    for (const aid of adjAtt) usedAtt.add(aid);
+    for (const bid of freeBomb) usedBomb.add(bid);
+
+    const res = scoreCombatPackage(adjAtt, freeBomb, eid, true);
+    combatSwing += res.ev;
+    if (res.badOdds) {
+      for (const aid of adjAtt) flaggedSet.add(aid);
+    }
+  }
+
+  // Remaining unused free artillery can still perform risk-free pure bombardment!
+  for (const f of activeFriendlies) {
+    if (usedAtt.has(f.id) || usedBomb.has(f.id)) continue;
+    if (index.unitDefById.get(f.id)!.type !== "artillery") continue;
+    if (enemyZoc.has(f.hex!)) continue;
+    let bestBombEv = 0;
+    for (const e of activeEnemies) {
+      if (mandatoryDefIds.includes(e.id)) continue;
+      if (!canArtilleryBombardHex(f.hex!, e.hex!, enemyZoc, index)) continue;
+      const r = scoreCombatPackage([], [f.id], e.id, false);
+      if (r.ev > bestBombEv) bestBombEv = r.ev;
+    }
+    if (bestBombEv > 0) {
+      combatSwing += bestBombEv;
+      usedBomb.add(f.id);
+    }
+  }
+
+  // Post-movement exposure check for Guard / fragile / near-break units left in enemy killboxes
+  let exposurePen = 0;
+  if (threatW > 0 && threatMap) {
+    for (const f of activeFriendlies) {
+      const fDef = index.unitDefById.get(f.id)!;
+      const pDef = index.parentDefById.get(fDef.parentId)!;
+      const pSt = postMoveState.parents[fDef.parentId]!;
+      const hDef = index.hexById.get(f.hex!)!;
+      const incoming = threatMap.maneuverByHex.get(f.hex!);
+      const artyIn = threatMap.artyByHex.get(f.hex!) ?? 0;
+      const topIn =
+        artyIn +
+        (incoming ? incoming.slice(0, 2).reduce((s, v) => s + v, 0) : 0);
+      if (topIn <= 0) continue;
+      const myDef = fDef.combatStrength * (isDefenseDoubledTerrain(hDef.terrain) ? 2 : 1);
+      const ratio = topIn / Math.max(1, myDef);
+      const nearBreak = !pSt.demoralized && pSt.strain >= pDef.cohesionThreshold - 2;
+      if (ratio >= 3.2 && (fDef.combatStrength <= 2 || pDef.tier === "guard" || nearBreak)) {
+        const mult = pDef.tier === "guard" ? 1.6 : nearBreak ? 1.3 : 1.0;
+        exposurePen += (ratio - 2.4) * 0.65 * mult;
+        if (flaggedSet.size < 6 && ratio >= 3.8) flaggedSet.add(f.id);
+      }
+    }
+  }
+
+  return {
+    totalScore: boardVal + combatSwing * 0.45 * jointW - exposurePen * 0.3 * threatW,
+    flaggedUnitIds: [...flaggedSet],
+  };
+}
+
+type PlanProfileKind = "balanced" | "assault" | "caution" | "cordon";
+
+interface RolloutMoveCtx {
+  enemyZoc: Set<HexId>;
+  activeEnemies: GameState["units"];
+  enemyOcc: Set<HexId>;
+  activeFriendlies: GameState["units"];
+  friendlyOcc: Set<HexId>;
+  friendlyZoc: Set<HexId> | null;
+  cordonBefore: { sealedRows: number; trappedSouthCs: number; pressure: number };
+  bridgeSet: Set<HexId>;
+  cordonAnchorSet: Set<HexId>;
+  target: HexId;
+}
+
+/**
+ * Scores a single candidate destination hex `dstHex` for unit `u` during a coordinated
+ * Movement Phase rollout. Uses ONLY `@napoleonic/engine` state & terrain/LOS queries.
+ */
+function scoreMoveStep(
+  state: GameState,
+  uId: string,
+  dstHex: HexId,
+  index: ScenarioIndex,
+  side: Side,
+  weights: SearchEvalWeights,
+  threatMap: EnemyThreatMap | null,
+  clusterTargets: ReadonlySet<string>,
+  avoidEzoc: boolean,
+  ctx: RolloutMoveCtx
+): number {
+  const obj = index.pack.objectives;
+  const u = state.units.find((x) => x.id === uId)!;
+  if (u.hex === null) return -1e9;
+
+  const uDef = index.unitDefById.get(u.id)!;
+  const pDef = index.parentDefById.get(uDef.parentId)!;
+  const pSt = state.parents[uDef.parentId]!;
+  const curHex = u.hex;
+  const curDef = index.hexById.get(curHex)!;
+  const dstDef = index.hexById.get(dstHex)!;
+
+  const {
+    enemyZoc,
+    activeEnemies,
+    activeFriendlies,
+    cordonBefore,
+    bridgeSet,
+    cordonAnchorSet,
+    friendlyOcc,
+    friendlyZoc,
+    enemyOcc,
+    target,
+  } = ctx;
+
+  if (avoidEzoc && enemyZoc.has(dstHex) && !enemyZoc.has(curHex)) {
+    return -1e6;
+  }
+
+  const cordonW = weights.cordonWeight ?? 0;
+  const bridgeW = weights.bridgeDefenseWeight ?? 0;
+  const cohW = weights.cohesionProtectWeight ?? 0;
+  const threatW = weights.threatAvoidWeight ?? 0;
+  const retreatCutW = weights.retreatCutWeight ?? 0;
+  const flankW = weights.flankGuardWeight ?? 0;
+  const combinedGateW = weights.combinedArmsGateWeight ?? 0;
+  const objGuardW = weights.objGuardWeight ?? 0;
+
+  let score =
+    (hexDistance(curHex, target) - hexDistance(dstHex, target)) * 1.6 * weights.objectiveWeight;
+
+  const elevDelta = ELEVATION_RANK[dstDef.elevation] - ELEVATION_RANK[curDef.elevation];
+  score += elevDelta * weights.elevationWeight;
+  const defDelta =
+    (isDefenseDoubledTerrain(dstDef.terrain) ? 1 : 0) -
+    (isDefenseDoubledTerrain(curDef.terrain) ? 1 : 0);
+  score += defDelta * weights.terrainWeight;
+
+  if (dstHex === obj.pratzenVillageHex || dstHex === obj.pratzenSummitHex) {
+    score += 3.2 * weights.objectiveWeight;
+  }
+  if (
+    side === "allied" &&
+    (dstHex === obj.santonHex || dstHex === obj.schlapanitzHex || dstHex === obj.zuranHex)
+  ) {
+    score += 3.5 * weights.objectiveWeight;
+  }
+  if (side === "french" && (dstHex === obj.blasowitzHex || dstHex === obj.holubitzHex)) {
+    score += 2.6 * weights.objectiveWeight;
+  }
+  if (
+    side === "allied" &&
+    uDef.type === "infantry" &&
+    index.westBankGoldbachSet.has(dstHex) &&
+    !index.westBankGoldbachSet.has(curHex)
+  ) {
+    score += 3.0 * weights.operationalThrustWeight;
+  }
+
+  // Phase 05: Objective garrison discipline — don't vacate a threatened friendly VP objective
+  // (e.g., Santon, Schlapanitz, Zuran, Pratzen) if an enemy maneuver unit can capture it!
+  if (objGuardW > 0) {
+    const isCriticalObj = (hx: HexId) =>
+      hx === obj.santonHex ||
+      hx === obj.schlapanitzHex ||
+      hx === obj.zuranHex ||
+      hx === obj.pratzenVillageHex ||
+      hx === obj.pratzenSummitHex;
+    if (isCriticalObj(curHex) && !isCriticalObj(dstHex)) {
+      const otherCovers = activeFriendlies.some(
+        (f) => f.id !== u.id && (f.hex === curHex || areInContact(f.hex!, curHex, index))
+      );
+      const enemyThreatens = activeEnemies.some((e) => {
+        const ed = index.unitDefById.get(e.id)!;
+        return ed.type !== "artillery" && hexDistance(e.hex!, curHex) <= ed.movementAllowance + 1;
+      });
+      if (!otherCovers && enemyThreatens) {
+        score -= 6.5 * objGuardW;
+      }
+    }
+    if (!isCriticalObj(curHex) && isCriticalObj(dstHex) && state.objectiveControl[dstHex] === side) {
+      const enemyThreatens = activeEnemies.some((e) => {
+        const ed = index.unitDefById.get(e.id)!;
+        return ed.type !== "artillery" && hexDistance(e.hex!, dstHex) <= ed.movementAllowance;
+      });
+      if (enemyThreatens) {
+        score += 3.2 * objGuardW;
+      }
+    }
+  }
+
+  // French Goldbach bridgehead anchor discipline
+  if (side === "french" && bridgeW > 0 && state.turn <= 7) {
+    const curIsBridge = bridgeSet.has(curHex);
+    const dstIsBridge = bridgeSet.has(dstHex);
+    if (curIsBridge && !dstIsBridge) {
+      const enemyNear = activeEnemies.some(
+        (e) => index.unitDefById.get(e.id)!.type === "infantry" && hexDistance(e.hex!, curHex) <= 4
+      );
+      if (enemyNear) score -= 4.2 * bridgeW;
+    }
+    if (!curIsBridge && dstIsBridge) {
+      const enemyNear = activeEnemies.some(
+        (e) => index.unitDefById.get(e.id)!.type === "infantry" && hexDistance(e.hex!, dstHex) <= 4
+      );
+      if (enemyNear) score += 2.6 * bridgeW;
+    }
+  }
+
+  // French Pratzen-Augezd cordon sealing
+  if (side === "french" && cordonW > 0 && state.turn >= 3 && cordonBefore.trappedSouthCs >= 8) {
+    if (cordonAnchorSet.has(dstHex) && !cordonAnchorSet.has(curHex)) {
+      score += 2.8 * cordonW;
+    } else if (cordonAnchorSet.has(curHex) && !cordonAnchorSet.has(dstHex) && state.turn >= 5) {
+      score -= 2.4 * cordonW;
+    }
+    if (hexCol(dstHex) >= 13 && hexCol(dstHex) <= 16 && hexRow(dstHex) >= 20 && hexRow(dstHex) <= 27) {
+      const newlyCovered = PRATZEN_AUGEZD_CORDON.filter(
+        (ch) => ch === dstHex || areInContact(dstHex, ch, index)
+      ).length;
+      const prevCovered = PRATZEN_AUGEZD_CORDON.filter(
+        (ch) => ch === curHex || areInContact(curHex, ch, index)
+      ).length;
+      score += (newlyCovered - prevCovered) * 0.75 * cordonW;
+    }
+  }
+
+  if (curDef.objectiveTag && !dstDef.objectiveTag) {
+    score -= 2.8 * weights.objectiveWeight;
+  }
+
+  const nearBreak = !pSt.demoralized && pSt.strain >= pDef.cohesionThreshold - 2;
+  if (cohW > 0 && nearBreak && defDelta > 0) {
+    score += 0.9 * cohW;
+  }
+
+  let adjFriendCount = 0;
+  if (flankW > 0 || threatW > 0) {
+    for (const f of activeFriendlies) {
+      if (f.id === u.id) continue;
+      if (areInContact(dstHex, f.hex!, index)) adjFriendCount++;
+    }
+    if (flankW > 0 && uDef.type !== "artillery") {
+      score += Math.min(2, adjFriendCount) * 0.32 * flankW;
+    }
+  }
+
+  let launchingStrongAttack = false;
+
+  if (uDef.type === "artillery") {
+    if (enemyZoc.has(dstHex)) {
+      score -= 6.5;
+    } else {
+      if (dstDef.elevation === "crest") score += 2.0 * weights.elevationWeight;
+      const idealRange = dstDef.elevation === "crest" ? 3 : 2;
+      const emptyBlocked = new Set<HexId>();
+      let targetsInRange = 0;
+      let strongpointTargets = 0;
+      let clusterTargetsInRange = 0;
+      for (const e of activeEnemies) {
+        const d = hexDistance(dstHex, e.hex!);
+        if (d < 1 || d > idealRange) continue;
+        if (!canArtilleryBombardHex(dstHex, e.hex!, emptyBlocked, index)) continue;
+        targetsInRange++;
+        const eh = index.hexById.get(e.hex!)!;
+        if (isDefenseDoubledTerrain(eh.terrain) || eh.elevation !== "low" || eh.objectiveTag) {
+          strongpointTargets++;
+        }
+        if (clusterTargets.has(e.id)) clusterTargetsInRange++;
+      }
+      score +=
+        Math.min(3, targetsInRange) * 0.9 +
+        Math.min(2, strongpointTargets) * 1.15 * Math.max(0.35, combinedGateW) +
+        clusterTargetsInRange * 1.4;
+    }
+  } else {
+    if (enemyZoc.has(dstHex)) {
+      const adjEnemies = activeEnemies.filter((e) => areInContact(dstHex, e.hex!, index));
+      const localEnemyDefCs = adjEnemies.reduce((sum, e) => {
+        const eDef = index.unitDefById.get(e.id)!;
+        const eh = index.hexById.get(e.hex!)!;
+        return sum + eDef.combatStrength * (isDefenseDoubledTerrain(eh.terrain) ? 2 : 1);
+      }, 0);
+      const alreadyAdjFriends = activeFriendlies.filter(
+        (f) =>
+          f.id !== u.id &&
+          index.unitDefById.get(f.id)!.type !== "artillery" &&
+          adjEnemies.some((e) => areInContact(f.hex!, e.hex!, index))
+      );
+      const alreadyAdjCs = alreadyAdjFriends.reduce(
+        (sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength,
+        0
+      );
+      const potentialFollowupCs = activeFriendlies
+        .filter(
+          (f) =>
+            f.id !== u.id &&
+            !f.hasMoved &&
+            !enemyZoc.has(f.hex!) &&
+            !isUnitHeldByMorningFog(state, f.id) &&
+            index.unitDefById.get(f.id)!.type !== "artillery" &&
+            !adjEnemies.some((e) => areInContact(f.hex!, e.hex!, index)) &&
+            adjEnemies.some((e) => hexDistance(f.hex!, e.hex!) <= 3)
+        )
+        .reduce((sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength, 0);
+      const emptyBlocked = new Set<HexId>();
+      const bombardSupportCs = activeFriendlies
+        .filter((f) => {
+          const fd = index.unitDefById.get(f.id)!;
+          if (fd.type !== "artillery") return false;
+          if (enemyZoc.has(f.hex!)) return false;
+          return adjEnemies.some((e) => canArtilleryBombardHex(f.hex!, e.hex!, emptyBlocked, index));
+        })
+        .reduce((sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength, 0);
+
+      const combinedAttCs =
+        uDef.combatStrength + alreadyAdjCs + potentialFollowupCs * 0.55 + bombardSupportCs * 0.95;
+      const effectiveRatio = combinedAttCs / Math.max(1, localEnemyDefCs);
+
+      const minEnemyElev = adjEnemies.reduce(
+        (m, e) => Math.min(m, ELEVATION_RANK[index.hexById.get(e.hex!)!.elevation]),
+        2
+      );
+      const maxAttElev = Math.max(
+        ELEVATION_RANK[dstDef.elevation],
+        ...alreadyAdjFriends.map((f) => ELEVATION_RANK[index.hexById.get(f.hex!)!.elevation])
+      );
+      const uphillShift = maxAttElev < minEnemyElev ? -1 : 0;
+
+      if (combinedGateW > 0 && minEnemyElev > 0 && ELEVATION_RANK[dstDef.elevation] >= minEnemyElev) {
+        score += 2.3 * weights.elevationWeight * combinedGateW;
+      }
+
+      // Phase 05: Cluster follow-up synergy! Joining an active assault cluster amplifies odds!
+      const joiningCluster = adjEnemies.some((e) => clusterTargets.has(e.id));
+      if (joiningCluster && effectiveRatio >= 1.1) {
+        score += 1.85 * weights.concentrationWeight;
+      }
+
+      const baseColIdx =
+        effectiveRatio >= 6 ? 9 : effectiveRatio >= 5 ? 8 : effectiveRatio >= 4 ? 7 : effectiveRatio >= 3 ? 6 : effectiveRatio >= 2 ? 5 : effectiveRatio >= 1 ? 4 : effectiveRatio >= 0.5 ? 3 : effectiveRatio >= 1 / 3 ? 2 : effectiveRatio >= 0.25 ? 1 : 0;
+      const defDemorShift = adjEnemies.some(
+        (e) => state.parents[index.unitDefById.get(e.id)!.parentId]!.demoralized
+      )
+        ? 1
+        : 0;
+      const attDemorShift = pSt.demoralized ? -1 : 0;
+      const netColIdx = Math.max(0, Math.min(9, baseColIdx + uphillShift + defDemorShift + attDemorShift));
+      const adjRatio = uphillShift < 0 ? effectiveRatio * 0.62 : effectiveRatio;
+      if (netColIdx >= 5) launchingStrongAttack = true;
+
+      if (combinedGateW > 0) {
+        const tierMult = pDef.tier === "guard" ? 1.85 : pDef.demoralizeVp / 6.0;
+        if (netColIdx <= 2) {
+          score -= 8.5 * weights.badOddsPenalty * tierMult * combinedGateW;
+        } else if (
+          netColIdx === 3 &&
+          (uDef.combatStrength >= 5 || tierMult > 1.2 || uphillShift < 0)
+        ) {
+          score -= 4.2 * weights.badOddsPenalty * tierMult * combinedGateW;
+        } else if (netColIdx === 4 && pDef.tier === "guard" && uphillShift < 0) {
+          score -= 2.5 * weights.badOddsPenalty * combinedGateW;
+        }
+      }
+
+      if (cohW > 0 && adjEnemies.length > 0) {
+        const enemyNearBreak = adjEnemies.some((e) => {
+          const ed = index.unitDefById.get(e.id)!;
+          const ep = index.parentDefById.get(ed.parentId)!;
+          const es = state.parents[ed.parentId]!;
+          return !es.demoralized && es.strain >= ep.cohesionThreshold - 2;
+        });
+        if (enemyNearBreak && adjRatio >= 1.2) {
+          score += 1.1 * cohW;
+        }
+      }
+
+      if (retreatCutW > 0 && friendlyZoc && adjRatio >= 1.15) {
+        let bestCutBonus = 0;
+        for (const e of adjEnemies) {
+          const eDef = index.unitDefById.get(e.id)!;
+          const eNbs = index.neighborsById.get(e.hex!) ?? [];
+          let safeBefore = 0;
+          let safeAfter = 0;
+          for (const nb of eNbs) {
+            if (!index.canCrossEdge(e.hex!, nb, eDef.type)) continue;
+            if (friendlyOcc.has(nb) && nb !== curHex) continue;
+            if (nb === dstHex) continue;
+            const inOldZoc = friendlyZoc.has(nb);
+            const inNewZoc = inOldZoc || areInContact(dstHex, nb, index);
+            if (!inOldZoc && !enemyOcc.has(nb)) safeBefore++;
+            if (!inNewZoc && !enemyOcc.has(nb)) safeAfter++;
+          }
+          const cut = Math.max(0, safeBefore - safeAfter);
+          if (cut > 0) {
+            const b = safeAfter === 0 ? 2.1 : cut * 0.55;
+            if (b > bestCutBonus) bestCutBonus = b;
+          }
+        }
+        score += bestCutBonus * retreatCutW;
+      }
+
+      if (pSt.demoralized) {
+        score -= pDef.tier === "guard" ? 4.5 : 3.2;
+      } else if (nearBreak && adjRatio < 1.5 && cohW > 0) {
+        score -= 1.8 * cohW;
+      } else if (adjRatio >= 1.8) {
+        score += weights.concentrationWeight * Math.min(2.5, adjRatio);
+      } else if (adjRatio >= 1.0) {
+        score += weights.concentrationWeight * 0.5;
+      } else {
+        score -= (1.0 - adjRatio) * 3.5 * weights.concentrationWeight;
+      }
+    } else {
+      const nearFriends = activeFriendlies.filter(
+        (f) => f.id !== u.id && hexDistance(dstHex, f.hex!) <= 2
+      ).length;
+      score += Math.min(2, nearFriends) * 0.22 * weights.concentrationWeight;
+    }
+  }
+
+  // Comparative 2-ply counterattack exposure delta
+  if (threatW > 0 && threatMap) {
+    const evalRisk = (hx: HexId, hDef: (typeof curDef)): number => {
+      const hNbs = index.neighborsById.get(hx) ?? [];
+      let openAttackSides = 0;
+      let higherThanOpen = true;
+      let localAdjInf = false;
+      for (const nb of hNbs) {
+        if (index.isImpassableStreamEdge(hx, nb)) continue;
+        const nbDef = index.hexById.get(nb);
+        if (!nbDef || nbDef.terrain === "pond" || nbDef.terrain === "woods") continue;
+        if (friendlyOcc.has(nb) && nb !== curHex) {
+          const fu = activeFriendlies.find((f) => f.hex === nb);
+          if (fu && index.unitDefById.get(fu.id)!.type === "infantry") localAdjInf = true;
+          continue;
+        }
+        openAttackSides++;
+        if (ELEVATION_RANK[nbDef.elevation] >= ELEVATION_RANK[hDef.elevation]) {
+          higherThanOpen = false;
+        }
+      }
+      const incomingList = threatMap.maneuverByHex.get(hx);
+      const artyIncoming = threatMap.artyByHex.get(hx) ?? 0;
+      let incomingCs = artyIncoming;
+      if (incomingList && openAttackSides > 0) {
+        const cap = Math.min(openAttackSides, 3);
+        for (let k = 0; k < Math.min(cap, incomingList.length); k++) {
+          incomingCs += incomingList[k]!;
+        }
+      }
+      if (incomingCs <= 0) return 0;
+      const myDefCs = uDef.combatStrength * (isDefenseDoubledTerrain(hDef.terrain) ? 2 : 1);
+      const elevFactor = higherThanOpen && openAttackSides > 0 ? 0.72 : 1.0;
+      const exposure = (incomingCs * elevFactor) / Math.max(1, myDefCs);
+      const tierMult = pDef.tier === "guard" ? 1.55 : pDef.demoralizeVp / 6.0;
+      const breakMult = nearBreak || pSt.demoralized ? 1.35 : 1.0;
+      const fragileMult =
+        uDef.combatStrength <= 2 && !isDefenseDoubledTerrain(hDef.terrain) && !localAdjInf
+          ? 1.55
+          : 1.0;
+      if (exposure >= 3.4) {
+        return (exposure - 2.2) * 0.75 * tierMult * breakMult * fragileMult;
+      }
+      if (exposure >= 2.5 && (uDef.combatStrength <= 2 || tierMult > 1.2 || nearBreak)) {
+        return (exposure - 2.2) * 0.45 * tierMult * breakMult * fragileMult;
+      }
+      return 0;
+    };
+    const curRisk = evalRisk(curHex, curDef);
+    const dstRisk = evalRisk(dstHex, dstDef);
+    const boldDamp = launchingStrongAttack || dstDef.objectiveTag !== undefined ? 0.42 : 1.0;
+    score += (curRisk - dstRisk * boldDamp) * threatW;
+  }
+
+  return score;
+}
+
+/**
+ * Generates one complete Movement Phase action sequence using role-ordered coordinated
+ * multi-unit staging (calling `@napoleonic/engine` `computeReachableHexes` once per unit).
+ */
+function rolloutMovementPlan(
+  startState: GameState,
+  index: ScenarioIndex,
+  side: Side,
+  profile: PlanProfileKind,
+  baseWeights: SearchEvalWeights,
+  threatMap: EnemyThreatMap | null,
+  avoidEzocUnitIds?: ReadonlySet<string>
+): { actions: Action[]; endState: GameState } {
+  const sim = cloneState(startState, false);
+  const enemy = otherSide(side);
+  const obj = index.pack.objectives;
+
+  // Profile-adjusted tactical posture
+  const pw: SearchEvalWeights = { ...baseWeights };
+  if (profile === "assault") {
+    pw.concentrationWeight = baseWeights.concentrationWeight * 1.35;
+    pw.objectiveWeight = baseWeights.objectiveWeight * 1.25;
+    pw.threatAvoidWeight = (baseWeights.threatAvoidWeight ?? 1.0) * 0.7;
+  } else if (profile === "caution") {
+    pw.threatAvoidWeight = (baseWeights.threatAvoidWeight ?? 1.0) * 1.55;
+    pw.cohesionProtectWeight = (baseWeights.cohesionProtectWeight ?? 1.0) * 1.5;
+    pw.combinedArmsGateWeight = Math.max(0.45, (baseWeights.combinedArmsGateWeight ?? 0.3) * 1.65);
+    pw.badOddsPenalty = baseWeights.badOddsPenalty * 1.35;
+  } else if (profile === "cordon") {
+    if (side === "french") {
+      pw.cordonWeight = (baseWeights.cordonWeight ?? 1.0) * 1.65;
+      pw.retreatCutWeight = (baseWeights.retreatCutWeight ?? 1.0) * 1.5;
+      pw.objGuardWeight = (baseWeights.objGuardWeight ?? 1.0) * 1.5;
+    } else {
+      pw.operationalThrustWeight = baseWeights.operationalThrustWeight * 1.55;
+      pw.objectiveWeight = baseWeights.objectiveWeight * 1.35;
+      pw.retreatCutWeight = (baseWeights.retreatCutWeight ?? 1.0) * 1.4;
+    }
+  }
+
+  // Order movable friendly units by role tier so artillery, anchors, heavy assault clusters,
+  // cavalry flankers, and Guard Reserve coordinate cleanly instead of blocking each other.
+  const unitRoleRank = (uid: string): number => {
+    const u = sim.units.find((x) => x.id === uid)!;
+    const d = index.unitDefById.get(uid)!;
+    const p = index.parentDefById.get(d.parentId)!;
+    if (d.parentId === "fr_hold" || d.parentId === "fr_friant") return 0;
+    if (
+      u.hex !== null &&
+      (u.hex === obj.santonHex ||
+        u.hex === obj.schlapanitzHex ||
+        u.hex === obj.pratzenVillageHex ||
+        u.hex === obj.pratzenSummitHex)
+    ) {
+      return 0;
+    }
+    if (profile === "cordon" && d.type === "cavalry") return 1;
+    if (d.type === "artillery") return profile === "assault" ? 3 : 1;
+    if (p.tier === "guard") return 5; // Guard/Reserve always decides LAST with full board visibility!
+    if (d.type === "infantry" && d.combatStrength >= 5) return 2;
+    if (d.type === "infantry") return 3;
+    return 4;
+  };
+
+  const movableIds = sim.units
+    .filter((u) => {
+      if (u.eliminated || u.offMap || u.hex === null || u.hasMoved) return false;
+      const d = index.unitDefById.get(u.id)!;
+      if (d.side !== side) return false;
+      if (isUnitHeldByMorningFog(sim, u.id)) return false;
+      return u.mpSpent < d.movementAllowance;
+    })
+    .map((u) => u.id)
+    .sort((a, b) => {
+      const ra = unitRoleRank(a);
+      const rb = unitRoleRank(b);
+      if (ra !== rb) return ra - rb;
+      // Within same tier, heavier CS moves first so lighter units wrap around them
+      const ca = index.unitDefById.get(a)!.combatStrength;
+      const cb = index.unitDefById.get(b)!.combatStrength;
+      if (ca !== cb) return cb - ca;
+      return a < b ? -1 : 1;
+    });
+
+  const actions: Action[] = [];
+  const clusterTargets = new Set<string>();
+  const enemyZoc = computeZocSet(sim, index, enemy);
+  const activeEnemies = sim.units.filter(
+    (x) => !x.eliminated && !x.offMap && x.hex !== null && index.unitDefById.get(x.id)!.side === enemy
+  );
+  const enemyOcc = new Set<HexId>(activeEnemies.map((e) => e.hex!));
+  const bridgeSet = new Set<HexId>(GOLDBACH_BRIDGEHEADS);
+  const cordonAnchorSet = new Set<HexId>(CORDON_ANCHORS);
+  const retreatCutW = pw.retreatCutWeight ?? 0;
+
+  for (const uid of movableIds) {
+    const u = sim.units.find((x) => x.id === uid);
+    if (!u || u.eliminated || u.offMap || u.hex === null || u.hasMoved) continue;
+    const { costs } = computeReachableHexes(sim, u, index);
+    if (costs.size === 0) continue;
+
+    const activeFriendlies = sim.units.filter(
+      (x) => !x.eliminated && !x.offMap && x.hex !== null && index.unitDefById.get(x.id)!.side === side
+    );
+    const cordonBefore = computeCordonSignal(sim, index);
+    const ctx: RolloutMoveCtx = {
+      enemyZoc,
+      activeEnemies,
+      enemyOcc,
+      activeFriendlies,
+      friendlyOcc: new Set<HexId>(activeFriendlies.map((f) => f.hex!)),
+      friendlyZoc: retreatCutW > 0 ? computeZocSet(sim, index, side) : null,
+      cordonBefore,
+      bridgeSet,
+      cordonAnchorSet,
+      target: sectorTarget(
+        uid,
+        sim,
+        index,
+        side,
+        cordonBefore.sealedRows,
+        cordonBefore.trappedSouthCs
+      ),
+    };
+
+    const avoidEzoc = Boolean(avoidEzocUnitIds?.has(uid));
+    let bestHex: HexId | null = null;
+    let bestScore = 0.1;
+
+    for (const dstHex of costs.keys()) {
+      const s = scoreMoveStep(sim, uid, dstHex, index, side, pw, threatMap, clusterTargets, avoidEzoc, ctx);
+      if (s > bestScore) {
+        bestScore = s;
+        bestHex = dstHex;
+      }
+    }
+
+    if (bestHex !== null) {
+      const act: Action = { type: "MOVE_UNIT", unitId: uid, toHex: bestHex };
+      applyActionMutating(sim, act, index);
+      actions.push(act);
+
+      // If this maneuver unit entered contact with enemy units, register them as active cluster
+      // targets so nearby unmoved allies pile onto the same assault hex!
+      if (index.unitDefById.get(uid)!.type !== "artillery") {
+        for (const e of sim.units) {
+          if (
+            !e.eliminated &&
+            !e.offMap &&
+            e.hex !== null &&
+            index.unitDefById.get(e.id)!.side === enemy &&
+            areInContact(bestHex, e.hex, index)
+          ) {
+            clusterTargets.add(e.id);
+          }
+        }
+      }
+    }
+  }
+
+  return { actions, endState: sim };
+}
+
+/**
+ * Phase 05 Joint Movement-Phase Beam Planner:
+ * Evaluates 4 diverse coordinated phase plans via true Movement -> Expected Combat 2-ply
+ * lookahead, then runs 1-pass local refinement to pull back up to 4 units stuck in bad
+ * mandatory combats or suicidal exposure.
+ */
+function planMovementPhase(
+  state: GameState,
+  index: ScenarioIndex,
+  side: Side,
+  weights: SearchEvalWeights,
+  threatMap: EnemyThreatMap | null
+): Action[] {
+  const profiles: readonly PlanProfileKind[] = ["balanced", "assault", "caution", "cordon"];
+
+  let bestActions: Action[] = [];
+  let bestScore = -Infinity;
+  let bestProfile: PlanProfileKind = "balanced";
+  let bestFlagged: string[] = [];
+
+  for (const prof of profiles) {
+    const plan = rolloutMovementPlan(state, index, side, prof, weights, threatMap);
+    const ev = evaluatePostMovementWithCombat(plan.endState, index, side, weights, threatMap);
+    if (ev.totalScore > bestScore) {
+      bestScore = ev.totalScore;
+      bestActions = plan.actions;
+      bestProfile = prof;
+      bestFlagged = ev.flaggedUnitIds;
+    }
+  }
+
+  // 1-pass coordinate refinement: test pulling back up to 4 flagged units out of bad EZOCs
+  const acceptedAvoid = new Set<string>();
+  for (const uid of bestFlagged.slice(0, 4)) {
+    const trialAvoid = new Set(acceptedAvoid);
+    trialAvoid.add(uid);
+    const refined = rolloutMovementPlan(
+      state,
+      index,
+      side,
+      bestProfile,
+      weights,
+      threatMap,
+      trialAvoid
+    );
+    const ev = evaluatePostMovementWithCombat(refined.endState, index, side, weights, threatMap);
+    if (ev.totalScore > bestScore + 0.05) {
+      bestScore = ev.totalScore;
+      bestActions = refined.actions;
+      acceptedAvoid.add(uid);
+    }
+  }
+
+  return bestActions;
+}
+
 export function createExpectimaxPolicy(
   id: string,
   name: string,
   weights: SearchEvalWeights
 ): SimPolicy {
-  // Phase-scoped cache for the 2-ply enemy threat map (pure function of phase start; 0 cross-game state)
+  // Phase-scoped caches (pure functions of phase start; 0 cross-game state)
   let cachedThreatKey = "";
   let cachedThreat: EnemyThreatMap | null = null;
+  let cachedPlanKey = "";
+  let cachedPlanActions: Action[] = [];
+  let cachedPlanCursor = 0;
 
   return {
     id,
@@ -841,6 +1869,33 @@ export function createExpectimaxPolicy(
             cachedThreatKey = tKey;
           }
           threatMap = cachedThreat;
+        }
+
+        // Phase 05: Joint Movement-to-Combat Beam Planning (4 strategic profiles + 1-pass refinement)
+        if ((weights.jointPlanWeight ?? 0) > 0) {
+          const movedCount = activeFriendlies.filter((u) => u.hasMoved).length;
+          const offMapCount = state.units.filter((u) => u.offMap && !u.eliminated).length;
+          const pKey = `${state.turn}:${state.phase}:${state.options.seed}:${state.rngState}:${offMapCount}`;
+          if (cachedPlanKey !== pKey || (movedCount === 0 && cachedPlanCursor > 0)) {
+            cachedPlanActions = planMovementPhase(state, index, side, weights, threatMap);
+            cachedPlanKey = pKey;
+            cachedPlanCursor = 0;
+          }
+          while (cachedPlanCursor < cachedPlanActions.length) {
+            const nextAct = cachedPlanActions[cachedPlanCursor++]!;
+            if (
+              nextAct.type === "MOVE_UNIT" &&
+              legal.some(
+                (a) =>
+                  a.type === "MOVE_UNIT" &&
+                  a.unitId === nextAct.unitId &&
+                  a.toHex === nextAct.toHex
+              )
+            ) {
+              return nextAct;
+            }
+          }
+          return { type: "END_MOVEMENT" };
         }
 
         const friendlyOcc = new Set<HexId>(activeFriendlies.map((f) => f.hex!));
@@ -1298,10 +2353,24 @@ export function createExpectimaxPolicy(
       // CRT chance-node expectimax on the Top-K candidates!
       const canEnd = legal.some((a) => a.type === "END_COMBAT");
       const baseValue = evaluateBoardState(state, index, side, weights);
+      const combatOrderW = weights.combatOrderWeight ?? 0;
+
+      const unitById = new Map(state.units.map((u) => [u.id, u]));
+      const friendlyZocCombat = combatOrderW > 0 ? computeZocSet(state, index, side) : null;
+      const occAllCombat =
+        combatOrderW > 0
+          ? new Set<HexId>(
+              state.units
+                .filter((u) => !u.eliminated && !u.offMap && u.hex !== null)
+                .map((u) => u.hex!)
+            )
+          : null;
+      const attackedDefSet = new Set(state.attackedDefenderIds);
 
       const attackCandidates: Array<{
         action: Extract<Action, { type: "DECLARE_ATTACK" }>;
         quickEv: number;
+        orderSynergy: number;
       }> = [];
 
       for (const a of legal) {
@@ -1315,11 +2384,89 @@ export function createExpectimaxPolicy(
           index
         );
         if (!p.legal) continue;
-        const quickEv =
+        let quickEv =
           p.expectedDefenderLoss -
           p.expectedAttackerLoss * 1.1 +
           (a.attackerIds.length === 0 ? 0.5 : 0);
-        attackCandidates.push({ action: a, quickEv });
+
+        let orderSynergy = 0;
+        if (combatOrderW > 0) {
+          const row = CRT_1979[p.finalColumn];
+          let deDrProb = 0;
+          for (const code of row) {
+            if (code === "De" || code === "Dr") deDrProb += 1 / 6;
+          }
+          for (const did of a.defenderIds) {
+            const du = unitById.get(did);
+            if (!du || du.hex === null) continue;
+            const dDef = index.unitDefById.get(did)!;
+            const dpDef = index.parentDefById.get(dDef.parentId)!;
+            const dpSt = state.parents[dDef.parentId]!;
+
+            // Objective capture priority in pre-ranking
+            if (du.hex === obj.pratzenVillageHex || du.hex === obj.pratzenSummitHex) {
+              quickEv += 2.2 * deDrProb;
+            } else if (
+              du.hex === obj.santonHex ||
+              du.hex === obj.schlapanitzHex ||
+              du.hex === obj.zuranHex ||
+              du.hex === obj.blasowitzHex ||
+              du.hex === obj.holubitzHex
+            ) {
+              quickEv += 1.4 * deDrProb;
+            }
+
+            // Retreat-trapped defender bonus in pre-ranking (Dr -> De!)
+            if (friendlyZocCombat && occAllCombat && a.attackerIds.length > 0) {
+              const nbs = index.neighborsById.get(du.hex) ?? [];
+              const hasSafeRetreat = nbs.some(
+                (nb) =>
+                  index.canCrossEdge(du.hex!, nb, dDef.type) &&
+                  !occAllCombat.has(nb) &&
+                  !friendlyZocCombat.has(nb)
+              );
+              if (!hasSafeRetreat) quickEv += 1.25 * deDrProb;
+            }
+
+            // Multi-attack ordering synergy: resolve parent-breaking attacks FIRST to unlock
+            // the +1 demoralized-defender column shift on other units of that same parent!
+            if (
+              !dpSt.demoralized &&
+              dpSt.strain + dDef.combatStrength >= dpDef.cohesionThreshold
+            ) {
+              quickEv += 1.35 * deDrProb;
+              const otherParentUnitsInContact = state.units.filter((ou) => {
+                if (
+                  ou.id === did ||
+                  ou.eliminated ||
+                  ou.offMap ||
+                  ou.hex === null ||
+                  attackedDefSet.has(ou.id) ||
+                  a.defenderIds.includes(ou.id)
+                ) {
+                  return false;
+                }
+                const od = index.unitDefById.get(ou.id)!;
+                if (od.parentId !== dDef.parentId) return false;
+                return state.units.some(
+                  (f) =>
+                    !f.eliminated &&
+                    !f.offMap &&
+                    f.hex !== null &&
+                    !f.hasAttacked &&
+                    !a.attackerIds.includes(f.id) &&
+                    index.unitDefById.get(f.id)!.side === side &&
+                    areInContact(f.hex, ou.hex!, index)
+                );
+              }).length;
+              if (otherParentUnitsInContact > 0) {
+                orderSynergy += otherParentUnitsInContact * 0.9 * deDrProb * combatOrderW;
+              }
+            }
+          }
+        }
+
+        attackCandidates.push({ action: a, quickEv, orderSynergy });
       }
 
       if (attackCandidates.length === 0) {
@@ -1327,19 +2474,26 @@ export function createExpectimaxPolicy(
       }
 
       attackCandidates.sort((a, b) => b.quickEv - a.quickEv);
-      const topK = attackCandidates.slice(0, Math.max(4, Math.round(weights.topKCombat)));
+      const topKCount =
+        combatOrderW > 0
+          ? Math.max(8, Math.round(weights.topKCombat))
+          : Math.max(4, Math.round(weights.topKCombat));
+      const topK = attackCandidates.slice(0, topKCount);
 
       let bestAct: Action = topK[0]!.action;
       let bestVal = -Infinity;
+      let bestRawVal = -Infinity;
       for (const cand of topK) {
-        const ev = expectimaxAttackValue(state, cand.action, index, side, weights);
-        if (ev > bestVal) {
-          bestVal = ev;
+        const rawEv = expectimaxAttackValue(state, cand.action, index, side, weights);
+        const totalEv = rawEv + cand.orderSynergy;
+        if (totalEv > bestVal) {
+          bestVal = totalEv;
+          bestRawVal = rawEv;
           bestAct = cand.action;
         }
       }
 
-      if (!canEnd || bestVal >= baseValue + weights.optionalCombatThreshold) {
+      if (!canEnd || bestRawVal >= baseValue + weights.optionalCombatThreshold) {
         return bestAct;
       }
       return { type: "END_COMBAT" };

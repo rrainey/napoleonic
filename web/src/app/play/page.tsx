@@ -69,19 +69,21 @@ function makePolicy(name: string, side: Side): SimPolicy {
     name === "phase01-champion" ||
     name === "phase02-champion" ||
     name === "phase03-champion" ||
-    name === "phase04-champion"
+    name === "phase04-champion" ||
+    name === "phase05-champion"
   ) {
     return side === "french" ? createPromotedFrenchChampion() : createPromotedAlliedChampion();
   }
   if (
+    name === "expectimax-v5" ||
     name === "expectimax-v4" ||
     name === "expectimax-v3" ||
     name === "expectimax-v2" ||
     name === "expectimax-v1"
   ) {
     return createExpectimaxPolicy(
-      `expectimax-v4-${side === "french" ? "fr" : "al"}`,
-      `Expectimax v4 (${side})`,
+      `expectimax-v5-${side === "french" ? "fr" : "al"}`,
+      `Expectimax v5 (${side})`,
       side === "french" ? DEFAULT_SEARCH_FRENCH_WEIGHTS : DEFAULT_SEARCH_ALLIED_WEIGHTS
     );
   }

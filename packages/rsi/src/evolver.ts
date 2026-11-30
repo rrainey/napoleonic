@@ -18,6 +18,8 @@ import {
   PHASE02_FRENCH_WEIGHTS,
   PHASE03_ALLIED_WEIGHTS,
   PHASE03_FRENCH_WEIGHTS,
+  PHASE04_ALLIED_WEIGHTS,
+  PHASE04_FRENCH_WEIGHTS,
   createExpectimaxPolicy,
   createGreedyEvPolicy,
   createTacticalPolicy,
@@ -81,6 +83,9 @@ const MUTABLE_KEYS: ReadonlyArray<keyof SearchEvalWeights> = [
   "flankGuardWeight",
   "combinedArmsGateWeight",
   "moveEvalWeight",
+  "jointPlanWeight",
+  "combatOrderWeight",
+  "objGuardWeight",
 ];
 
 /** Blend crossover between two elite SearchEvalWeights vectors. */
@@ -456,7 +461,7 @@ export async function runParallelArchiveEvolutionAsync(
   const ownsPool = !existingPool;
 
   const initFr: LineageArtifact = config.initialFrenchChampion ?? {
-    id: `fr-${prefix}-gen0-expectimax-v4`,
+    id: `fr-${prefix}-gen0-expectimax-v5`,
     side: "french",
     generation: 0,
     parentId: null,
@@ -468,7 +473,7 @@ export async function runParallelArchiveEvolutionAsync(
     winRate: 0,
   };
   const initAl: LineageArtifact = config.initialAlliedChampion ?? {
-    id: `al-${prefix}-gen0-expectimax-v4`,
+    id: `al-${prefix}-gen0-expectimax-v5`,
     side: "allied",
     generation: 0,
     parentId: null,
@@ -542,6 +547,12 @@ export async function runParallelArchiveEvolutionAsync(
             id: side === "french" ? "al-p3-al-p3c-g8-c9" : "fr-p3-fr-p3c-g7-c7",
             name: side === "french" ? "Phase 03 AL Champion" : "Phase 03 FR Champion",
             weights: side === "french" ? PHASE03_ALLIED_WEIGHTS : PHASE03_FRENCH_WEIGHTS,
+          },
+          {
+            kind: "expectimax",
+            id: side === "french" ? "al-p4-g1-c12" : "fr-p4-gen0-expectimax-v4",
+            name: side === "french" ? "Phase 04 AL Champion" : "Phase 04 FR Champion",
+            weights: side === "french" ? PHASE04_ALLIED_WEIGHTS : PHASE04_FRENCH_WEIGHTS,
           },
           ...extraOpp,
           ...oppArchive.map(
