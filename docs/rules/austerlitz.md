@@ -86,8 +86,9 @@ Compute Base Defense Strength per defending unit:
 ### 5.3 Artillery Bombardment
 - Artillery **not in an enemy ZOC** may bombard alone (single target hex) or join a combined attack (adjacent attackers + bombarding artillery; in multi-defender combined attacks, artillery need only reach one defending hex).
 - **Range:**
-  - From **Low** or **Shoulder** ground: **exact distance 2**.
-  - From a **Crest** hex: **distance 2 or 3** (commanding elevated fire).
+  - From **Low** or **Shoulder** ground: **distance 2** (or **distance 1** directly across an impassable stream hexside).
+  - From a **Crest** hex: **distance 2 or 3** (commanding elevated fire; also **distance 1** directly across an impassable stream hexside).
+  - *(Across bridges, fords, or open land hexsides, adjacent units are in contact/ZOC and fight as melee rather than bombardment.)*
 - **Line of Sight:** Blocked if any hex along the shortest path between gun and target (for range 2: any hex adjacent to both; for range 3: any intermediate hex on a shortest path) is a `woods`, `woods-road`, or `pond` hex. Units, buildings, streams, and elevation do not block bombardment.
 - Bombarding artillery is immune to `Ae`, `Ar`, and `Ee` losses, may not advance, and may voluntarily retreat 1 hex after `Ae`, `Ar`, or `Ee`.
 

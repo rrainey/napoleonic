@@ -78,7 +78,7 @@
 <line x1="13.60" y1="84.73" x2="18.80" y2="82.33" stroke="#2a6fbf" stroke-width="1.05" stroke-linecap="round"/>
 <text x="21.20" y="84.45" font-size="2.25" font-weight="700" fill="#1e293b">Stream (Goldbach/Litava)</text>
 <text x="66.00" y="84.45" font-size="2.18" font-weight="600" fill="#334155">Impassable</text>
-<text x="107.00" y="84.45" font-size="2.15" fill="#1e293b">No melee · Arty fires over</text>
+<text x="107.00" y="84.45" font-size="2.15" fill="#1e293b">No melee · Arty bombards (rng 1+)</text>
 <text x="169.00" y="84.45" font-size="2.1" fill="#475569">Blocks ZOC &amp; contact. Litava has zero crossings.</text>
 <line x1="11.30" y1="86.65" x2="258.70" y2="86.65" stroke="#e2dacb" stroke-width="0.18"/>
 <rect x="11.20" y="86.65" width="247.60" height="6.25" fill="#f8f4eb"/>

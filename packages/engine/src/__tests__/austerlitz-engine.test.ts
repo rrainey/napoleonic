@@ -217,6 +217,29 @@ describe("Austerlitz v1.2 Engine", () => {
     expect(index.hexById.get(lowGunHex)!.elevation).toBe("low");
     const lowRange3 = AUSTERLITZ_PACK.hexes.find((h) => hexDistance(lowGunHex, h.id) === 3)!.id;
     expect(canArtilleryBombardHex(lowGunHex, lowRange3, new Set(), index)).toBe(false);
+
+    // Range-1 bombardment is permitted specifically across an impassable stream hexside (0724 <-> 0824),
+    // but NOT across a bridge (0723 <-> 0823, melee contact) or normal land edge (0724 <-> 0723).
+    expect(canArtilleryBombardHex(724, 824, new Set(), index)).toBe(true);
+    expect(canArtilleryBombardHex(723, 823, new Set(), index)).toBe(false);
+    expect(canArtilleryBombardHex(724, 723, new Set(), index)).toBe(false);
+
+    const streamState = createInitialState(index, { seed: 13 });
+    streamState.phase = "french_combat";
+    // Clear Sokolnitz 0724 and place IV Arty there, with Olsufiev directly across the Goldbach at 0824
+    streamState.units.find((u) => u.id === "au-fr-legrand")!.hex = 624;
+    streamState.units.find((u) => u.id === "au-fr-arty-iv")!.hex = 724;
+    streamState.units.find((u) => u.id === "au-ru-olsufiev")!.hex = 824;
+    const crossStreamBomb = previewAttack(
+      streamState,
+      [],
+      ["au-fr-arty-iv"],
+      ["au-ru-olsufiev"],
+      0,
+      index
+    );
+    expect(crossStreamBomb.legal).toBe(true);
+    expect(crossStreamBomb.attackStrength).toBe(4);
   });
 
   it("tracks Formation Cohesion (retreat wear, artillery guard, isolation strain) independently per parent", () => {

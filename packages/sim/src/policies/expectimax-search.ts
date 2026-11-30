@@ -224,10 +224,10 @@ function buildEnemyThreatMap(
     if (eDef.type === "artillery") {
       const ehDef = index.hexById.get(e.hex)!;
       const maxRange = ehDef.elevation === "crest" ? 3 : 2;
-      // Check all hexes within maxRange of artillery's current position
+      // Check all hexes within maxRange of artillery's current position (incl. range 1 across impassable streams)
       for (const h of index.pack.hexes) {
         const d = hexDistance(e.hex, h.id);
-        if (d < 2 || d > maxRange) continue;
+        if (d < 1 || d > maxRange) continue;
         if (canArtilleryBombardHex(e.hex, h.id, emptyBlocked, index)) {
           artyByHex.set(h.id, (artyByHex.get(h.id) ?? 0) + eDef.combatStrength);
         }
@@ -999,7 +999,7 @@ export function createExpectimaxPolicy(
               let strongpointTargets = 0;
               for (const e of activeEnemies) {
                 const d = hexDistance(dstHex, e.hex!);
-                if (d < 2 || d > idealRange) continue;
+                if (d < 1 || d > idealRange) continue;
                 if (!canArtilleryBombardHex(dstHex, e.hex!, emptyBlocked, index)) continue;
                 targetsInRange++;
                 const eh = index.hexById.get(e.hex!)!;

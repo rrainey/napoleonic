@@ -79,8 +79,9 @@ export function computeCombatMandatory(
 /**
  * Checks whether an artillery unit at `gunHex` can legally bombard `targetHex`.
  * - Artillery must not be in an enemy ZOC.
- * - Range: 2 from low/shoulder; 2 or 3 from crest.
- * - LOS: no intermediate shortest-path hex may be woods, woods-road, or pond.
+ * - Range: 2 from low/shoulder; 2 or 3 from crest; OR range 1 specifically across an
+ *   impassable stream hexside (no melee contact, clear point-blank fire across the stream).
+ * - LOS: for range >= 2, no intermediate shortest-path hex may be woods, woods-road, or pond.
  */
 export function canArtilleryBombardHex(
   gunHex: HexId,
@@ -92,6 +93,9 @@ export function canArtilleryBombardHex(
   const dist = hexDistance(gunHex, targetHex);
   const gunHexDef = index.hexById.get(gunHex);
   if (!gunHexDef) return false;
+  if (dist === 1) {
+    return index.isImpassableStreamEdge(gunHex, targetHex);
+  }
   const maxRange = gunHexDef.elevation === "crest" ? 3 : 2;
   if (dist < 2 || dist > maxRange) return false;
 

@@ -167,7 +167,7 @@ def render_legend_panel(x: float, y: float, w: float, h: float) -> list[str]:
         ("fortified", "Fortified (Santon)", "1 MP", "×2 Def · Crest Arty rng 3", "Scarped redoubt (1503); Allied VC anchor (+6 VP)."),
         ("road", "Road / Woods-Road", "1 MP (no uphill)", "Woods-rd: ×2 Def, blocks LOS", "Enter/exit woods-rd via road only; friendly unit on road keeps LoC."),
         ("impassable", "Woods / Pond", "Impassable", "Blocks Artillery LOS", "Never entered, retreated, or advanced into."),
-        ("stream", "Stream (Goldbach/Litava)", "Impassable", "No melee · Arty fires over", "Blocks ZOC &amp; contact. Litava has zero crossings."),
+        ("stream", "Stream (Goldbach/Litava)", "Impassable", "No melee · Arty bombards (rng 1+)", "Blocks ZOC &amp; contact. Litava has zero crossings."),
         ("bridge", "Bridge (White Dot)", "1 MP (all arms)", "Melee &amp; ZOC cross normally", "4 Goldbach bridges: Telnitz, Sok. Castle, Puntowitz, Girzikowitz."),
         ("ford", "Ford / Causeway (F)", "2 MP Inf/Cav · No Arty", "Melee &amp; ZOC cross normally", "Kobelnitz (0917–1017); artillery cannot move/retreat/advance."),
     ]
