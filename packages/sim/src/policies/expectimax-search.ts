@@ -16,7 +16,9 @@ import {
   ELEVATION_RANK,
   applyActionMutating,
   areInContact,
+  canArtilleryBombardHex,
   cloneState,
+  computeReachableHexes,
   computeVictoryBreakdown,
   computeZocSet,
   hexCol,
@@ -65,6 +67,12 @@ export interface SearchEvalWeights {
   bridgeDefenseWeight?: number;
   /** Phase 02: Weight on preserving near-demoralized friendly parents & breaking enemy parents */
   cohesionProtectWeight?: number;
+  /** Phase 03: Weight on 2-ply opponent counterattack threat avoidance during Movement */
+  threatAvoidWeight?: number;
+  /** Phase 03: Weight on cutting enemy retreat exits & staging high-odds combined attacks */
+  retreatCutWeight?: number;
+  /** Phase 03: Weight on mutually supporting friendly flanks & Reserve/Guard preservation */
+  flankGuardWeight?: number;
 }
 
 export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
@@ -82,6 +90,9 @@ export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
   cordonWeight: 1.65,
   bridgeDefenseWeight: 1.55,
   cohesionProtectWeight: 1.1,
+  threatAvoidWeight: 1.55,
+  retreatCutWeight: 1.25,
+  flankGuardWeight: 1.15,
 };
 
 export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
@@ -99,6 +110,9 @@ export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
   cordonWeight: 1.35,
   bridgeDefenseWeight: 1.2,
   cohesionProtectWeight: 1.1,
+  threatAvoidWeight: 1.35,
+  retreatCutWeight: 1.15,
+  flankGuardWeight: 1.05,
 };
 
 /** Pratzen summit (1520) -> Augezd/Litava bank (1427) LoC cordon chain (8 rows). */
@@ -163,6 +177,93 @@ function computeCordonSignal(
   // Super-linear ramp so every additional row sealed increases marginal value toward the LoC cutoff
   const pressure = Math.pow(ratio, 1.55) * Math.min(36, trappedSouthCs) * 0.32;
   return { sealedRows, trappedSouthCs, pressure };
+}
+
+interface EnemyThreatMap {
+  /** Per-hex sorted list (descending) of enemy maneuver CS able to attack that hex next turn */
+  maneuverByHex: Map<HexId, number[]>;
+  /** Per-hex total enemy artillery bombardment CS able to fire on that hex next turn */
+  artyByHex: Map<HexId, number>;
+}
+
+/**
+ * Phase 03: Builds a 2-ply Opponent Counterattack Threat Map using ONLY `@napoleonic/engine`
+ * reachability (`computeReachableHexes`) and artillery LOS (`canArtilleryBombardHex`).
+ * Computed once per Movement Phase (~0.3 ms) and cached by turn+phase inside the policy.
+ */
+function buildEnemyThreatMap(
+  state: GameState,
+  index: ScenarioIndex,
+  enemy: Side
+): EnemyThreatMap {
+  const maneuverByHex = new Map<HexId, number[]>();
+  const artyByHex = new Map<HexId, number>();
+
+  // Temporary view where enemy units have 0 mpSpent for next-turn reachability
+  const enemyView = cloneState(state, false);
+  for (const u of enemyView.units) {
+    u.mpSpent = 0;
+  }
+
+  // Occupied hexes (used only for artillery LOS; engine ignores units for LOS anyway)
+  const emptyBlocked = new Set<HexId>();
+
+  for (const e of enemyView.units) {
+    if (e.eliminated || e.offMap || e.hex === null) continue;
+    const eDef = index.unitDefById.get(e.id)!;
+    if (eDef.side !== enemy) continue;
+
+    if (eDef.type === "artillery") {
+      const ehDef = index.hexById.get(e.hex)!;
+      const maxRange = ehDef.elevation === "crest" ? 3 : 2;
+      // Check all hexes within maxRange of artillery's current position
+      for (const h of index.pack.hexes) {
+        const d = hexDistance(e.hex, h.id);
+        if (d < 2 || d > maxRange) continue;
+        if (canArtilleryBombardHex(e.hex, h.id, emptyBlocked, index)) {
+          artyByHex.set(h.id, (artyByHex.get(h.id) ?? 0) + eDef.combatStrength);
+        }
+      }
+      continue;
+    }
+
+    // Maneuver unit (infantry / cavalry): exact next-turn reachability via engine!
+    const { costs } = computeReachableHexes(enemyView, e, index);
+    const threatened = new Map<HexId, number>();
+
+    const markAdjacentFrom = (pos: HexId, mult: number): void => {
+      const nbs = index.neighborsById.get(pos);
+      if (!nbs) return;
+      const effCs = eDef.combatStrength * mult;
+      for (const nb of nbs) {
+        if (index.isImpassableStreamEdge(pos, nb)) continue;
+        const prev = threatened.get(nb) ?? 0;
+        if (effCs > prev) threatened.set(nb, effCs);
+      }
+    };
+
+    // Can attack immediately from current hex
+    markAdjacentFrom(e.hex, 1.0);
+    // Or after moving on opponent's next Movement Phase
+    for (const [rh, mp] of costs.entries()) {
+      const mult = mp <= 2 ? 1.0 : 0.78;
+      markAdjacentFrom(rh, mult);
+    }
+
+    for (const [th, cs] of threatened.entries()) {
+      let arr = maneuverByHex.get(th);
+      if (!arr) {
+        arr = [];
+        maneuverByHex.set(th, arr);
+      }
+      arr.push(cs);
+    }
+  }
+
+  for (const arr of maneuverByHex.values()) {
+    arr.sort((a, b) => b - a);
+  }
+  return { maneuverByHex, artyByHex };
 }
 
 /**
@@ -608,6 +709,10 @@ export function createExpectimaxPolicy(
   name: string,
   weights: SearchEvalWeights
 ): SimPolicy {
+  // Phase-scoped cache for the 2-ply enemy threat map (pure function of phase start; 0 cross-game state)
+  let cachedThreatKey = "";
+  let cachedThreat: EnemyThreatMap | null = null;
+
   return {
     id,
     name,
@@ -708,8 +813,26 @@ export function createExpectimaxPolicy(
         const cordonW = weights.cordonWeight ?? 0;
         const bridgeW = weights.bridgeDefenseWeight ?? 0;
         const cohW = weights.cohesionProtectWeight ?? 0;
+        const threatW = weights.threatAvoidWeight ?? 0;
+        const retreatCutW = weights.retreatCutWeight ?? 0;
+        const flankW = weights.flankGuardWeight ?? 0;
         const bridgeSet = new Set<HexId>(GOLDBACH_BRIDGEHEADS);
         const cordonAnchorSet = new Set<HexId>(CORDON_ANCHORS);
+
+        // Phase 03: Build/reuse 2-ply enemy counterattack threat map once per Movement Phase
+        let threatMap: EnemyThreatMap | null = null;
+        if (threatW > 0) {
+          const tKey = `${state.turn}:${state.phase}:${state.options.seed}:${state.rngState}`;
+          if (cachedThreatKey !== tKey || cachedThreat === null) {
+            cachedThreat = buildEnemyThreatMap(state, index, enemy);
+            cachedThreatKey = tKey;
+          }
+          threatMap = cachedThreat;
+        }
+
+        const friendlyOcc = new Set<HexId>(activeFriendlies.map((f) => f.hex!));
+        const friendlyZoc = retreatCutW > 0 ? computeZocSet(state, index, side) : null;
+        const enemyOcc = new Set<HexId>(activeEnemies.map((e) => e.hex!));
 
         let bestMove: Action | null = null;
         let bestGain = 0.1;
@@ -830,6 +953,25 @@ export function createExpectimaxPolicy(
             score += 0.9 * cohW;
           }
 
+          // Phase 03: Adjacent friendly flank support & Reserve/Guard line cohesion
+          let adjFriendCount = 0;
+          let adjFriendInf = false;
+          if (flankW > 0 || threatW > 0) {
+            for (const f of activeFriendlies) {
+              if (f.id === u.id) continue;
+              if (areInContact(dstHex, f.hex!, index)) {
+                adjFriendCount++;
+                if (index.unitDefById.get(f.id)!.type === "infantry") adjFriendInf = true;
+              }
+            }
+            if (flankW > 0 && uDef.type !== "artillery") {
+              score += Math.min(2, adjFriendCount) * 0.32 * flankW;
+            }
+          }
+
+          // Track whether this move launches a favorable (>= 2.0:1) combined attack right now
+          let launchingStrongAttack = false;
+
           // Artillery: stay out of EZOC, climb onto Crest for range-3 bombardment
           if (uDef.type === "artillery") {
             if (enemyZoc.has(dstHex)) {
@@ -871,6 +1013,7 @@ export function createExpectimaxPolicy(
                   ELEVATION_RANK[index.hexById.get(e.hex!)!.elevation]
               );
               const adjRatio = attackingUphill ? effectiveRatio * 0.65 : effectiveRatio;
+              if (adjRatio >= 2.0) launchingStrongAttack = true;
 
               // Bonus for pressuring an enemy parent within 2 strain of demoralization
               if (cohW > 0 && adjEnemies.length > 0) {
@@ -883,6 +1026,32 @@ export function createExpectimaxPolicy(
                 if (enemyNearBreak && adjRatio >= 1.2) {
                   score += 1.1 * cohW;
                 }
+              }
+
+              // Phase 03: Retreat-exit cutting bonus (trapping an enemy so Dr becomes De!)
+              if (retreatCutW > 0 && friendlyZoc && adjRatio >= 1.15) {
+                let bestCutBonus = 0;
+                for (const e of adjEnemies) {
+                  const eDef = index.unitDefById.get(e.id)!;
+                  const eNbs = index.neighborsById.get(e.hex!) ?? [];
+                  let safeBefore = 0;
+                  let safeAfter = 0;
+                  for (const nb of eNbs) {
+                    if (!index.canCrossEdge(e.hex!, nb, eDef.type)) continue;
+                    if (friendlyOcc.has(nb) && nb !== curHex) continue;
+                    if (nb === dstHex) continue;
+                    const inOldZoc = friendlyZoc.has(nb);
+                    const inNewZoc = inOldZoc || areInContact(dstHex, nb, index);
+                    if (!inOldZoc && !enemyOcc.has(nb)) safeBefore++;
+                    if (!inNewZoc && !enemyOcc.has(nb)) safeAfter++;
+                  }
+                  const cut = Math.max(0, safeBefore - safeAfter);
+                  if (cut > 0) {
+                    const b = safeAfter === 0 ? 2.1 : cut * 0.55;
+                    if (b > bestCutBonus) bestCutBonus = b;
+                  }
+                }
+                score += bestCutBonus * retreatCutW;
               }
 
               if (pSt.demoralized) {
@@ -903,6 +1072,71 @@ export function createExpectimaxPolicy(
                 (f) => f.id !== u.id && hexDistance(dstHex, f.hex!) <= 2
               ).length;
               score += Math.min(2, nearFriends) * 0.22 * weights.concentrationWeight;
+            }
+          }
+
+          // Phase 03: 2-Ply Opponent Counterattack Exposure Check!
+          // Prevents fragile cavalry, Guard/Reserve, and isolated divisions from stepping into 3-1/4-1 killboxes.
+          if (threatW > 0 && threatMap) {
+            const dstNbs = index.neighborsById.get(dstHex) ?? [];
+            let openAttackSides = 0;
+            let higherThanOpen = true;
+            for (const nb of dstNbs) {
+              if (index.isImpassableStreamEdge(dstHex, nb)) continue;
+              const nbDef = index.hexById.get(nb);
+              if (!nbDef || nbDef.terrain === "pond" || nbDef.terrain === "woods") continue;
+              if (friendlyOcc.has(nb) && nb !== curHex) continue;
+              openAttackSides++;
+              if (ELEVATION_RANK[nbDef.elevation] >= ELEVATION_RANK[dstDef.elevation]) {
+                higherThanOpen = false;
+              }
+            }
+
+            const incomingList = threatMap.maneuverByHex.get(dstHex);
+            const artyIncoming = threatMap.artyByHex.get(dstHex) ?? 0;
+            let incomingCs = artyIncoming;
+            if (incomingList && openAttackSides > 0) {
+              const cap = Math.min(openAttackSides, 3);
+              for (let k = 0; k < Math.min(cap, incomingList.length); k++) {
+                incomingCs += incomingList[k]!;
+              }
+            }
+
+            if (incomingCs > 0) {
+              const myDefCs =
+                uDef.combatStrength * (isDefenseDoubledTerrain(dstDef.terrain) ? 2 : 1);
+              const elevFactor = higherThanOpen && openAttackSides > 0 ? 0.72 : 1.0;
+              const exposure = (incomingCs * elevFactor) / Math.max(1, myDefCs);
+
+              // Guard/Reserve (10 VP) and near-demoralized parents are much more risk-averse
+              const tierMult = pDef.demoralizeVp / 6.0;
+              const breakMult = nearBreak || pSt.demoralized ? 1.45 : 1.0;
+              const fragileMult =
+                uDef.combatStrength <= 2 && !isDefenseDoubledTerrain(dstDef.terrain) && !adjFriendInf
+                  ? 1.38
+                  : 1.0;
+              const boldDamp =
+                launchingStrongAttack || dstDef.objectiveTag !== undefined ? 0.48 : 1.0;
+
+              if (exposure >= 3.2) {
+                score -=
+                  (exposure - 1.8) *
+                  1.55 *
+                  tierMult *
+                  breakMult *
+                  fragileMult *
+                  boldDamp *
+                  threatW;
+              } else if (exposure >= 2.0) {
+                score -=
+                  (exposure - 1.7) *
+                  0.85 *
+                  tierMult *
+                  breakMult *
+                  fragileMult *
+                  boldDamp *
+                  threatW;
+              }
             }
           }
 

@@ -87,17 +87,10 @@ export function playGame(
   };
 }
 
-export function runBatch(
-  frenchPolicyFactory: () => SimPolicy,
-  alliedPolicyFactory: () => SimPolicy,
-  seeds: readonly number[],
+export function summarizeBatch(
+  results: MatchResult[],
   index: ScenarioIndex
 ): BatchSummary {
-  const results: MatchResult[] = [];
-  for (const seed of seeds) {
-    results.push(playGame(frenchPolicyFactory(), alliedPolicyFactory(), seed, index));
-  }
-
   const n = results.length;
   const frenchWins = results.filter((r) => r.winner === "french").length;
   const alliedWins = results.filter((r) => r.winner === "allied").length;
@@ -137,4 +130,17 @@ export function runBatch(
     meanWallMs: results.reduce((s, r) => s + r.wallMs, 0) / Math.max(1, n),
     results,
   };
+}
+
+export function runBatch(
+  frenchPolicyFactory: () => SimPolicy,
+  alliedPolicyFactory: () => SimPolicy,
+  seeds: readonly number[],
+  index: ScenarioIndex
+): BatchSummary {
+  const results: MatchResult[] = [];
+  for (const seed of seeds) {
+    results.push(playGame(frenchPolicyFactory(), alliedPolicyFactory(), seed, index));
+  }
+  return summarizeBatch(results, index);
 }

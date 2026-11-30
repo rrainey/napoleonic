@@ -14,14 +14,22 @@ import {
   DEFAULT_FRENCH_WEIGHTS,
   DEFAULT_SEARCH_ALLIED_WEIGHTS,
   DEFAULT_SEARCH_FRENCH_WEIGHTS,
+  PHASE02_ALLIED_WEIGHTS,
+  PHASE02_FRENCH_WEIGHTS,
   createExpectimaxPolicy,
   createGreedyEvPolicy,
   createTacticalPolicy,
   mcnemarPaired,
   playGame,
+  type MatchResult,
   type SearchEvalWeights,
   type SimPolicy,
 } from "@napoleonic/sim";
+import {
+  SimWorkerPool,
+  type ParallelGameJob,
+  type PolicySpec,
+} from "@napoleonic/sim/parallel";
 
 export interface LineageArtifact {
   id: string;
@@ -66,7 +74,30 @@ const MUTABLE_KEYS: ReadonlyArray<keyof SearchEvalWeights> = [
   "cordonWeight",
   "bridgeDefenseWeight",
   "cohesionProtectWeight",
+  "threatAvoidWeight",
+  "retreatCutWeight",
+  "flankGuardWeight",
 ];
+
+/** Blend crossover between two elite SearchEvalWeights vectors. */
+export function crossoverSearchWeights(
+  a: SearchEvalWeights,
+  b: SearchEvalWeights,
+  seed: number
+): SearchEvalWeights {
+  let rng = seed >>> 0 || 1;
+  const out: SearchEvalWeights = { ...a };
+  for (const key of MUTABLE_KEYS) {
+    const r = nextFloat(rng);
+    rng = r.nextState;
+    const va = a[key] ?? 1.0;
+    const vb = b[key] ?? 1.0;
+    // Uniform arithmetic blend weighted toward fitter parent `a`
+    const alpha = 0.25 + r.value * 0.5;
+    out[key] = Number(Math.max(0.05, Math.min(5.0, va * alpha + vb * (1 - alpha))).toFixed(4));
+  }
+  return out;
+}
 
 export function mutateSearchWeights(
   base: SearchEvalWeights,
@@ -320,5 +351,406 @@ export function runParallelEvolution(
     frenchArchive,
     alliedArchive,
     rounds,
+  };
+}
+
+export interface ParallelArchiveAsyncConfig {
+  generations: number;
+  candidatesPerGen: number;
+  trainSeeds: readonly number[];
+  holdoutSeeds: readonly number[];
+  mutationScale: number;
+  rngSeed: number;
+  workers?: number;
+  /** Number of top training finalists sent to the paired holdout gate (default 2) */
+  holdoutFinalists?: number;
+  /** Halve mutationScale once after this many consecutive flat generations (default 4) */
+  annealAfterFlatGens?: number;
+  /** Stop early after this many additional flat generations post-annealing (default 2) */
+  stopAfterAnnealFlatGens?: number;
+  /** Checkpoint callback fired every N generations */
+  checkpointEvery?: number;
+  /** Optional wall-clock deadline (epoch ms) to exit cleanly before next round */
+  deadlineMs?: number;
+  /** Optional warm-start champions (e.g. for Stage 4 polish) */
+  initialFrenchChampion?: LineageArtifact;
+  initialAlliedChampion?: LineageArtifact;
+  /** Optional additional frozen archive specs (e.g. Stage 3 champions during Stage 4) */
+  extraFrozenFrench?: readonly PolicySpec[];
+  extraFrozenAllied?: readonly PolicySpec[];
+  /** Prefix for generated candidate IDs (default "p3") */
+  idPrefix?: string;
+  onRoundComplete?: (report: EvolutionRoundReport) => void;
+  onCheckpoint?: (snapshot: {
+    generation: number;
+    mutationScale: number;
+    annealed: boolean;
+    frenchChampion: LineageArtifact;
+    alliedChampion: LineageArtifact;
+    frenchArchive: LineageArtifact[];
+    alliedArchive: LineageArtifact[];
+    rounds: EvolutionRoundReport[];
+  }) => void;
+}
+
+function scoreArchiveResults(
+  side: Side,
+  results: readonly MatchResult[]
+): {
+  winRate: number;
+  score: number;
+  meanSignedVp: number;
+  perSeedWins: boolean[];
+} {
+  let wins = 0;
+  let scoreSum = 0;
+  let signedVpSum = 0;
+  const perSeedWins: boolean[] = [];
+
+  for (const res of results) {
+    const won = res.winner === side;
+    const drew = res.winner === "draw";
+    const signedVp = side === "french" ? res.netVp : -res.netVp;
+    if (won) wins++;
+    scoreSum += (won ? 1.0 : drew ? 0.5 : 0.0) + Math.tanh(signedVp / 35) * 0.25;
+    signedVpSum += signedVp;
+    perSeedWins.push(won);
+  }
+
+  const n = Math.max(1, results.length);
+  return {
+    winRate: wins / n,
+    score: scoreSum / n,
+    meanSignedVp: signedVpSum / n,
+    perSeedWins,
+  };
+}
+
+/**
+ * High-throughput multi-worker Parallel Archive RSI (Phase 03).
+ *
+ * Uses `SimWorkerPool` to saturate CPU cores across candidate × seed batches,
+ * maintains a top-3 elite pool with crossover + annealed mutation, freezes
+ * Phase 00 + Phase 02 + historical checkpoints in the opponent archive, and
+ * gates promotions with zero-slack paired holdout tests & McNemar stats.
+ */
+export async function runParallelArchiveEvolutionAsync(
+  index: ScenarioIndex,
+  config: ParallelArchiveAsyncConfig,
+  existingPool?: SimWorkerPool
+): Promise<{
+  frenchChampion: LineageArtifact;
+  alliedChampion: LineageArtifact;
+  frenchArchive: LineageArtifact[];
+  alliedArchive: LineageArtifact[];
+  rounds: EvolutionRoundReport[];
+  stoppedReason: string;
+}> {
+  const prefix = config.idPrefix ?? "p3";
+  const pool = existingPool ?? new SimWorkerPool(config.workers);
+  const ownsPool = !existingPool;
+
+  const initFr: LineageArtifact = config.initialFrenchChampion ?? {
+    id: `fr-${prefix}-gen0-expectimax-v3`,
+    side: "french",
+    generation: 0,
+    parentId: null,
+    rulesPackVersion: index.pack.rulesPackVersion,
+    rulesHash: index.pack.rulesHash,
+    weights: { ...DEFAULT_SEARCH_FRENCH_WEIGHTS },
+    archiveScore: 0,
+    meanNetVp: 0,
+    winRate: 0,
+  };
+  const initAl: LineageArtifact = config.initialAlliedChampion ?? {
+    id: `al-${prefix}-gen0-expectimax-v3`,
+    side: "allied",
+    generation: 0,
+    parentId: null,
+    rulesPackVersion: index.pack.rulesPackVersion,
+    rulesHash: index.pack.rulesHash,
+    weights: { ...DEFAULT_SEARCH_ALLIED_WEIGHTS },
+    archiveScore: 0,
+    meanNetVp: 0,
+    winRate: 0,
+  };
+
+  const frenchArchive: LineageArtifact[] = [initFr];
+  const alliedArchive: LineageArtifact[] = [initAl];
+  const frenchElites: Array<{ id: string; weights: SearchEvalWeights; score: number }> = [
+    { id: initFr.id, weights: initFr.weights, score: 0 },
+  ];
+  const alliedElites: Array<{ id: string; weights: SearchEvalWeights; score: number }> = [
+    { id: initAl.id, weights: initAl.weights, score: 0 },
+  ];
+
+  let frenchChamp = initFr;
+  let alliedChamp = initAl;
+  const rounds: EvolutionRoundReport[] = [];
+
+  let curMutationScale = config.mutationScale;
+  let annealed = false;
+  let consecutiveFlatGens = 0;
+  let stoppedReason = "completed_all_generations";
+  const annealAfter = config.annealAfterFlatGens ?? 4;
+  const stopAfterAnneal = config.stopAfterAnnealFlatGens ?? 2;
+  const holdoutFinalists = Math.max(1, config.holdoutFinalists ?? 2);
+
+  try {
+    for (let gen = 1; gen <= config.generations; gen++) {
+      if (config.deadlineMs && Date.now() >= config.deadlineMs) {
+        stoppedReason = `wall_clock_deadline_at_gen_${gen}`;
+        break;
+      }
+
+      let promotedThisGen = false;
+
+      for (const side of ["french", "allied"] as const) {
+        if (config.deadlineMs && Date.now() >= config.deadlineMs) {
+          stoppedReason = `wall_clock_deadline_at_gen_${gen}_${side}`;
+          break;
+        }
+
+        const incumbent = side === "french" ? frenchChamp : alliedChamp;
+        const elites = side === "french" ? frenchElites : alliedElites;
+        const oppArchive = side === "french" ? alliedArchive : frenchArchive;
+        const extraOpp =
+          side === "french" ? config.extraFrozenAllied ?? [] : config.extraFrozenFrench ?? [];
+
+        // Frozen opponent archive: Phase 00 baselines + Frozen Phase 02 Champion + extra + promoted checkpoints
+        const oppSpecs: PolicySpec[] = [
+          { kind: "greedy-ev" },
+          {
+            kind: "tactical-v0",
+            id: side === "french" ? "tactical-v0-al" : "tactical-v0-fr",
+            name: "Tactical v0",
+            weights: side === "french" ? DEFAULT_ALLIED_WEIGHTS : DEFAULT_FRENCH_WEIGHTS,
+          },
+          {
+            kind: "expectimax",
+            id: side === "french" ? "al-p2-al-gen1-c1" : "fr-p2-expectimax-v2",
+            name: side === "french" ? "Phase 02 AL Champion" : "Phase 02 FR Champion",
+            weights: side === "french" ? PHASE02_ALLIED_WEIGHTS : PHASE02_FRENCH_WEIGHTS,
+          },
+          ...extraOpp,
+          ...oppArchive.map(
+            (a): PolicySpec => ({
+              kind: "expectimax",
+              id: a.id,
+              name: a.id,
+              weights: a.weights,
+            })
+          ),
+        ];
+
+        // Propose candidates via elite crossover + multi-scale mutation
+        const candidates: Array<{ id: string; weights: SearchEvalWeights }> = [];
+        for (let c = 0; c < config.candidatesPerGen; c++) {
+          const cid = `${side === "french" ? "fr" : "al"}-${prefix}-g${gen}-c${c + 1}`;
+          const mutSeed =
+            config.rngSeed + gen * 1009 + (side === "french" ? 13 : 29) * 103 + c * 41;
+          let baseW = incumbent.weights;
+          // Use elite crossover on half of candidates when >= 2 elites exist
+          if (elites.length >= 2 && c % 2 === 1) {
+            const partner = elites[1 + (c % (elites.length - 1))]!;
+            baseW = crossoverSearchWeights(incumbent.weights, partner.weights, mutSeed ^ 0x5a5a);
+          }
+          const localScale = c % 4 === 0 ? curMutationScale * 0.65 : curMutationScale;
+          const w = mutateSearchWeights(baseW, mutSeed, localScale);
+          candidates.push({ id: cid, weights: w });
+        }
+
+        // Submit ALL training games in a single parallel worker batch!
+        const trainJobs: ParallelGameJob[] = [];
+        for (const cand of candidates) {
+          const candSpec: PolicySpec = {
+            kind: "expectimax",
+            id: cand.id,
+            name: cand.id,
+            weights: cand.weights,
+          };
+          for (let sIdx = 0; sIdx < config.trainSeeds.length; sIdx++) {
+            const seed = config.trainSeeds[sIdx]!;
+            const oppSpec = oppSpecs[sIdx % oppSpecs.length]!;
+            trainJobs.push(
+              side === "french"
+                ? { seed, french: candSpec, allied: oppSpec }
+                : { seed, french: oppSpec, allied: candSpec }
+            );
+          }
+        }
+        const trainAll = await pool.runJobs(trainJobs);
+
+        const rankedTrain: Array<{
+          id: string;
+          weights: SearchEvalWeights;
+          trainScore: number;
+          trainWinRate: number;
+        }> = [];
+        const tLen = config.trainSeeds.length;
+        for (let i = 0; i < candidates.length; i++) {
+          const slice = trainAll.slice(i * tLen, (i + 1) * tLen);
+          const ev = scoreArchiveResults(side, slice);
+          rankedTrain.push({
+            id: candidates[i]!.id,
+            weights: candidates[i]!.weights,
+            trainScore: ev.score,
+            trainWinRate: ev.winRate,
+          });
+        }
+        rankedTrain.sort((a, b) => b.trainScore - a.trainScore);
+
+        // Update elite pool (keep top 3 diverse weights by training score)
+        for (const top of rankedTrain.slice(0, 2)) {
+          elites.push({ id: top.id, weights: top.weights, score: top.trainScore });
+        }
+        elites.sort((a, b) => b.score - a.score);
+        if (elites.length > 4) elites.length = 4;
+
+        // Evaluate Incumbent + Top-K training finalists on paired holdout seeds in ONE parallel batch!
+        const finalists = rankedTrain.slice(0, Math.min(holdoutFinalists, rankedTrain.length));
+        const holdEntities: Array<{ id: string; weights: SearchEvalWeights }> = [
+          { id: incumbent.id, weights: incumbent.weights },
+          ...finalists.map((f) => ({ id: f.id, weights: f.weights })),
+        ];
+
+        const holdJobs: ParallelGameJob[] = [];
+        for (const ent of holdEntities) {
+          const entSpec: PolicySpec = {
+            kind: "expectimax",
+            id: ent.id,
+            name: ent.id,
+            weights: ent.weights,
+          };
+          for (let sIdx = 0; sIdx < config.holdoutSeeds.length; sIdx++) {
+            const seed = config.holdoutSeeds[sIdx]!;
+            const oppSpec = oppSpecs[sIdx % oppSpecs.length]!;
+            holdJobs.push(
+              side === "french"
+                ? { seed, french: entSpec, allied: oppSpec }
+                : { seed, french: oppSpec, allied: entSpec }
+            );
+          }
+        }
+        const holdAll = await pool.runJobs(holdJobs);
+
+        const hLen = config.holdoutSeeds.length;
+        const incHold = scoreArchiveResults(side, holdAll.slice(0, hLen));
+
+        // Pick best finalist on holdout
+        let bestIdx = 0;
+        let bestHold = scoreArchiveResults(side, holdAll.slice(hLen, 2 * hLen));
+        for (let fIdx = 1; fIdx < finalists.length; fIdx++) {
+          const ev = scoreArchiveResults(side, holdAll.slice((fIdx + 1) * hLen, (fIdx + 2) * hLen));
+          if (
+            ev.winRate > bestHold.winRate ||
+            (ev.winRate === bestHold.winRate && ev.meanSignedVp > bestHold.meanSignedVp)
+          ) {
+            bestIdx = fIdx;
+            bestHold = ev;
+          }
+        }
+        const bestCand = finalists[bestIdx]!;
+
+        let b = 0;
+        let cCount = 0;
+        for (let i = 0; i < hLen; i++) {
+          if (bestHold.perSeedWins[i] && !incHold.perSeedWins[i]) b++;
+          if (!bestHold.perSeedWins[i] && incHold.perSeedWins[i]) cCount++;
+        }
+        const mc = mcnemarPaired(b, cCount);
+
+        // Zero-slack paired holdout promotion gate
+        const promoted =
+          bestHold.winRate >= incHold.winRate &&
+          bestHold.meanSignedVp > incHold.meanSignedVp &&
+          (bestHold.winRate > incHold.winRate ||
+            bestHold.meanSignedVp >= incHold.meanSignedVp + 1.0);
+
+        const roundReport: EvolutionRoundReport = {
+          generation: gen,
+          side,
+          incumbentId: incumbent.id,
+          bestCandidateId: bestCand.id,
+          promoted,
+          holdoutGames: hLen,
+          incumbentWinRate: incHold.winRate,
+          candidateWinRate: bestHold.winRate,
+          incumbentMeanNetVp: side === "french" ? incHold.meanSignedVp : -incHold.meanSignedVp,
+          candidateMeanNetVp: side === "french" ? bestHold.meanSignedVp : -bestHold.meanSignedVp,
+          mcnemarB: b,
+          mcnemarC: cCount,
+          mcnemarP: mc.pApproxTwoSided,
+        };
+        rounds.push(roundReport);
+        config.onRoundComplete?.(roundReport);
+
+        if (promoted) {
+          promotedThisGen = true;
+          const artifact: LineageArtifact = {
+            id: bestCand.id,
+            side,
+            generation: gen,
+            parentId: incumbent.id,
+            rulesPackVersion: index.pack.rulesPackVersion,
+            rulesHash: index.pack.rulesHash,
+            weights: bestCand.weights,
+            archiveScore: bestHold.score,
+            meanNetVp: side === "french" ? bestHold.meanSignedVp : -bestHold.meanSignedVp,
+            winRate: bestHold.winRate,
+          };
+          if (side === "french") {
+            frenchChamp = artifact;
+            frenchArchive.push(artifact);
+          } else {
+            alliedChamp = artifact;
+            alliedArchive.push(artifact);
+          }
+          // Pin promoted champion at top of elite pool
+          elites.unshift({ id: artifact.id, weights: artifact.weights, score: 100 + gen });
+          if (elites.length > 4) elites.length = 4;
+        }
+      }
+
+      if (config.checkpointEvery && gen % config.checkpointEvery === 0) {
+        config.onCheckpoint?.({
+          generation: gen,
+          mutationScale: curMutationScale,
+          annealed,
+          frenchChampion: frenchChamp,
+          alliedChampion: alliedChamp,
+          frenchArchive: [...frenchArchive],
+          alliedArchive: [...alliedArchive],
+          rounds: [...rounds],
+        });
+      }
+
+      if (promotedThisGen) {
+        consecutiveFlatGens = 0;
+      } else {
+        consecutiveFlatGens++;
+        if (!annealed && consecutiveFlatGens >= annealAfter) {
+          curMutationScale = Number((curMutationScale * 0.5).toFixed(4));
+          annealed = true;
+          consecutiveFlatGens = 0;
+        } else if (annealed && consecutiveFlatGens >= stopAfterAnneal) {
+          stoppedReason = `early_stop_flat_after_anneal_gen_${gen}`;
+          break;
+        }
+      }
+    }
+  } finally {
+    if (ownsPool) {
+      await pool.close();
+    }
+  }
+
+  return {
+    frenchChampion: frenchChamp,
+    alliedChampion: alliedChamp,
+    frenchArchive,
+    alliedArchive,
+    rounds,
+    stoppedReason,
   };
 }

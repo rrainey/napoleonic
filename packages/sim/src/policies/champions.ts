@@ -25,6 +25,57 @@ export interface PromotedChampionManifest {
 export const PROMOTED_CHAMPIONS: PromotedChampionManifest =
   championsData as PromotedChampionManifest;
 
+/** Frozen Phase 02 Champions (austerlitz-v1.1) preserved as permanent archive benchmarks. */
+export const PHASE02_FRENCH_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 1.6,
+  csBalanceWeight: 0.9,
+  strainWeight: 0.55,
+  objectiveWeight: 1.5,
+  concentrationWeight: 1.35,
+  elevationWeight: 0.85,
+  terrainWeight: 0.75,
+  operationalThrustWeight: 1.4,
+  badOddsPenalty: 1.4,
+  optionalCombatThreshold: 0.15,
+  topKCombat: 6,
+  cordonWeight: 1.65,
+  bridgeDefenseWeight: 1.55,
+  cohesionProtectWeight: 1.1,
+};
+
+export const PHASE02_ALLIED_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 1.6,
+  csBalanceWeight: 0.95,
+  strainWeight: 0.647,
+  objectiveWeight: 1.5834,
+  concentrationWeight: 1.25,
+  elevationWeight: 1.1008,
+  terrainWeight: 0.85,
+  operationalThrustWeight: 1.6073,
+  badOddsPenalty: 1.1868,
+  optionalCombatThreshold: 0.2207,
+  topKCombat: 6,
+  cordonWeight: 1.3005,
+  bridgeDefenseWeight: 1.2,
+  cohesionProtectWeight: 1.1,
+};
+
+export function createPhase02FrenchChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    "fr-p2-expectimax-v2",
+    "Phase 02 FR Champion (fr-gen0-expectimax-v2)",
+    PHASE02_FRENCH_WEIGHTS
+  );
+}
+
+export function createPhase02AlliedChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    "al-p2-al-gen1-c1",
+    "Phase 02 AL Champion (al-gen1-c1)",
+    PHASE02_ALLIED_WEIGHTS
+  );
+}
+
 export function createPromotedFrenchChampion(): SimPolicy {
   return createExpectimaxPolicy(
     PROMOTED_CHAMPIONS.french.id,
