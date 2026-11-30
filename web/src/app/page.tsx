@@ -31,6 +31,41 @@ const AI_POLICIES = [
   { value: "random-legal", label: "Random Legal (Floor)" },
 ];
 
+const CURATED_REPLAYS = [
+  {
+    phase: "phase-05-joint-planning-rsi",
+    file: "best-french-decisive.json",
+    title: "Best French Decisive",
+    badge: "+92 VP",
+    color: "blue",
+    desc: "Seed 70574 · Phase 05 Champions",
+  },
+  {
+    phase: "phase-05-joint-planning-rsi",
+    file: "best-allied-strategic.json",
+    title: "Best Allied Strategic",
+    badge: "−114 VP",
+    color: "red",
+    desc: "Seed 74592 · Phase 05 Champions",
+  },
+  {
+    phase: "phase-05-joint-planning-rsi",
+    file: "strongest-southern-pocket.json",
+    title: "Southern Pocket Encirclement",
+    badge: "+62 VP · 6 CS",
+    color: "indigo",
+    desc: "Seed 73690 · Augezd LoC Cutoff",
+  },
+  {
+    phase: "phase-05-joint-planning-rsi",
+    file: "closest-tactical-duel.json",
+    title: "Closest Tactical Duel",
+    badge: "+6 VP Draw",
+    color: "yellow",
+    desc: "Seed 70287 · Knife-Edge Contest",
+  },
+];
+
 export default function HomePage() {
   const router = useRouter();
   const [mode, setMode] = useState<PlayMode>("human_french");
@@ -146,6 +181,50 @@ export default function HomePage() {
                 Launch Battle of Austerlitz
               </Button>
             </Group>
+          </Stack>
+        </Card>
+
+        <Card withBorder shadow="xs" padding="md" radius="md" bg="white">
+          <Stack gap="xs">
+            <Group justify="space-between" align="center">
+              <div>
+                <Text size="xs" tt="uppercase" fw={700} c="orange.8">
+                  Curated Battle Replays (Phase 05 · Expectimax v5)
+                </Text>
+                <Text size="xs" c="dimmed">
+                  One-click launch into the turn-by-turn Replay &amp; Game Inspector with VP trajectory, ZOC, and LoC overlays.
+                </Text>
+              </div>
+            </Group>
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+              {CURATED_REPLAYS.map((r) => (
+                <Paper
+                  key={r.file}
+                  withBorder
+                  p="xs"
+                  radius="sm"
+                  bg="#fafaf9"
+                  style={{ cursor: "pointer" }}
+                  onClick={() =>
+                    router.push(
+                      `/play?scenario=austerlitz&replay=${encodeURIComponent(`${r.phase}/${r.file}`)}`
+                    )
+                  }
+                >
+                  <Group justify="space-between" wrap="nowrap" mb={2}>
+                    <Text size="xs" fw={700} truncate>
+                      {r.title}
+                    </Text>
+                    <Badge size="xs" color={r.color} variant="light">
+                      {r.badge}
+                    </Badge>
+                  </Group>
+                  <Text size="11px" c="dimmed">
+                    {r.desc}
+                  </Text>
+                </Paper>
+              ))}
+            </SimpleGrid>
           </Stack>
         </Card>
 

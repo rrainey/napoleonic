@@ -19,6 +19,7 @@ import type {
   Side,
   VictoryBreakdown,
 } from "@napoleonic/engine";
+import { VpProgressionChart, type TurnVpPoint } from "./ReplayInspectorPanel";
 
 function outcomeLabel(tier: OutcomeTier): { text: string; color: string } {
   if (tier === "french_decisive") return { text: "French Decisive (Pressburg)", color: "blue" };
@@ -44,10 +45,12 @@ export function VictoryPanel({
   state,
   index,
   vc,
+  vpHistory,
 }: {
   state: GameState;
   index: ScenarioIndex;
   vc: VictoryBreakdown;
+  vpHistory?: readonly TurnVpPoint[];
 }) {
   const tier = outcomeLabel(vc.projectedOutcome);
   // Map Net VP [-20, +30] into [0, 100] progress gauge
@@ -97,6 +100,10 @@ export function VictoryPanel({
             +20 Decisive
           </Text>
         </Group>
+
+        {vpHistory && vpHistory.length >= 2 && (
+          <VpProgressionChart points={vpHistory} currentTurn={state.turn} compact />
+        )}
 
         <Divider />
 

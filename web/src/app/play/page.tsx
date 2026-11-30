@@ -11,10 +11,10 @@ import {
   Divider,
   FileButton,
   Group,
+  Menu,
   NumberInput,
   Paper,
   ScrollArea,
-  Slider,
   Stack,
   Switch,
   Text,
@@ -62,6 +62,27 @@ import {
 } from "@/components/board/CrtFloatingWindow";
 import { VictoryPanel } from "@/components/board/VictoryPanel";
 import { OrderOfBattlePanel } from "@/components/board/OrderOfBattlePanel";
+import {
+  ReplayInspectorPanel,
+  buildReplayTimeline,
+  seekReplayTimeline,
+  type ReplayTimeline,
+  type TurnVpPoint,
+} from "@/components/board/ReplayInspectorPanel";
+
+interface CuratedReplayItem {
+  phase: string;
+  phaseLabel: string;
+  file: string;
+  title: string;
+  seed: number;
+  frenchPolicyId: string;
+  alliedPolicyId: string;
+  winner: string;
+  outcome: string;
+  netVp: number | null;
+  actionCount: number;
+}
 
 function makePolicy(name: string, side: Side): SimPolicy {
   if (
@@ -103,6 +124,7 @@ function PlayContent() {
   const frAiName = params.get("frAi") ?? "tactical-v0";
   const alAiName = params.get("alAi") ?? "tactical-v0";
   const morningFogHold = params.get("fog") !== "0";
+  const initialReplayParam = params.get("replay");
 
   const index = useMemo(() => getAusterlitzIndex(), []);
   const frenchPolicy = useMemo(() => makePolicy(frAiName, "french"), [frAiName]);
@@ -114,20 +136,27 @@ function PlayContent() {
   const stateRef = useRef<GameState>(state);
   stateRef.current = state;
   const [actionLog, setActionLog] = useState<Action[]>([]);
-  const [replayMode, setReplayMode] = useState<{
-    seed: number;
-    actions: Action[];
-    cursor: number;
-    label: string;
-  } | null>(null);
+  const [replayTimeline, setReplayTimeline] = useState<ReplayTimeline | null>(null);
+  const [replayCursor, setReplayCursor] = useState<number>(0);
+  const [replayPlaying, setReplayPlaying] = useState<boolean>(false);
+  const [replaySpeed, setReplaySpeed] = useState<number>(4);
+  const [curatedReplays, setCuratedReplays] = useState<CuratedReplayItem[]>([]);
+  const [liveVpHistory, setLiveVpHistory] = useState<TurnVpPoint[]>(() => {
+    const init = createInitialState(index, { seed, recordEvents: false, morningFogHold });
+    const v0 = computeVictoryBreakdown(init, index);
+    return [{ turn: 1, hour: index.pack.turnHours[0] ?? "07:00", frenchVp: v0.frenchVp, alliedVp: v0.alliedVp, netVp: v0.netVp }];
+  });
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [selectedFriendlyIds, setSelectedFriendlyIds] = useState<string[]>([]);
   const [defIds, setDefIds] = useState<string[]>([]);
   const [reduceOdds, setReduceOdds] = useState<number>(0);
-  const [aiAutoRun, setAiAutoRun] = useState<boolean>(mode === "ai_ai");
+  const [aiAutoRun, setAiAutoRun] = useState<boolean>(mode === "ai_ai" && !initialReplayParam);
   const [showVcOverlays, setShowVcOverlays] = useState<boolean>(true);
   const [showWestBank, setShowWestBank] = useState<boolean>(true);
   const [showHexIds, setShowHexIds] = useState<boolean>(false);
+  const [showZocOverlay, setShowZocOverlay] = useState<boolean>(false);
+  const [showLocOverlay, setShowLocOverlay] = useState<boolean>(false);
+  const replayMode = replayTimeline;
 
   const isSideAi = useCallback(
     (side: Side): boolean => {
@@ -179,17 +208,45 @@ function PlayContent() {
     [index]
   );
 
-  const seekReplay = useCallback(
-    (rSeed: number, actions: Action[], cursor: number) => {
-      let s = createInitialState(index, { seed: rSeed, recordEvents: false });
-      const clamped = Math.max(0, Math.min(actions.length, cursor));
-      for (let i = 0; i < clamped; i++) {
-        s = applyAction(s, actions[i]!, index);
-      }
+  const handleSeekReplay = useCallback(
+    (timeline: ReplayTimeline, nextCursor: number) => {
+      const clamped = Math.max(0, Math.min(timeline.actions.length, nextCursor));
+      const s = seekReplayTimeline(timeline, clamped, index);
       stateRef.current = s;
       setState(s);
+      setReplayCursor(clamped);
+      if (clamped >= timeline.actions.length) setReplayPlaying(false);
     },
     [index]
+  );
+
+  const openReplayPayload = useCallback(
+    (
+      parsed: {
+        seed?: number;
+        actions?: Action[];
+        frenchPolicyId?: string;
+        alliedPolicyId?: string;
+      },
+      fallbackLabel: string
+    ) => {
+      if (!Array.isArray(parsed.actions) || typeof parsed.seed !== "number") {
+        throw new Error("Replay JSON must include numeric `seed` and `actions` array.");
+      }
+      setAiAutoRun(false);
+      setReplayPlaying(false);
+      setSelectedUnitId(null);
+      setSelectedFriendlyIds([]);
+      setDefIds([]);
+      const label =
+        parsed.frenchPolicyId && parsed.alliedPolicyId
+          ? `${fallbackLabel} (${parsed.frenchPolicyId} vs ${parsed.alliedPolicyId})`
+          : fallbackLabel;
+      const timeline = buildReplayTimeline(index, parsed.seed, parsed.actions, label);
+      setReplayTimeline(timeline);
+      handleSeekReplay(timeline, 0);
+    },
+    [handleSeekReplay, index]
   );
 
   const loadReplayFile = useCallback(
@@ -202,21 +259,7 @@ function PlayContent() {
           frenchPolicyId?: string;
           alliedPolicyId?: string;
         };
-        if (!Array.isArray(parsed.actions) || typeof parsed.seed !== "number") {
-          throw new Error("Replay JSON must include numeric `seed` and `actions` array.");
-        }
-        setAiAutoRun(false);
-        const label =
-          parsed.frenchPolicyId && parsed.alliedPolicyId
-            ? `${parsed.frenchPolicyId} vs ${parsed.alliedPolicyId}`
-            : file.name;
-        setReplayMode({
-          seed: parsed.seed,
-          actions: parsed.actions,
-          cursor: 0,
-          label,
-        });
-        seekReplay(parsed.seed, parsed.actions, 0);
+        openReplayPayload(parsed, file.name);
       } catch (err) {
         notifications.show({
           color: "red",
@@ -225,8 +268,71 @@ function PlayContent() {
         });
       }
     },
-    [seekReplay]
+    [openReplayPayload]
   );
+
+  const loadCuratedReplay = useCallback(
+    async (phase: string, file: string, title?: string) => {
+      try {
+        const res = await fetch(`/api/replays/${encodeURIComponent(phase)}/${encodeURIComponent(file)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = (await res.json()) as {
+          seed?: number;
+          actions?: Action[];
+          frenchPolicyId?: string;
+          alliedPolicyId?: string;
+        };
+        openReplayPayload(parsed, title ?? file.replace(/\.json$/i, ""));
+      } catch (err) {
+        notifications.show({
+          color: "red",
+          title: "Failed to load curated replay",
+          message: err instanceof Error ? err.message : String(err),
+        });
+      }
+    },
+    [openReplayPayload]
+  );
+
+  // Fetch curated replay catalog on mount
+  useEffect(() => {
+    let active = true;
+    fetch("/api/replays")
+      .then((r) => (r.ok ? r.json() : { replays: [] }))
+      .then((data: { replays?: CuratedReplayItem[] }) => {
+        if (active && Array.isArray(data.replays)) setCuratedReplays(data.replays);
+      })
+      .catch(() => {
+        /* ignore offline catalog fetch errors */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Auto-load curated replay if `?replay=phase/file.json` query param was passed
+  const autoLoadedReplayRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialReplayParam || autoLoadedReplayRef.current === initialReplayParam) return;
+    const parts = initialReplayParam.split("/");
+    if (parts.length !== 2) return;
+    autoLoadedReplayRef.current = initialReplayParam;
+    void loadCuratedReplay(parts[0]!, parts[1]!);
+  }, [initialReplayParam, loadCuratedReplay]);
+
+  // Auto-playback timer when Replay Play is active
+  useEffect(() => {
+    if (!replayTimeline || !replayPlaying) return;
+    const intervalMs = Math.max(60, Math.round(1000 / Math.max(1, replaySpeed)));
+    const timer = setTimeout(() => {
+      if (replayCursor >= replayTimeline.actions.length) {
+        setReplayPlaying(false);
+        return;
+      }
+      handleSeekReplay(replayTimeline, replayCursor + 1);
+    }, intervalMs);
+    return () => clearTimeout(timer);
+  }, [handleSeekReplay, replayCursor, replayPlaying, replaySpeed, replayTimeline]);
 
   const stepAi = useCallback(() => {
     if (!decidingSide || state.phase === "game_over") return;
@@ -245,14 +351,37 @@ function PlayContent() {
     return () => clearTimeout(timer);
   }, [aiAutoRun, isAiTurn, mode, stepAi]);
 
-  // Also automatically step opponent AI in human-vs-AI modes unless paused
+  // Also automatically step opponent AI in human-vs-AI modes unless paused or in replay
   useEffect(() => {
-    if (mode === "human_french" || mode === "human_allied") {
+    if (!initialReplayParam && (mode === "human_french" || mode === "human_allied")) {
       setAiAutoRun(true);
     }
-  }, [mode]);
+  }, [initialReplayParam, mode]);
 
   const vc = useMemo(() => computeVictoryBreakdown(state, index), [state, index]);
+
+  // Track live turn-by-turn VP history when playing (outside replay mode)
+  useEffect(() => {
+    if (replayTimeline) return;
+    setLiveVpHistory((prev) => {
+      const point: TurnVpPoint = {
+        turn: state.turn,
+        hour: index.pack.turnHours[state.turn - 1] ?? "16:00",
+        frenchVp: vc.frenchVp,
+        alliedVp: vc.alliedVp,
+        netVp: vc.netVp,
+      };
+      const existingIdx = prev.findIndex((p) => p.turn === state.turn);
+      if (existingIdx >= 0) {
+        const cur = prev[existingIdx]!;
+        if (cur.netVp === point.netVp && cur.frenchVp === point.frenchVp) return prev;
+        const copy = [...prev];
+        copy[existingIdx] = point;
+        return copy;
+      }
+      return [...prev, point].sort((a, b) => a.turn - b.turn);
+    });
+  }, [index, replayTimeline, state.turn, vc.alliedVp, vc.frenchVp, vc.netVp]);
   const obligations = useMemo(() => getRemainingObligations(state, index), [state, index]);
 
   const reachableCosts = useMemo(() => {
@@ -500,13 +629,88 @@ function PlayContent() {
                   <Button component={Link} href="/" size="compact-xs" variant="subtle">
                     Home
                   </Button>
-                  <FileButton onChange={loadReplayFile} accept="application/json">
-                    {(props) => (
-                      <Button {...props} size="compact-xs" variant="light">
-                        Replay
+                  <Menu shadow="md" width={290} position="bottom-end">
+                    <Menu.Target>
+                      <Button size="compact-xs" variant="light" color="orange">
+                        Replays ▾
                       </Button>
-                    )}
-                  </FileButton>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      {curatedReplays.length > 0 && (
+                        <>
+                          <Menu.Label>Phase 05 Curated Replays</Menu.Label>
+                          {curatedReplays
+                            .filter((r) => r.phase === "phase-05-joint-planning-rsi")
+                            .map((r) => (
+                              <Menu.Item
+                                key={`${r.phase}/${r.file}`}
+                                onClick={() => void loadCuratedReplay(r.phase, r.file, r.title)}
+                              >
+                                <Group justify="space-between" gap={6} wrap="nowrap">
+                                  <Text size="xs" fw={600} truncate>
+                                    {r.title}
+                                  </Text>
+                                  {r.netVp !== null && (
+                                    <Badge
+                                      size="xs"
+                                      color={r.netVp >= 10 ? "blue" : r.netVp >= 1 ? "yellow" : "red"}
+                                      variant="light"
+                                    >
+                                      {r.netVp >= 0 ? `+${r.netVp}` : r.netVp} VP
+                                    </Badge>
+                                  )}
+                                </Group>
+                                <Text size="10px" c="dimmed">
+                                  Seed {r.seed} · {r.actionCount} actions
+                                </Text>
+                              </Menu.Item>
+                            ))}
+                          {curatedReplays.some((r) => r.phase === "phase-04-v1.2-balanced-rsi") && (
+                            <>
+                              <Menu.Divider />
+                              <Menu.Label>Phase 04 Curated Replays</Menu.Label>
+                              {curatedReplays
+                                .filter((r) => r.phase === "phase-04-v1.2-balanced-rsi")
+                                .map((r) => (
+                                  <Menu.Item
+                                    key={`${r.phase}/${r.file}`}
+                                    onClick={() => void loadCuratedReplay(r.phase, r.file, r.title)}
+                                  >
+                                    <Group justify="space-between" gap={6} wrap="nowrap">
+                                      <Text size="xs" fw={600} truncate>
+                                        {r.title}
+                                      </Text>
+                                      {r.netVp !== null && (
+                                        <Badge
+                                          size="xs"
+                                          color={r.netVp >= 10 ? "blue" : r.netVp >= 1 ? "yellow" : "red"}
+                                          variant="light"
+                                        >
+                                          {r.netVp >= 0 ? `+${r.netVp}` : r.netVp} VP
+                                        </Badge>
+                                      )}
+                                    </Group>
+                                    <Text size="10px" c="dimmed">
+                                      Seed {r.seed} · {r.actionCount} actions
+                                    </Text>
+                                  </Menu.Item>
+                                ))}
+                            </>
+                          )}
+                          <Menu.Divider />
+                        </>
+                      )}
+                      <FileButton onChange={loadReplayFile} accept="application/json">
+                        {(props) => (
+                          <Menu.Item {...props} closeMenuOnClick={false}>
+                            <Text size="xs" fw={600} c="indigo">
+                              Upload Custom Replay JSON…
+                            </Text>
+                          </Menu.Item>
+                        )}
+                      </FileButton>
+                    </Menu.Dropdown>
+                  </Menu>
                   <Button size="compact-xs" variant="outline" onClick={exportReplay}>
                     Export
                   </Button>
@@ -541,65 +745,34 @@ function PlayContent() {
               </Group>
             </Paper>
 
-            {/* Replay Scrubber (when inspecting a loaded replay JSON) */}
-            {replayMode && (
-              <Paper withBorder p="sm" bg="#fffbeb">
-                <Stack gap="xs">
-                  <Group justify="space-between">
-                    <Text size="xs" fw={700} c="orange.9">
-                      REPLAY: {replayMode.label}
-                    </Text>
-                    <Button
-                      size="compact-xs"
-                      variant="subtle"
-                      color="gray"
-                      onClick={() => setReplayMode(null)}
-                    >
-                      Exit Replay
-                    </Button>
-                  </Group>
-                  <Slider
-                    min={0}
-                    max={replayMode.actions.length}
-                    value={replayMode.cursor}
-                    onChange={(val) => {
-                      setReplayMode((prev) => (prev ? { ...prev, cursor: val } : null));
-                      seekReplay(replayMode.seed, replayMode.actions, val);
-                    }}
-                  />
-                  <Group justify="space-between">
-                    <Text size="xs" c="dimmed">
-                      Action {replayMode.cursor} / {replayMode.actions.length}
-                    </Text>
-                    <Group gap={4}>
-                      <Button
-                        size="compact-xs"
-                        variant="light"
-                        disabled={replayMode.cursor <= 0}
-                        onClick={() => {
-                          const next = Math.max(0, replayMode.cursor - 1);
-                          setReplayMode((p) => (p ? { ...p, cursor: next } : null));
-                          seekReplay(replayMode.seed, replayMode.actions, next);
-                        }}
-                      >
-                        Prev
-                      </Button>
-                      <Button
-                        size="compact-xs"
-                        variant="light"
-                        disabled={replayMode.cursor >= replayMode.actions.length}
-                        onClick={() => {
-                          const next = Math.min(replayMode.actions.length, replayMode.cursor + 1);
-                          setReplayMode((p) => (p ? { ...p, cursor: next } : null));
-                          seekReplay(replayMode.seed, replayMode.actions, next);
-                        }}
-                      >
-                        Next
-                      </Button>
-                    </Group>
-                  </Group>
-                </Stack>
-              </Paper>
+            {/* Replay Scrubber & VP Inspector (when inspecting a loaded replay) */}
+            {replayTimeline && (
+              <ReplayInspectorPanel
+                timeline={replayTimeline}
+                cursor={replayCursor}
+                currentTurn={state.turn}
+                playing={replayPlaying}
+                speed={replaySpeed}
+                index={index}
+                onSeek={(nextCursor) => handleSeekReplay(replayTimeline, nextCursor)}
+                onTogglePlay={() => {
+                  if (replayCursor >= replayTimeline.actions.length) {
+                    handleSeekReplay(replayTimeline, 0);
+                    setReplayPlaying(true);
+                  } else {
+                    setReplayPlaying((p) => !p);
+                  }
+                }}
+                onChangeSpeed={(s) => setReplaySpeed(s)}
+                onExit={() => {
+                  setReplayPlaying(false);
+                  setReplayTimeline(null);
+                  setReplayCursor(0);
+                  const fresh = createInitialState(index, { seed, recordEvents: true, morningFogHold });
+                  stateRef.current = fresh;
+                  setState(fresh);
+                }}
+              />
             )}
 
             {/* Movement Controls */}
@@ -877,32 +1050,59 @@ function PlayContent() {
               </Paper>
             )}
 
-            {/* Map Overlay Toggles */}
+            {/* Map Inspector Overlay Toggles */}
             <Paper withBorder p="xs" bg="white">
-              <Group justify="space-between">
-                <Switch
-                  size="xs"
-                  label="VC Hexes"
-                  checked={showVcOverlays}
-                  onChange={(e) => setShowVcOverlays(e.currentTarget.checked)}
-                />
-                <Switch
-                  size="xs"
-                  label="West Bank"
-                  checked={showWestBank}
-                  onChange={(e) => setShowWestBank(e.currentTarget.checked)}
-                />
-                <Switch
-                  size="xs"
-                  label="Hex IDs"
-                  checked={showHexIds}
-                  onChange={(e) => setShowHexIds(e.currentTarget.checked)}
-                />
-              </Group>
+              <Stack gap={6}>
+                <Group justify="space-between" gap="xs">
+                  <Switch
+                    size="xs"
+                    label="VC Hexes"
+                    checked={showVcOverlays}
+                    onChange={(e) => setShowVcOverlays(e.currentTarget.checked)}
+                  />
+                  <Switch
+                    size="xs"
+                    label="West Bank"
+                    checked={showWestBank}
+                    onChange={(e) => setShowWestBank(e.currentTarget.checked)}
+                  />
+                  <Switch
+                    size="xs"
+                    label="Hex IDs"
+                    checked={showHexIds}
+                    onChange={(e) => setShowHexIds(e.currentTarget.checked)}
+                  />
+                </Group>
+                <Group gap="md">
+                  <Switch
+                    size="xs"
+                    label="ZOC Overlay"
+                    checked={showZocOverlay}
+                    onChange={(e) => setShowZocOverlay(e.currentTarget.checked)}
+                  />
+                  <Switch
+                    size="xs"
+                    label="LoC / Supply"
+                    checked={showLocOverlay}
+                    onChange={(e) => setShowLocOverlay(e.currentTarget.checked)}
+                  />
+                </Group>
+                {(showZocOverlay || showLocOverlay) && (
+                  <Text size="10px" c="dimmed">
+                    {showZocOverlay ? "ZOC: blue = FR · green = AL · purple = contested. " : ""}
+                    {showLocOverlay ? "LoC: blue/green = supplied · pulsing orange = isolated unit." : ""}
+                  </Text>
+                )}
+              </Stack>
             </Paper>
 
             {/* Victory Conditions Panel */}
-            <VictoryPanel state={state} index={index} vc={vc} />
+            <VictoryPanel
+              state={state}
+              index={index}
+              vc={vc}
+              vpHistory={replayTimeline ? undefined : liveVpHistory}
+            />
 
             {/* Order of Battle Status Panel */}
             <OrderOfBattlePanel
@@ -958,6 +1158,8 @@ function PlayContent() {
           showVcOverlays={showVcOverlays}
           showWestBank={showWestBank}
           showHexIds={showHexIds}
+          showZocOverlay={showZocOverlay}
+          showLocOverlay={showLocOverlay}
           onHexClick={handleHexClick}
           onUnitClick={handleUnitClick}
         />

@@ -1,0 +1,102 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { NextResponse } from "next/server";
+
+export interface CuratedReplayMeta {
+  phase: string;
+  phaseLabel: string;
+  file: string;
+  title: string;
+  seed: number;
+  frenchPolicyId: string;
+  alliedPolicyId: string;
+  winner: string;
+  outcome: string;
+  netVp: number | null;
+  actionCount: number;
+}
+
+const ALLOWED_PHASES: ReadonlyArray<{ dir: string; label: string }> = [
+  { dir: "phase-05-joint-planning-rsi", label: "Phase 05 (Expectimax v5)" },
+  { dir: "phase-04-v1.2-balanced-rsi", label: "Phase 04 (Expectimax v4)" },
+];
+
+const FRIENDLY_TITLES: Record<string, string> = {
+  "best-french-decisive.json": "Best French Decisive",
+  "best-allied-strategic.json": "Best Allied Strategic",
+  "strongest-southern-pocket.json": "Strongest Southern Pocket",
+  "closest-tactical-duel.json": "Closest Tactical Duel",
+  "champions-seed-1805.json": "Canonical Seed 1805",
+};
+
+function resolveEvolutionDir(): string {
+  // Works whether cwd is repo root or `web/`
+  const fromCwd = path.resolve(process.cwd(), "evolution");
+  if (existsSync(fromCwd)) return fromCwd;
+  return path.resolve(process.cwd(), "..", "evolution");
+}
+
+export async function GET() {
+  try {
+    const evoDir = resolveEvolutionDir();
+    const items: CuratedReplayMeta[] = [];
+
+    for (const phase of ALLOWED_PHASES) {
+      const replayDir = path.join(evoDir, phase.dir, "replays");
+      if (!existsSync(replayDir)) continue;
+      const files = readdirSync(replayDir)
+        .filter((f) => /^[a-z0-9-]+\.json$/i.test(f))
+        .sort();
+
+      for (const file of files) {
+        try {
+          const raw = JSON.parse(readFileSync(path.join(replayDir, file), "utf-8")) as {
+            seed?: number;
+            frenchPolicyId?: string;
+            alliedPolicyId?: string;
+            winner?: string;
+            outcome?: string;
+            actions?: unknown[];
+            finalState?: {
+              netVp?: number;
+              events?: Array<{ type?: string; detail?: { netVp?: number } }>;
+            };
+          };
+          let netVp: number | null = null;
+          const events = raw.finalState?.events;
+          if (Array.isArray(events)) {
+            for (let i = events.length - 1; i >= 0; i--) {
+              const ev = events[i];
+              if (ev?.type === "GAME_OVER" && typeof ev.detail?.netVp === "number") {
+                netVp = ev.detail.netVp;
+                break;
+              }
+            }
+          }
+          items.push({
+            phase: phase.dir,
+            phaseLabel: phase.label,
+            file,
+            title: FRIENDLY_TITLES[file] ?? file.replace(/\.json$/i, ""),
+            seed: typeof raw.seed === "number" ? raw.seed : 1805,
+            frenchPolicyId: raw.frenchPolicyId ?? "french",
+            alliedPolicyId: raw.alliedPolicyId ?? "allied",
+            winner: raw.winner ?? "unknown",
+            outcome: raw.outcome ?? "unknown",
+            netVp,
+            actionCount: Array.isArray(raw.actions) ? raw.actions.length : 0,
+          });
+        } catch {
+          /* skip unreadable replay file */
+        }
+      }
+    }
+
+    return NextResponse.json({ replays: items });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : String(err), replays: [] },
+      { status: 500 }
+    );
+  }
+}

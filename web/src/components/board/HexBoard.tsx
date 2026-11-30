@@ -4,6 +4,9 @@ import React, { useMemo, type ReactNode } from "react";
 import {
   DIRECTIONS,
   areInContact,
+  computeSuppliedHexes,
+  computeZocSet,
+  findIsolatedUnitIds,
   findRetreatCandidates,
   hexCol,
   hexRow,
@@ -89,6 +92,8 @@ export interface HexBoardProps {
   showVcOverlays: boolean;
   showWestBank: boolean;
   showHexIds: boolean;
+  showZocOverlay?: boolean;
+  showLocOverlay?: boolean;
   onHexClick: (hexId: HexId) => void;
   onUnitClick: (unitId: string, hexId: HexId) => void;
 }
@@ -111,6 +116,8 @@ export function HexBoard({
   showVcOverlays,
   showWestBank,
   showHexIds,
+  showZocOverlay = false,
+  showLocOverlay = false,
   onHexClick,
   onUnitClick,
 }: HexBoardProps) {
@@ -189,6 +196,26 @@ export function HexBoard({
     [state.attackedDefenderIds]
   );
   const isCombatPhase = state.phase === "french_combat" || state.phase === "allied_combat";
+
+  // Engine-derived ZOC & LoC inspector overlays (only computed when toggled ON)
+  const zocSets = useMemo(() => {
+    if (!showZocOverlay) return null;
+    return {
+      french: computeZocSet(state, index, "french"),
+      allied: computeZocSet(state, index, "allied"),
+    };
+  }, [index, showZocOverlay, state]);
+
+  const locSets = useMemo(() => {
+    if (!showLocOverlay) return null;
+    const frSupplied = computeSuppliedHexes(state, index, "french");
+    const alSupplied = computeSuppliedHexes(state, index, "allied");
+    const isolatedUnitIds = new Set<string>([
+      ...findIsolatedUnitIds(state, index, "french"),
+      ...findIsolatedUnitIds(state, index, "allied"),
+    ]);
+    return { frSupplied, alSupplied, isolatedUnitIds };
+  }, [index, showLocOverlay, state]);
 
   const counterSide = HEX_R * 1.18;
 
@@ -290,6 +317,80 @@ export function HexBoard({
                     pointerEvents="none"
                   />
                 )}
+                {zocSets &&
+                  (() => {
+                    const frZ = zocSets.french.has(h.id);
+                    const alZ = zocSets.allied.has(h.id);
+                    if (!frZ && !alZ) return null;
+                    const fill = frZ && alZ ? "#9333ea" : frZ ? "#2563eb" : "#059669";
+                    const stroke = frZ && alZ ? "#7e22ce" : frZ ? "#1d4ed8" : "#047857";
+                    return (
+                      <polygon
+                        points={pts}
+                        fill={fill}
+                        fillOpacity={frZ && alZ ? 0.2 : 0.14}
+                        stroke={stroke}
+                        strokeOpacity={0.5}
+                        strokeWidth={1}
+                        strokeDasharray={frZ && alZ ? "2 2" : undefined}
+                        pointerEvents="none"
+                      />
+                    );
+                  })()}
+                {locSets &&
+                  (() => {
+                    const occ = unitByHex.get(h.id);
+                    if (occ && locSets.isolatedUnitIds.has(occ.id)) {
+                      return (
+                        <polygon
+                          points={pts}
+                          fill="#f97316"
+                          fillOpacity={0.28}
+                          stroke="#ea580c"
+                          strokeWidth={2.2}
+                          className="map-prompt-pulse"
+                          pointerEvents="none"
+                        />
+                      );
+                    }
+                    const frS = locSets.frSupplied.has(h.id);
+                    const alS = locSets.alSupplied.has(h.id);
+                    if (frS && !alS) {
+                      return (
+                        <polygon
+                          points={pts}
+                          fill="#2563eb"
+                          fillOpacity={0.08}
+                          pointerEvents="none"
+                        />
+                      );
+                    }
+                    if (alS && !frS) {
+                      return (
+                        <polygon
+                          points={pts}
+                          fill="#059669"
+                          fillOpacity={0.08}
+                          pointerEvents="none"
+                        />
+                      );
+                    }
+                    if (!frS && !alS && h.terrain !== "pond" && h.terrain !== "woods") {
+                      return (
+                        <polygon
+                          points={pts}
+                          fill="#ea580c"
+                          fillOpacity={0.13}
+                          stroke="#ea580c"
+                          strokeOpacity={0.35}
+                          strokeWidth={0.8}
+                          strokeDasharray="2 2"
+                          pointerEvents="none"
+                        />
+                      );
+                    }
+                    return null;
+                  })()}
                 {h.terrain === "building" && (
                   <rect
                     x={cx - 6}
@@ -403,6 +504,52 @@ export function HexBoard({
             );
           })}
         </g>
+
+        {/* LoC Supply Edge Banners (when LoC Inspector Overlay is active) */}
+        {locSets && (
+          <g id="loc-edge-bars" pointerEvents="none">
+            {/* West edge: French LoC */}
+            <rect x={8} y={PAD_Y} width={7} height={height - PAD_Y * 2} rx={3} fill="#2563eb" opacity={0.65} />
+            <text
+              x={11.5}
+              y={height / 2}
+              textAnchor="middle"
+              fontSize={8}
+              fontWeight={800}
+              fill="#1d4ed8"
+              transform={`rotate(-90 11.5 ${height / 2})`}
+              dy={-8}
+            >
+              FRENCH LoC EDGE (WEST)
+            </text>
+            {/* East edge: Allied LoC */}
+            <rect x={width - 15} y={PAD_Y} width={7} height={height - PAD_Y * 2} rx={3} fill="#059669" opacity={0.65} />
+            <text
+              x={width - 11.5}
+              y={height / 2}
+              textAnchor="middle"
+              fontSize={8}
+              fontWeight={800}
+              fill="#047857"
+              transform={`rotate(90 ${width - 11.5} ${height / 2})`}
+              dy={-8}
+            >
+              ALLIED LoC EDGE (EAST)
+            </text>
+            {/* South edge: Allied LoC */}
+            <rect x={PAD_X} y={height - 15} width={width - PAD_X * 2} height={7} rx={3} fill="#059669" opacity={0.65} />
+            <text
+              x={width / 2}
+              y={height - 20}
+              textAnchor="middle"
+              fontSize={8}
+              fontWeight={800}
+              fill="#047857"
+            >
+              ALLIED LoC EDGE (SOUTH)
+            </text>
+          </g>
+        )}
 
         {/* Roads */}
         <g id="roads" stroke="#8a5a2b" strokeWidth={2.8} strokeLinecap="round" opacity={0.85} pointerEvents="none">
