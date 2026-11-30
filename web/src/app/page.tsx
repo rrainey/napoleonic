@@ -24,8 +24,8 @@ import { AUSTERLITZ_PACK } from "@napoleonic/engine";
 type PlayMode = "human_human" | "human_french" | "human_allied" | "ai_ai";
 
 const AI_POLICIES = [
-  { value: "promoted-champion", label: "Phase 03 RSI Champion (Expectimax v3 · v1.1)" },
-  { value: "expectimax-v3", label: "Expectimax v3 (Default 2-Ply Threat Search)" },
+  { value: "promoted-champion", label: "Phase 04 RSI Champion (Expectimax v4 · v1.2)" },
+  { value: "expectimax-v4", label: "Expectimax v4 (Default Verified-Move Search)" },
   { value: "tactical-v0", label: "Tactical v0 (Phase 00 Baseline)" },
   { value: "greedy-ev", label: "Greedy EV (1-ply Combat)" },
   { value: "random-legal", label: "Random Legal (Floor)" },

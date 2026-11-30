@@ -76,6 +76,67 @@ export function createPhase02AlliedChampion(): SimPolicy {
   );
 }
 
+/** Frozen Phase 03 Champions (evolved on austerlitz-v1.1) preserved as permanent archive benchmarks. */
+export const PHASE03_FRENCH_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 1.8784,
+  csBalanceWeight: 0.8273,
+  strainWeight: 0.643,
+  objectiveWeight: 1.2575,
+  concentrationWeight: 1.8817,
+  elevationWeight: 0.9672,
+  terrainWeight: 0.7483,
+  operationalThrustWeight: 1.2548,
+  badOddsPenalty: 1.1366,
+  optionalCombatThreshold: 0.1728,
+  topKCombat: 6,
+  cordonWeight: 1.9457,
+  bridgeDefenseWeight: 1.1918,
+  cohesionProtectWeight: 1.5163,
+  threatAvoidWeight: 1.4699,
+  retreatCutWeight: 0.7385,
+  flankGuardWeight: 0.7646,
+  combinedArmsGateWeight: 0.05,
+  moveEvalWeight: 0,
+};
+
+export const PHASE03_ALLIED_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 2.31,
+  csBalanceWeight: 1.0733,
+  strainWeight: 0.6542,
+  objectiveWeight: 1.4055,
+  concentrationWeight: 0.8997,
+  elevationWeight: 0.8151,
+  terrainWeight: 0.5397,
+  operationalThrustWeight: 1.4424,
+  badOddsPenalty: 1.2234,
+  optionalCombatThreshold: 0.144,
+  topKCombat: 6,
+  cordonWeight: 1.6614,
+  bridgeDefenseWeight: 1.2835,
+  cohesionProtectWeight: 0.9221,
+  threatAvoidWeight: 0.7481,
+  retreatCutWeight: 2.0464,
+  flankGuardWeight: 0.6785,
+  combinedArmsGateWeight: 0.1996,
+  moveEvalWeight: 0,
+};
+
+export function createPhase03FrenchChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    "fr-p3-fr-p3c-g7-c7",
+    "Phase 03 FR Champion (fr-p3c-g7-c7)",
+    PHASE03_FRENCH_WEIGHTS
+  );
+}
+
+export function createPhase03AlliedChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    "al-p3-al-p3c-g8-c9",
+    "Phase 03 AL Champion (al-p3c-g8-c9)",
+    PHASE03_ALLIED_WEIGHTS
+  );
+}
+
 export function createPromotedFrenchChampion(): SimPolicy {
   return createExpectimaxPolicy(
     PROMOTED_CHAMPIONS.french.id,

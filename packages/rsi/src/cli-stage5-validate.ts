@@ -70,7 +70,12 @@ function recordFullReplay(french: SimPolicy, allied: SimPolicy, seed: number) {
 async function main(): Promise<void> {
   const tStart = performance.now();
   const index = getAusterlitzIndex();
-  const outDir = path.join(REPO_ROOT, "evolution", "phase-03-threat-search-rsi");
+  const phaseArgIdx = process.argv.indexOf("--phase");
+  const phaseLabel =
+    phaseArgIdx >= 0 && process.argv[phaseArgIdx + 1]
+      ? process.argv[phaseArgIdx + 1]!
+      : PROMOTED_CHAMPIONS.phase;
+  const outDir = path.join(REPO_ROOT, "evolution", phaseLabel);
   const replayDir = path.join(outDir, "replays");
   mkdirSync(replayDir, { recursive: true });
 
@@ -438,7 +443,7 @@ async function main(): Promise<void> {
     .map((c) => `| **${c.status}** | ${c.name} | ${c.observed} | ${c.note} |`)
     .join("\n");
 
-  const auditMd = `# Aggregate Historical Progression Audit — phase-03-threat-search-rsi (${index.pack.rulesPackVersion})
+  const auditMd = `# Aggregate Historical Progression Audit — ${phaseLabel} (${index.pack.rulesPackVersion})
 
 **Rules Pack:** \`${index.pack.rulesPackVersion}\` (hash \`${index.pack.rulesHash.slice(0, 16)}…\`) · \`morningFogHold = true\`  
 **Matchup:** \`${frChampSpec.id}\` vs. \`${alChampSpec.id}\` (\`n = ${auditN}\` unseen paired seeds \`70000..74059\`)  
@@ -470,7 +475,7 @@ ${turnRows}
     path.join(outDir, "results.json"),
     JSON.stringify(
       {
-        phase: "phase-03-threat-search-rsi",
+        phase: phaseLabel,
         rulesPackVersion: index.pack.rulesPackVersion,
         rulesHash: index.pack.rulesHash,
         unseenEvalSeeds: { count: 200, base: 70000, step: 41 },

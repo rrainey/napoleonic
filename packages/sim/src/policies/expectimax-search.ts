@@ -75,48 +75,52 @@ export interface SearchEvalWeights {
   flankGuardWeight?: number;
   /** Phase 03b: Weight on mandatory-combat suicide gate & elevation-flank / artillery strongpoint synergy */
   combinedArmsGateWeight?: number;
+  /** Phase 04: Weight on Top-5 post-move exact board-state verification (evaluateBoardState delta) */
+  moveEvalWeight?: number;
 }
 
 export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
-  vpWeight: 1.6,
-  csBalanceWeight: 0.9,
-  strainWeight: 0.55,
-  objectiveWeight: 1.5,
-  concentrationWeight: 1.35,
-  elevationWeight: 0.85,
-  terrainWeight: 0.75,
-  operationalThrustWeight: 1.4,
-  badOddsPenalty: 1.4,
-  optionalCombatThreshold: 0.15,
+  vpWeight: 1.8784,
+  csBalanceWeight: 0.8273,
+  strainWeight: 0.643,
+  objectiveWeight: 1.2575,
+  concentrationWeight: 1.8817,
+  elevationWeight: 0.9672,
+  terrainWeight: 0.7483,
+  operationalThrustWeight: 1.2548,
+  badOddsPenalty: 1.1366,
+  optionalCombatThreshold: 0.1728,
   topKCombat: 6,
-  cordonWeight: 1.65,
-  bridgeDefenseWeight: 1.55,
-  cohesionProtectWeight: 1.1,
-  threatAvoidWeight: 0.95,
-  retreatCutWeight: 1.25,
-  flankGuardWeight: 0.9,
-  combinedArmsGateWeight: 0.8,
+  cordonWeight: 1.9457,
+  bridgeDefenseWeight: 1.1918,
+  cohesionProtectWeight: 1.5163,
+  threatAvoidWeight: 1.4699,
+  retreatCutWeight: 0.7385,
+  flankGuardWeight: 0.7646,
+  combinedArmsGateWeight: 0.05,
+  moveEvalWeight: 0.45,
 };
 
 export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
-  vpWeight: 1.6,
-  csBalanceWeight: 0.95,
-  strainWeight: 0.55,
-  objectiveWeight: 1.4,
-  concentrationWeight: 1.25,
-  elevationWeight: 0.95,
-  terrainWeight: 0.85,
-  operationalThrustWeight: 1.5,
-  badOddsPenalty: 1.5,
-  optionalCombatThreshold: 0.2,
+  vpWeight: 2.31,
+  csBalanceWeight: 1.0733,
+  strainWeight: 0.6542,
+  objectiveWeight: 1.4055,
+  concentrationWeight: 0.8997,
+  elevationWeight: 0.8151,
+  terrainWeight: 0.5397,
+  operationalThrustWeight: 1.4424,
+  badOddsPenalty: 1.2234,
+  optionalCombatThreshold: 0.144,
   topKCombat: 6,
-  cordonWeight: 1.35,
-  bridgeDefenseWeight: 1.2,
-  cohesionProtectWeight: 1.1,
-  threatAvoidWeight: 0.85,
-  retreatCutWeight: 1.15,
-  flankGuardWeight: 0.85,
-  combinedArmsGateWeight: 0.8,
+  cordonWeight: 1.6614,
+  bridgeDefenseWeight: 1.2835,
+  cohesionProtectWeight: 0.9221,
+  threatAvoidWeight: 0.7481,
+  retreatCutWeight: 2.0464,
+  flankGuardWeight: 0.6785,
+  combinedArmsGateWeight: 0.1996,
+  moveEvalWeight: 0.45,
 };
 
 /** Pratzen summit (1520) -> Augezd/Litava bank (1427) LoC cordon chain (8 rows). */
@@ -281,9 +285,10 @@ export function evaluateBoardState(
   side: Side,
   w: SearchEvalWeights
 ): number {
-  // Run exact LoC pocket BFS from Turn 6 onward (midday-afternoon encirclement window)
+  // Run exact LoC pocket BFS from Turn 5 onward for v4 (Turn 6+ for legacy v2/v3)
+  const pocketTurn = (w.moveEvalWeight ?? 0) > 0 ? 5 : 6;
   const vc = computeVictoryBreakdown(state, index, {
-    includePocketCheck: state.turn >= 6,
+    includePocketCheck: state.turn >= pocketTurn,
   });
   const sign = side === "french" ? 1 : -1;
   let score = vc.netVp * sign * w.vpWeight;
@@ -823,6 +828,7 @@ export function createExpectimaxPolicy(
         const retreatCutW = weights.retreatCutWeight ?? 0;
         const flankW = weights.flankGuardWeight ?? 0;
         const combinedGateW = weights.combinedArmsGateWeight ?? 0;
+        const moveEvalW = weights.moveEvalWeight ?? 0;
         const bridgeSet = new Set<HexId>(GOLDBACH_BRIDGEHEADS);
         const cordonAnchorSet = new Set<HexId>(CORDON_ANCHORS);
 
@@ -843,6 +849,7 @@ export function createExpectimaxPolicy(
 
         let bestMove: Action | null = null;
         let bestGain = 0.1;
+        const scoredMoves: Array<{ action: Action; score: number }> = [];
 
         for (const a of legal) {
           if (a.type !== "MOVE_UNIT") continue;
@@ -1252,10 +1259,36 @@ export function createExpectimaxPolicy(
             score += (curRisk - dstRisk * boldDamp) * threatW;
           }
 
-          if (score > bestGain) {
-            bestGain = score;
-            bestMove = a;
+          if (score > 0.1) {
+            if (moveEvalW > 0) {
+              scoredMoves.push({ action: a, score });
+            }
+            if (score > bestGain) {
+              bestGain = score;
+              bestMove = a;
+            }
           }
+        }
+
+        // Phase 04: Top-5 exact post-move board-state verification (sees exact v1.2 Net VP swings
+        // for Pratzen, deep west-bank LoC, Southern Pocket cutoffs, and parent strain!)
+        if (moveEvalW > 0 && scoredMoves.length > 0) {
+          scoredMoves.sort((x, y) => y.score - x.score);
+          const topMoves = scoredMoves.slice(0, 5);
+          const baseVal = evaluateBoardState(state, index, side, weights);
+          let bestVerified: Action | null = null;
+          let bestVerifiedScore = 0.1;
+          for (const cand of topMoves) {
+            const c = cloneState(state, false);
+            applyActionMutating(c, cand.action, index);
+            const deltaVal = evaluateBoardState(c, index, side, weights) - baseVal;
+            const total = cand.score + deltaVal * moveEvalW;
+            if (total > bestVerifiedScore) {
+              bestVerifiedScore = total;
+              bestVerified = cand.action;
+            }
+          }
+          return bestVerified ?? { type: "END_MOVEMENT" };
         }
 
         return bestMove ?? { type: "END_MOVEMENT" };
