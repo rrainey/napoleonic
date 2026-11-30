@@ -23,6 +23,8 @@ import { AUSTERLITZ_PACK } from "@napoleonic/engine";
 type PlayMode = "human_human" | "human_french" | "human_allied" | "ai_ai";
 
 const AI_POLICIES = [
+  { value: "phase01-champion", label: "Phase 01 RSI Champion (Expectimax)" },
+  { value: "expectimax-v1", label: "Expectimax v1 (Default Search)" },
   { value: "tactical-v0", label: "Tactical v0 (Phase 00 Baseline)" },
   { value: "greedy-ev", label: "Greedy EV (1-ply Combat)" },
   { value: "random-legal", label: "Random Legal (Floor)" },
@@ -31,8 +33,8 @@ const AI_POLICIES = [
 export default function HomePage() {
   const router = useRouter();
   const [mode, setMode] = useState<PlayMode>("human_french");
-  const [frenchPolicy, setFrenchPolicy] = useState<string>("tactical-v0");
-  const [alliedPolicy, setAlliedPolicy] = useState<string>("tactical-v0");
+  const [frenchPolicy, setFrenchPolicy] = useState<string>("phase01-champion");
+  const [alliedPolicy, setAlliedPolicy] = useState<string>("phase01-champion");
   const [seed, setSeed] = useState<number>(1805);
 
   const launch = () => {

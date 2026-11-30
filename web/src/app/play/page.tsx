@@ -9,10 +9,12 @@ import {
   Badge,
   Button,
   Divider,
+  FileButton,
   Group,
   NumberInput,
   Paper,
   ScrollArea,
+  Slider,
   Stack,
   Switch,
   Text,
@@ -39,7 +41,12 @@ import {
 import {
   DEFAULT_ALLIED_WEIGHTS,
   DEFAULT_FRENCH_WEIGHTS,
+  DEFAULT_SEARCH_ALLIED_WEIGHTS,
+  DEFAULT_SEARCH_FRENCH_WEIGHTS,
+  createExpectimaxPolicy,
   createGreedyEvPolicy,
+  createPromotedAlliedChampion,
+  createPromotedFrenchChampion,
   createRandomLegalPolicy,
   createTacticalPolicy,
   type SimPolicy,
@@ -48,6 +55,16 @@ import { HexBoard } from "@/components/board/HexBoard";
 import { VictoryPanel } from "@/components/board/VictoryPanel";
 
 function makePolicy(name: string, side: Side): SimPolicy {
+  if (name === "phase01-champion") {
+    return side === "french" ? createPromotedFrenchChampion() : createPromotedAlliedChampion();
+  }
+  if (name === "expectimax-v1") {
+    return createExpectimaxPolicy(
+      `expectimax-v1-${side === "french" ? "fr" : "al"}`,
+      `Expectimax v1 (${side})`,
+      side === "french" ? DEFAULT_SEARCH_FRENCH_WEIGHTS : DEFAULT_SEARCH_ALLIED_WEIGHTS
+    );
+  }
   if (name === "random-legal") return createRandomLegalPolicy(side === "french" ? 701 : 907);
   if (name === "greedy-ev") return createGreedyEvPolicy();
   return createTacticalPolicy(
@@ -71,6 +88,13 @@ function PlayContent() {
   const [state, setState] = useState<GameState>(() =>
     createInitialState(index, { seed, recordEvents: true })
   );
+  const [actionLog, setActionLog] = useState<Action[]>([]);
+  const [replayMode, setReplayMode] = useState<{
+    seed: number;
+    actions: Action[];
+    cursor: number;
+    label: string;
+  } | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   const [attIds, setAttIds] = useState<string[]>([]);
   const [bombIds, setBombIds] = useState<string[]>([]);
@@ -99,12 +123,17 @@ function PlayContent() {
         ? state.pendingCombat.bombardRetreat.side
         : activeSide;
 
-  const isAiTurn = decidingSide !== null && isSideAi(decidingSide) && state.phase !== "game_over";
+  const isAiTurn =
+    replayMode === null &&
+    decidingSide !== null &&
+    isSideAi(decidingSide) &&
+    state.phase !== "game_over";
 
   const dispatch = useCallback(
     (action: Action) => {
       try {
         setState((prev) => applyAction(prev, action, index));
+        setActionLog((prev) => [...prev, action]);
         if (action.type === "DECLARE_ATTACK" || action.type === "END_COMBAT" || action.type === "END_MOVEMENT") {
           setSelectedUnitId(null);
           setAttIds([]);
@@ -121,6 +150,54 @@ function PlayContent() {
       }
     },
     [index]
+  );
+
+  const seekReplay = useCallback(
+    (rSeed: number, actions: Action[], cursor: number) => {
+      let s = createInitialState(index, { seed: rSeed, recordEvents: false });
+      const clamped = Math.max(0, Math.min(actions.length, cursor));
+      for (let i = 0; i < clamped; i++) {
+        s = applyAction(s, actions[i]!, index);
+      }
+      setState(s);
+    },
+    [index]
+  );
+
+  const loadReplayFile = useCallback(
+    async (file: File | null) => {
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text()) as {
+          seed?: number;
+          actions?: Action[];
+          frenchPolicyId?: string;
+          alliedPolicyId?: string;
+        };
+        if (!Array.isArray(parsed.actions) || typeof parsed.seed !== "number") {
+          throw new Error("Replay JSON must include numeric `seed` and `actions` array.");
+        }
+        setAiAutoRun(false);
+        const label =
+          parsed.frenchPolicyId && parsed.alliedPolicyId
+            ? `${parsed.frenchPolicyId} vs ${parsed.alliedPolicyId}`
+            : file.name;
+        setReplayMode({
+          seed: parsed.seed,
+          actions: parsed.actions,
+          cursor: 0,
+          label,
+        });
+        seekReplay(parsed.seed, parsed.actions, 0);
+      } catch (err) {
+        notifications.show({
+          color: "red",
+          title: "Failed to load replay",
+          message: err instanceof Error ? err.message : String(err),
+        });
+      }
+    },
+    [seekReplay]
   );
 
   const stepAi = useCallback(() => {
@@ -243,7 +320,17 @@ function PlayContent() {
   const selectedUnitDef = selectedUnit ? index.unitDefById.get(selectedUnit.id) : null;
 
   const exportReplay = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const payload = {
+      scenarioId: state.scenarioId,
+      rulesPackVersion: state.rulesPackVersion,
+      rulesHash: state.rulesHash,
+      seed,
+      frenchPolicyId: mode === "human_french" || mode === "human_human" ? "human" : frAiName,
+      alliedPolicyId: mode === "human_allied" || mode === "human_human" ? "human" : alAiName,
+      actions: actionLog,
+      finalState: state,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -272,6 +359,13 @@ function PlayContent() {
                   <Button component={Link} href="/" size="compact-xs" variant="subtle">
                     Home
                   </Button>
+                  <FileButton onChange={loadReplayFile} accept="application/json">
+                    {(props) => (
+                      <Button {...props} size="compact-xs" variant="light">
+                        Replay
+                      </Button>
+                    )}
+                  </FileButton>
                   <Button size="compact-xs" variant="outline" onClick={exportReplay}>
                     Export
                   </Button>
@@ -306,8 +400,69 @@ function PlayContent() {
               </Group>
             </Paper>
 
+            {/* Replay Scrubber (when inspecting a loaded replay JSON) */}
+            {replayMode && (
+              <Paper withBorder p="sm" bg="#fffbeb">
+                <Stack gap="xs">
+                  <Group justify="space-between">
+                    <Text size="xs" fw={700} c="orange.9">
+                      REPLAY: {replayMode.label}
+                    </Text>
+                    <Button
+                      size="compact-xs"
+                      variant="subtle"
+                      color="gray"
+                      onClick={() => setReplayMode(null)}
+                    >
+                      Exit Replay
+                    </Button>
+                  </Group>
+                  <Slider
+                    min={0}
+                    max={replayMode.actions.length}
+                    value={replayMode.cursor}
+                    onChange={(val) => {
+                      setReplayMode((prev) => (prev ? { ...prev, cursor: val } : null));
+                      seekReplay(replayMode.seed, replayMode.actions, val);
+                    }}
+                  />
+                  <Group justify="space-between">
+                    <Text size="xs" c="dimmed">
+                      Action {replayMode.cursor} / {replayMode.actions.length}
+                    </Text>
+                    <Group gap={4}>
+                      <Button
+                        size="compact-xs"
+                        variant="light"
+                        disabled={replayMode.cursor <= 0}
+                        onClick={() => {
+                          const next = Math.max(0, replayMode.cursor - 1);
+                          setReplayMode((p) => (p ? { ...p, cursor: next } : null));
+                          seekReplay(replayMode.seed, replayMode.actions, next);
+                        }}
+                      >
+                        Prev
+                      </Button>
+                      <Button
+                        size="compact-xs"
+                        variant="light"
+                        disabled={replayMode.cursor >= replayMode.actions.length}
+                        onClick={() => {
+                          const next = Math.min(replayMode.actions.length, replayMode.cursor + 1);
+                          setReplayMode((p) => (p ? { ...p, cursor: next } : null));
+                          seekReplay(replayMode.seed, replayMode.actions, next);
+                        }}
+                      >
+                        Next
+                      </Button>
+                    </Group>
+                  </Group>
+                </Stack>
+              </Paper>
+            )}
+
             {/* Movement Controls */}
-            {(state.phase === "french_movement" || state.phase === "allied_movement") && !isAiTurn && (
+            {!replayMode && (state.phase === "french_movement" || state.phase === "allied_movement") && !isAiTurn && (
               <Paper withBorder p="sm" bg="white">
                 <Stack gap="xs">
                   <Text size="xs" fw={700} tt="uppercase" c="dimmed">
@@ -377,7 +532,7 @@ function PlayContent() {
             )}
 
             {/* Combat Controls */}
-            {(state.phase === "french_combat" || state.phase === "allied_combat") && !isAiTurn && (
+            {!replayMode && (state.phase === "french_combat" || state.phase === "allied_combat") && !isAiTurn && (
               <Paper withBorder p="sm" bg="white">
                 <Stack gap="xs">
                   <Group justify="space-between">

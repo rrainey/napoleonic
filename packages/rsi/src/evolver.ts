@@ -1,12 +1,10 @@
 /**
  * Parallel French & Allied RSI Evolution Harness (locked-evaluator contract).
  *
- * Key architectural safeguards (from docs/research/reports/Austerlitz RSI architecture options.md):
- * 1. Rules pack & evaluator are frozen in `@napoleonic/engine` and `@napoleonic/sim`.
- * 2. Both French and Allied lineages evolve in parallel against a FROZEN OPPONENT ARCHIVE
- *    (Phase 00 baselines + promoted historical checkpoints), never solely against the latest copy.
- * 3. Candidates are promoted only if they clear a held-out paired-seed gate with positive
- *    Net VP / win-rate improvement and zero rules errors.
+ * Evolves Chance-Node Expectimax (`SearchEvalWeights`) players for both sides
+ * concurrently against a FROZEN OPPONENT ARCHIVE (Phase 00 baselines + promoted
+ * historical checkpoints), gated on held-out paired seeds with zero-slack
+ * promotion criteria and McNemar significance reporting.
  */
 
 import { nextFloat } from "@napoleonic/engine";
@@ -14,13 +12,15 @@ import type { ScenarioIndex, Side } from "@napoleonic/engine";
 import {
   DEFAULT_ALLIED_WEIGHTS,
   DEFAULT_FRENCH_WEIGHTS,
+  DEFAULT_SEARCH_ALLIED_WEIGHTS,
+  DEFAULT_SEARCH_FRENCH_WEIGHTS,
+  createExpectimaxPolicy,
   createGreedyEvPolicy,
   createTacticalPolicy,
   mcnemarPaired,
   playGame,
-  wilson95,
+  type SearchEvalWeights,
   type SimPolicy,
-  type TacticalWeights,
 } from "@napoleonic/sim";
 
 export interface LineageArtifact {
@@ -30,7 +30,7 @@ export interface LineageArtifact {
   parentId: string | null;
   rulesPackVersion: string;
   rulesHash: string;
-  weights: TacticalWeights;
+  weights: SearchEvalWeights;
   archiveScore: number;
   meanNetVp: number;
   winRate: number;
@@ -52,38 +52,42 @@ export interface EvolutionRoundReport {
   mcnemarP: number;
 }
 
-const WEIGHT_KEYS: ReadonlyArray<keyof TacticalWeights> = [
-  "pratzenWeight",
-  "westBankWeight",
-  "northAnchorWeight",
+const MUTABLE_KEYS: ReadonlyArray<keyof SearchEvalWeights> = [
+  "vpWeight",
+  "csBalanceWeight",
+  "strainWeight",
+  "objectiveWeight",
+  "concentrationWeight",
   "elevationWeight",
-  "defenseTerrainWeight",
-  "contactAggression",
-  "artyCrestBonus",
-  "demorCautionWeight",
-  "combatAttackerLossRisk",
-  "combatMinOptionalEv",
-  "combatDemorTipBonus",
-  "advanceAggression",
+  "terrainWeight",
+  "operationalThrustWeight",
+  "badOddsPenalty",
+  "optionalCombatThreshold",
 ];
 
-export function mutateWeights(
-  base: TacticalWeights,
+export function mutateSearchWeights(
+  base: SearchEvalWeights,
   seed: number,
-  scale = 0.25
-): TacticalWeights {
+  scale = 0.28
+): SearchEvalWeights {
   let rng = seed >>> 0 || 1;
-  const out: TacticalWeights = { ...base };
-  // Perturb 3-4 randomly selected coordinates cleanly inside sane positive bounds
-  for (const key of WEIGHT_KEYS) {
+  const out: SearchEvalWeights = { ...base };
+  let mutated = 0;
+  for (const key of MUTABLE_KEYS) {
     const r1 = nextFloat(rng);
     rng = r1.nextState;
-    if (r1.value > 0.35) continue;
+    if (r1.value > 0.38) continue;
     const r2 = nextFloat(rng);
     rng = r2.nextState;
     const factor = 1 + (r2.value * 2 - 1) * scale;
     const nextVal = Number((out[key] * factor).toFixed(4));
-    out[key] = Math.max(0.05, Math.min(6.0, nextVal));
+    out[key] = Math.max(0.05, Math.min(5.0, nextVal));
+    mutated++;
+  }
+  if (mutated === 0) {
+    const r = nextFloat(rng);
+    const key = MUTABLE_KEYS[Math.floor(r.value * MUTABLE_KEYS.length) % MUTABLE_KEYS.length]!;
+    out[key] = Number(Math.max(0.05, Math.min(5.0, out[key] * (1 + scale * 0.5))).toFixed(4));
   }
   return out;
 }
@@ -91,7 +95,7 @@ export function mutateWeights(
 export function evaluateCandidateAgainstArchive(
   side: Side,
   candidateId: string,
-  weights: TacticalWeights,
+  weights: SearchEvalWeights,
   opponentFactories: ReadonlyArray<() => SimPolicy>,
   seeds: readonly number[],
   index: ScenarioIndex
@@ -109,7 +113,7 @@ export function evaluateCandidateAgainstArchive(
   for (let i = 0; i < seeds.length; i++) {
     const seed = seeds[i]!;
     const opp = opponentFactories[i % opponentFactories.length]!();
-    const cand = createTacticalPolicy(candidateId, candidateId, weights);
+    const cand = createExpectimaxPolicy(candidateId, candidateId, weights);
     const res =
       side === "french"
         ? playGame(cand, opp, seed, index)
@@ -119,7 +123,7 @@ export function evaluateCandidateAgainstArchive(
     const drew = res.winner === "draw";
     const signedVp = side === "french" ? res.netVp : -res.netVp;
     if (won) wins++;
-    scoreSum += (won ? 1.0 : drew ? 0.5 : 0.0) + Math.tanh(signedVp / 30) * 0.25;
+    scoreSum += (won ? 1.0 : drew ? 0.5 : 0.0) + Math.tanh(signedVp / 35) * 0.25;
     signedVpSum += signedVp;
     perSeedWins.push(won);
   }
@@ -140,6 +144,7 @@ export interface ParallelEvolutionConfig {
   holdoutSeeds: readonly number[];
   mutationScale: number;
   rngSeed: number;
+  onRoundComplete?: (report: EvolutionRoundReport) => void;
 }
 
 export function runParallelEvolution(
@@ -154,13 +159,13 @@ export function runParallelEvolution(
 } {
   const frenchArchive: LineageArtifact[] = [
     {
-      id: "fr-gen0-tactical-v0",
+      id: "fr-gen0-expectimax-v1",
       side: "french",
       generation: 0,
       parentId: null,
       rulesPackVersion: index.pack.rulesPackVersion,
       rulesHash: index.pack.rulesHash,
-      weights: { ...DEFAULT_FRENCH_WEIGHTS },
+      weights: { ...DEFAULT_SEARCH_FRENCH_WEIGHTS },
       archiveScore: 0,
       meanNetVp: 0,
       winRate: 0,
@@ -168,13 +173,13 @@ export function runParallelEvolution(
   ];
   const alliedArchive: LineageArtifact[] = [
     {
-      id: "al-gen0-tactical-v0",
+      id: "al-gen0-expectimax-v1",
       side: "allied",
       generation: 0,
       parentId: null,
       rulesPackVersion: index.pack.rulesPackVersion,
       rulesHash: index.pack.rulesHash,
-      weights: { ...DEFAULT_ALLIED_WEIGHTS },
+      weights: { ...DEFAULT_SEARCH_ALLIED_WEIGHTS },
       archiveScore: 0,
       meanNetVp: 0,
       winRate: 0,
@@ -190,11 +195,17 @@ export function runParallelEvolution(
       const incumbent = side === "french" ? frenchChamp : alliedChamp;
       const oppArchive = side === "french" ? alliedArchive : frenchArchive;
 
-      // Frozen opponent mix: Greedy EV + all promoted historical checkpoints (incl. latest opposite champion)
+      // Frozen opponent archive: Phase 00 Greedy EV + Phase 00 Tactical v0 + all promoted expectimax checkpoints
       const oppFactories: Array<() => SimPolicy> = [
         () => createGreedyEvPolicy(),
+        () =>
+          createTacticalPolicy(
+            side === "french" ? "tactical-v0-al" : "tactical-v0-fr",
+            "Tactical v0",
+            side === "french" ? DEFAULT_ALLIED_WEIGHTS : DEFAULT_FRENCH_WEIGHTS
+          ),
         ...oppArchive.map(
-          (a) => () => createTacticalPolicy(a.id, a.id, a.weights)
+          (a) => () => createExpectimaxPolicy(a.id, a.id, a.weights)
         ),
       ];
 
@@ -205,8 +216,9 @@ export function runParallelEvolution(
 
       for (let c = 0; c < config.candidatesPerGen; c++) {
         const cid = `${side === "french" ? "fr" : "al"}-gen${gen}-c${c + 1}`;
-        const mutSeed = config.rngSeed + gen * 997 + (side === "french" ? 13 : 29) * 101 + c * 37;
-        const w = mutateWeights(incumbent.weights, mutSeed, config.mutationScale);
+        const mutSeed =
+          config.rngSeed + gen * 997 + (side === "french" ? 13 : 29) * 101 + c * 37;
+        const w = mutateSearchWeights(incumbent.weights, mutSeed, config.mutationScale);
         const ev = evaluateCandidateAgainstArchive(
           side,
           cid,
@@ -222,7 +234,7 @@ export function runParallelEvolution(
         }
       }
 
-      // Paired-seed holdout promotion gate (candidate vs incumbent on held-out seeds)
+      // Paired-seed holdout promotion gate
       const incHold = evaluateCandidateAgainstArchive(
         side,
         incumbent.id,
@@ -248,13 +260,14 @@ export function runParallelEvolution(
       }
       const mc = mcnemarPaired(b, cCount);
 
-      // Promote only with zero-slack win-rate & signed-VP gain on held-out seeds
+      // Zero-slack win-rate & signed-VP promotion gate
       const promoted =
         candHold.winRate >= incHold.winRate &&
         candHold.meanSignedVp > incHold.meanSignedVp &&
-        (candHold.winRate > incHold.winRate || candHold.meanSignedVp >= incHold.meanSignedVp + 1.0);
+        (candHold.winRate > incHold.winRate ||
+          candHold.meanSignedVp >= incHold.meanSignedVp + 1.0);
 
-      rounds.push({
+      const roundReport: EvolutionRoundReport = {
         generation: gen,
         side,
         incumbentId: incumbent.id,
@@ -268,7 +281,9 @@ export function runParallelEvolution(
         mcnemarB: b,
         mcnemarC: cCount,
         mcnemarP: mc.pApproxTwoSided,
-      });
+      };
+      rounds.push(roundReport);
+      config.onRoundComplete?.(roundReport);
 
       if (promoted) {
         const artifact: LineageArtifact = {
@@ -294,8 +309,6 @@ export function runParallelEvolution(
     }
   }
 
-  // Silence unused import if wilson95 used by callers
-  void wilson95;
   return {
     frenchChampion: frenchChamp,
     alliedChampion: alliedChamp,

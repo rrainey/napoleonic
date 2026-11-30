@@ -14,6 +14,7 @@ This directory records the complete, reproducible history of AI player developme
 | Phase | Folder | Rules Pack | Summary |
 |---|---|---|---|
 | **00** | [`phase-00-baseline/`](phase-00-baseline/README.md) | `austerlitz-v1.0` | Initial baseline agents (`random-legal`, `greedy-ev`, `tactical-v0`), paired-seed cross-play matrix, and rules/VP balance verification. |
+| **01** | [`phase-01-expectimax-rsi/`](phase-01-expectimax-rsi/README.md) | `austerlitz-v1.0` | Chance-node CRT expectimax (`expectimax-v1`) + parallel French/Allied archive RSI. French champion (`fr-gen1-c1`) jumps from 15% to 55% win rate (+35 Net VP) vs Pratzen-camping `greedy-ev`; Allied expectimax improves to 60% vs Phase 00 French; Champion vs Champion balances at 40% / 5% / 55% (`-0.5` Net VP). |
 
 ## Standard Phase Folder Layout
 

@@ -40,7 +40,8 @@ export function syncObjectiveControl(
 
 export function computeVictoryBreakdown(
   state: GameState,
-  index: ScenarioIndex
+  index: ScenarioIndex,
+  options: { includePocketCheck?: boolean } = {}
 ): VictoryBreakdown {
   const obj = index.pack.objectives;
   const vc = index.pack.victoryConfig;
@@ -49,7 +50,8 @@ export function computeVictoryBreakdown(
   const alliedItems: Array<{ label: string; vp: number; detail?: string }> = [];
 
   // 1. Pocketed Allied units (units currently unable to trace LoC to North/East edge)
-  const pocketedAlliedUnitIds = findIsolatedUnitIds(state, index, "allied");
+  const pocketedAlliedUnitIds =
+    options.includePocketCheck === false ? [] : findIsolatedUnitIds(state, index, "allied");
   const pocketedSet = new Set(pocketedAlliedUnitIds);
   let pocketedAlliedCs = 0;
   for (const uid of pocketedAlliedUnitIds) {
