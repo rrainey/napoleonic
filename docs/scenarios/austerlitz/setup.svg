@@ -1072,103 +1072,103 @@
 <path d="M 1748.0,966.5 C 1758.1,960.7 1778.9,945.9 1788.5,943.2 C 1798.1,940.4 1818.8,939.0 1829.0,939.0 C 1839.2,939.0 1859.6,941.7 1869.5,943.2 C 1879.4,944.6 1899.7,950.1 1910.0,950.1 C 1920.3,950.1 1940.6,944.6 1950.5,943.2 C 1960.4,941.7 1980.9,940.3 1991.0,940.3 C 2001.1,940.3 2021.6,941.7 2031.5,943.2 C 2041.4,944.6 2061.7,950.7 2072.0,950.7 C 2082.3,950.7 2103.1,946.6 2112.5,943.2 C 2121.9,939.7 2144.7,928.8 2154.8,922.9 C 2165.0,917.1 2185.8,902.8 2193.5,896.4 C 2201.2,890.0 2214.3,873.5 2219.4,864.6 C 2224.6,855.7 2232.3,836.1 2234.0,826.2 C 2235.7,816.4 2234.8,791.2 2234.8,779.5 C 2234.8,767.8 2232.3,742.6 2234.0,732.7 C 2235.7,722.9 2228.2,696.1 2234.0,685.9 C 2239.8,675.8 2266.8,669.0 2274.5,662.6 C 2282.2,656.1 2303.6,642.9 2313.7,637.0 C 2323.9,631.2 2346.8,620.8 2355.5,615.8 C 2364.2,610.8 2384.0,595.1 2394.2,589.2 C 2404.3,583.4 2427.1,572.5 2436.5,569.0 C 2445.9,565.6 2466.7,561.5 2477.0,561.5 C 2487.3,561.5 2507.9,566.3 2517.5,569.0 C 2525.8,571.4 2538.0,576.3 2544.2,579.9 C 2548.2,582.2 2552.6,590.9 2558.0,592.4"/>
 </g>
 <g id="brook" stroke="#2a6fbf" stroke-width="5.2" stroke-linecap="round" fill="none">
-<line x1="722.0" y1="2369.5" x2="668.0" y2="2369.5"/>
-<line x1="1073.0" y1="2790.4" x2="1046.0" y2="2837.2"/>
-<line x1="2342.0" y1="1901.8" x2="2369.0" y2="1948.6"/>
-<line x1="1073.0" y1="1106.8" x2="1046.0" y2="1153.6"/>
-<line x1="2450.0" y1="1901.8" x2="2423.0" y2="1948.6"/>
-<line x1="1127.0" y1="919.8" x2="1154.0" y2="966.5"/>
-<line x1="1154.0" y1="2743.6" x2="1127.0" y2="2790.4"/>
-<line x1="506.0" y1="2650.1" x2="479.0" y2="2696.9"/>
-<line x1="1883.0" y1="2322.7" x2="1856.0" y2="2369.5"/>
-<line x1="1073.0" y1="1293.9" x2="1046.0" y2="1340.7"/>
-<line x1="1289.0" y1="2696.9" x2="1235.0" y2="2696.9"/>
-<line x1="1154.0" y1="1060.1" x2="1127.0" y2="1106.8"/>
-<line x1="1397.0" y1="2603.3" x2="1370.0" y2="2650.1"/>
-<line x1="587.0" y1="2603.3" x2="560.0" y2="2650.1"/>
-<line x1="992.0" y1="1527.7" x2="965.0" y2="1574.5"/>
-<line x1="803.0" y1="1948.6" x2="830.0" y2="1995.4"/>
-<line x1="641.0" y1="2416.3" x2="668.0" y2="2463.0"/>
-<line x1="1208.0" y1="2743.6" x2="1154.0" y2="2743.6"/>
-<line x1="965.0" y1="1668.0" x2="911.0" y2="1668.0"/>
-<line x1="749.0" y1="2322.7" x2="722.0" y2="2369.5"/>
-<line x1="830.0" y1="1901.8" x2="803.0" y2="1948.6"/>
-<line x1="668.0" y1="2369.5" x2="641.0" y2="2416.3"/>
-<line x1="803.0" y1="2042.1" x2="749.0" y2="2042.1"/>
-<line x1="2018.0" y1="1901.8" x2="2045.0" y2="1948.6"/>
-<line x1="641.0" y1="2509.8" x2="587.0" y2="2509.8"/>
-<line x1="2504.0" y1="1901.8" x2="2531.0" y2="1948.6"/>
-<line x1="1694.0" y1="2463.0" x2="1640.0" y2="2463.0"/>
-<line x1="2045.0" y1="1855.1" x2="2018.0" y2="1901.8"/>
-<line x1="2099.0" y1="1855.1" x2="2126.0" y2="1901.8"/>
-<line x1="1046.0" y1="1434.2" x2="1073.0" y2="1481.0"/>
-<line x1="1316.0" y1="2650.1" x2="1289.0" y2="2696.9"/>
-<line x1="1127.0" y1="1013.3" x2="1154.0" y2="1060.1"/>
-<line x1="560.0" y1="2556.6" x2="587.0" y2="2603.3"/>
-<line x1="2585.0" y1="1948.6" x2="2531.0" y2="1948.6"/>
-<line x1="1775.0" y1="2416.3" x2="1721.0" y2="2416.3"/>
-<line x1="1235.0" y1="2696.9" x2="1208.0" y2="2743.6"/>
-<line x1="992.0" y1="1621.3" x2="965.0" y2="1668.0"/>
-<line x1="749.0" y1="2042.1" x2="722.0" y2="2088.9"/>
+<line x1="2261.0" y1="1855.1" x2="2288.0" y2="1901.8"/>
 <line x1="722.0" y1="2276.0" x2="749.0" y2="2322.7"/>
-<line x1="1046.0" y1="1527.7" x2="992.0" y2="1527.7"/>
-<line x1="1613.0" y1="2509.8" x2="1559.0" y2="2509.8"/>
-<line x1="587.0" y1="2509.8" x2="560.0" y2="2556.6"/>
-<line x1="830.0" y1="1995.4" x2="803.0" y2="2042.1"/>
-<line x1="1532.0" y1="2556.6" x2="1478.0" y2="2556.6"/>
-<line x1="668.0" y1="2463.0" x2="641.0" y2="2509.8"/>
-<line x1="749.0" y1="2229.2" x2="722.0" y2="2276.0"/>
-<line x1="884.0" y1="1901.8" x2="830.0" y2="1901.8"/>
-<line x1="1721.0" y1="2416.3" x2="1694.0" y2="2463.0"/>
-<line x1="2018.0" y1="1995.4" x2="2045.0" y2="2042.1"/>
-<line x1="1046.0" y1="1153.6" x2="1073.0" y2="1200.4"/>
-<line x1="2045.0" y1="2135.7" x2="2018.0" y2="2182.4"/>
-<line x1="2045.0" y1="1948.6" x2="2018.0" y2="1995.4"/>
-<line x1="1802.0" y1="2369.5" x2="1775.0" y2="2416.3"/>
-<line x1="884.0" y1="1714.8" x2="911.0" y2="1761.6"/>
-<line x1="2504.0" y1="1901.8" x2="2450.0" y2="1901.8"/>
-<line x1="2018.0" y1="2182.4" x2="2045.0" y2="2229.2"/>
-<line x1="965.0" y1="1574.5" x2="992.0" y2="1621.3"/>
-<line x1="479.0" y1="2696.9" x2="506.0" y2="2743.6"/>
-<line x1="1046.0" y1="1340.7" x2="1073.0" y2="1387.4"/>
-<line x1="1073.0" y1="1481.0" x2="1046.0" y2="1527.7"/>
-<line x1="2099.0" y1="1855.1" x2="2045.0" y2="1855.1"/>
-<line x1="911.0" y1="1668.0" x2="884.0" y2="1714.8"/>
+<line x1="1694.0" y1="2463.0" x2="1640.0" y2="2463.0"/>
 <line x1="2207.0" y1="1855.1" x2="2180.0" y2="1901.8"/>
 <line x1="1640.0" y1="2463.0" x2="1613.0" y2="2509.8"/>
-<line x1="1937.0" y1="2322.7" x2="1883.0" y2="2322.7"/>
+<line x1="1883.0" y1="2322.7" x2="1856.0" y2="2369.5"/>
 <line x1="749.0" y1="2135.7" x2="722.0" y2="2182.4"/>
+<line x1="830.0" y1="1901.8" x2="803.0" y2="1948.6"/>
+<line x1="2585.0" y1="1948.6" x2="2531.0" y2="1948.6"/>
+<line x1="1775.0" y1="2416.3" x2="1721.0" y2="2416.3"/>
+<line x1="1559.0" y1="2509.8" x2="1532.0" y2="2556.6"/>
+<line x1="668.0" y1="2369.5" x2="641.0" y2="2416.3"/>
+<line x1="911.0" y1="1855.1" x2="884.0" y2="1901.8"/>
+<line x1="1046.0" y1="1527.7" x2="992.0" y2="1527.7"/>
 <line x1="2180.0" y1="1901.8" x2="2126.0" y2="1901.8"/>
+<line x1="1613.0" y1="2509.8" x2="1559.0" y2="2509.8"/>
+<line x1="2045.0" y1="1855.1" x2="2018.0" y2="1901.8"/>
+<line x1="1316.0" y1="2650.1" x2="1289.0" y2="2696.9"/>
+<line x1="1532.0" y1="2556.6" x2="1478.0" y2="2556.6"/>
+<line x1="965.0" y1="1574.5" x2="992.0" y2="1621.3"/>
+<line x1="884.0" y1="1901.8" x2="830.0" y2="1901.8"/>
+<line x1="1154.0" y1="966.5" x2="1127.0" y2="1013.3"/>
+<line x1="1964.0" y1="2276.0" x2="1937.0" y2="2322.7"/>
+<line x1="1235.0" y1="2696.9" x2="1208.0" y2="2743.6"/>
+<line x1="803.0" y1="1948.6" x2="830.0" y2="1995.4"/>
+<line x1="2504.0" y1="1901.8" x2="2450.0" y2="1901.8"/>
+<line x1="641.0" y1="2416.3" x2="668.0" y2="2463.0"/>
+<line x1="992.0" y1="2837.2" x2="965.0" y2="2883.9"/>
+<line x1="722.0" y1="2182.4" x2="749.0" y2="2229.2"/>
+<line x1="830.0" y1="1995.4" x2="803.0" y2="2042.1"/>
+<line x1="2099.0" y1="1855.1" x2="2045.0" y2="1855.1"/>
+<line x1="668.0" y1="2463.0" x2="641.0" y2="2509.8"/>
+<line x1="1937.0" y1="2322.7" x2="1883.0" y2="2322.7"/>
+<line x1="2018.0" y1="2088.9" x2="2045.0" y2="2135.7"/>
+<line x1="2018.0" y1="1901.8" x2="2045.0" y2="1948.6"/>
 <line x1="1451.0" y1="2603.3" x2="1397.0" y2="2603.3"/>
 <line x1="2261.0" y1="1855.1" x2="2207.0" y2="1855.1"/>
 <line x1="2018.0" y1="2276.0" x2="1964.0" y2="2276.0"/>
-<line x1="1559.0" y1="2509.8" x2="1532.0" y2="2556.6"/>
-<line x1="722.0" y1="2182.4" x2="749.0" y2="2229.2"/>
-<line x1="911.0" y1="1855.1" x2="884.0" y2="1901.8"/>
+<line x1="2045.0" y1="1948.6" x2="2018.0" y2="1995.4"/>
+<line x1="1802.0" y1="2369.5" x2="1775.0" y2="2416.3"/>
+<line x1="1046.0" y1="1434.2" x2="1073.0" y2="1481.0"/>
 <line x1="2342.0" y1="1901.8" x2="2288.0" y2="1901.8"/>
-<line x1="1046.0" y1="873.0" x2="1073.0" y2="919.8"/>
+<line x1="1154.0" y1="2743.6" x2="1127.0" y2="2790.4"/>
 <line x1="1046.0" y1="2837.2" x2="992.0" y2="2837.2"/>
-<line x1="2018.0" y1="2088.9" x2="2045.0" y2="2135.7"/>
-<line x1="1046.0" y1="1247.1" x2="1073.0" y2="1293.9"/>
+<line x1="1073.0" y1="1481.0" x2="1046.0" y2="1527.7"/>
+<line x1="722.0" y1="2088.9" x2="749.0" y2="2135.7"/>
+<line x1="911.0" y1="1668.0" x2="884.0" y2="1714.8"/>
+<line x1="1154.0" y1="1060.1" x2="1127.0" y2="1106.8"/>
+<line x1="1397.0" y1="2603.3" x2="1370.0" y2="2650.1"/>
+<line x1="587.0" y1="2603.3" x2="560.0" y2="2650.1"/>
 <line x1="2423.0" y1="1948.6" x2="2369.0" y2="1948.6"/>
 <line x1="1127.0" y1="919.8" x2="1073.0" y2="919.8"/>
-<line x1="2045.0" y1="2042.1" x2="2018.0" y2="2088.9"/>
-<line x1="1073.0" y1="1200.4" x2="1046.0" y2="1247.1"/>
-<line x1="1154.0" y1="966.5" x2="1127.0" y2="1013.3"/>
-<line x1="1964.0" y1="2276.0" x2="1937.0" y2="2322.7"/>
-<line x1="2261.0" y1="1855.1" x2="2288.0" y2="1901.8"/>
+<line x1="992.0" y1="1527.7" x2="965.0" y2="1574.5"/>
+<line x1="884.0" y1="1808.3" x2="911.0" y2="1855.1"/>
 <line x1="1127.0" y1="2790.4" x2="1073.0" y2="2790.4"/>
-<line x1="722.0" y1="2088.9" x2="749.0" y2="2135.7"/>
+<line x1="749.0" y1="2322.7" x2="722.0" y2="2369.5"/>
 <line x1="1856.0" y1="2369.5" x2="1802.0" y2="2369.5"/>
 <line x1="1127.0" y1="1106.8" x2="1073.0" y2="1106.8"/>
-<line x1="911.0" y1="1761.6" x2="884.0" y2="1808.3"/>
-<line x1="560.0" y1="2650.1" x2="506.0" y2="2650.1"/>
 <line x1="1370.0" y1="2650.1" x2="1316.0" y2="2650.1"/>
+<line x1="560.0" y1="2650.1" x2="506.0" y2="2650.1"/>
+<line x1="2342.0" y1="1901.8" x2="2369.0" y2="1948.6"/>
+<line x1="2018.0" y1="1995.4" x2="2045.0" y2="2042.1"/>
+<line x1="1046.0" y1="1153.6" x2="1073.0" y2="1200.4"/>
+<line x1="1127.0" y1="919.8" x2="1154.0" y2="966.5"/>
+<line x1="722.0" y1="2369.5" x2="668.0" y2="2369.5"/>
+<line x1="2045.0" y1="2042.1" x2="2018.0" y2="2088.9"/>
+<line x1="1073.0" y1="1200.4" x2="1046.0" y2="1247.1"/>
+<line x1="884.0" y1="1714.8" x2="911.0" y2="1761.6"/>
+<line x1="2018.0" y1="2182.4" x2="2045.0" y2="2229.2"/>
+<line x1="479.0" y1="2696.9" x2="506.0" y2="2743.6"/>
+<line x1="1046.0" y1="1340.7" x2="1073.0" y2="1387.4"/>
+<line x1="911.0" y1="1761.6" x2="884.0" y2="1808.3"/>
 <line x1="1478.0" y1="2556.6" x2="1451.0" y2="2603.3"/>
 <line x1="2045.0" y1="2229.2" x2="2018.0" y2="2276.0"/>
-<line x1="992.0" y1="2837.2" x2="965.0" y2="2883.9"/>
+<line x1="992.0" y1="1621.3" x2="965.0" y2="1668.0"/>
+<line x1="749.0" y1="2042.1" x2="722.0" y2="2088.9"/>
 <line x1="1073.0" y1="1387.4" x2="1046.0" y2="1434.2"/>
-<line x1="884.0" y1="1808.3" x2="911.0" y2="1855.1"/>
+<line x1="587.0" y1="2509.8" x2="560.0" y2="2556.6"/>
+<line x1="1289.0" y1="2696.9" x2="1235.0" y2="2696.9"/>
+<line x1="1073.0" y1="2790.4" x2="1046.0" y2="2837.2"/>
+<line x1="1073.0" y1="1106.8" x2="1046.0" y2="1153.6"/>
+<line x1="749.0" y1="2229.2" x2="722.0" y2="2276.0"/>
+<line x1="1046.0" y1="873.0" x2="1073.0" y2="919.8"/>
+<line x1="2450.0" y1="1901.8" x2="2423.0" y2="1948.6"/>
+<line x1="965.0" y1="1668.0" x2="911.0" y2="1668.0"/>
+<line x1="1208.0" y1="2743.6" x2="1154.0" y2="2743.6"/>
+<line x1="2504.0" y1="1901.8" x2="2531.0" y2="1948.6"/>
+<line x1="1721.0" y1="2416.3" x2="1694.0" y2="2463.0"/>
+<line x1="2099.0" y1="1855.1" x2="2126.0" y2="1901.8"/>
+<line x1="1046.0" y1="1247.1" x2="1073.0" y2="1293.9"/>
+<line x1="1127.0" y1="1013.3" x2="1154.0" y2="1060.1"/>
+<line x1="560.0" y1="2556.6" x2="587.0" y2="2603.3"/>
+<line x1="2045.0" y1="2135.7" x2="2018.0" y2="2182.4"/>
+<line x1="803.0" y1="2042.1" x2="749.0" y2="2042.1"/>
+<line x1="506.0" y1="2650.1" x2="479.0" y2="2696.9"/>
+<line x1="1073.0" y1="1293.9" x2="1046.0" y2="1340.7"/>
+<line x1="641.0" y1="2509.8" x2="587.0" y2="2509.8"/>
 </g>
 <g id="bridges">
 <circle cx="1140.5" cy="943.2" r="7.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
@@ -1204,186 +1204,186 @@
 <text x="2072.0" y="2282.0" text-anchor="middle" font-size="13" font-weight="700" fill="#2a241c">Scharatitz</text>
 </g>
 <g id="counters">
-<rect x="1313.8" y="329.4" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1343.0" y="338.2" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1329.0" y="341.1" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1329.0" y1="341.1" x2="1357.0" y2="356.8" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="1329.0" y1="356.8" x2="1357.0" y2="341.1" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="1343.0" y="365.6" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Suchet</text>
-<text x="1343.0" y="373.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">LANNES</text>
-<text x="1318.5" y="383.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<text x="1367.5" y="383.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="1232.8" y="563.3" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1262.0" y="572.0" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1248.0" y="574.9" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1248.0" y1="574.9" x2="1276.0" y2="590.7" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="1248.0" y1="590.7" x2="1276.0" y2="574.9" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="1262.0" y="599.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Caffarelli</text>
-<text x="1262.0" y="607.6" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">LANNES</text>
-<text x="1237.5" y="617.5" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<text x="1286.5" y="617.5" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="1475.8" y="423.0" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1505.0" y="431.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
-<rect x="1491.0" y="434.6" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1491.0" y1="450.4" x2="1519.0" y2="434.6" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="1505.0" y="459.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Trelliard</text>
-<text x="1505.0" y="467.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">LANNES</text>
-<text x="1480.5" y="477.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="1529.5" y="477.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="1151.8" y="423.0" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<rect x="1167.0" y="434.6" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<circle cx="1181.0" cy="442.5" r="4.1" fill="#FFFFFF"/>
-<text x="1181.0" y="459.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">V Arty</text>
-<text x="1181.0" y="467.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">LANNES</text>
-<text x="1156.5" y="477.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<text x="1205.5" y="477.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<rect x="1394.8" y="656.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1424.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1410.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1410.0" y1="684.2" x2="1438.0" y2="668.5" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="1424.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Kellermann</text>
-<text x="1424.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">MURAT</text>
-<text x="1399.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="1448.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="1232.8" y="750.3" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1262.0" y="759.1" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
-<rect x="1248.0" y="762.0" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1248.0" y1="777.7" x2="1276.0" y2="762.0" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="1262.0" y="786.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Milhaud</text>
-<text x="1262.0" y="794.6" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">MURAT</text>
-<text x="1237.5" y="804.6" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">1</text>
-<text x="1286.5" y="804.6" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="1070.8" y="656.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1100.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1086.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1086.0" y1="684.2" x2="1114.0" y2="668.5" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="1100.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Walther</text>
-<text x="1100.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">MURAT</text>
-<text x="1075.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="1124.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="1151.8" y="610.0" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1181.0" y="618.8" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1167.0" y="621.7" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1167.0" y1="637.4" x2="1195.0" y2="621.7" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="1181.0" y="646.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Beaumont</text>
-<text x="1181.0" y="654.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">MURAT</text>
-<text x="1156.5" y="664.3" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="1205.5" y="664.3" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="1070.8" y="563.3" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1100.0" y="572.0" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1086.0" y="574.9" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1086.0" y1="590.7" x2="1114.0" y2="574.9" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="1100.0" y="599.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Nansouty</text>
-<text x="1100.0" y="607.6" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">MURAT</text>
-<text x="1075.5" y="617.5" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="1124.5" y="617.5" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="1151.8" y="516.5" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1181.0" y="525.2" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1167.0" y="528.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1167.0" y1="543.9" x2="1195.0" y2="528.2" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="1181.0" y="552.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">d'Hautpoul</text>
-<text x="1181.0" y="560.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">MURAT</text>
-<text x="1156.5" y="570.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="1205.5" y="570.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="989.8" y="516.5" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<rect x="1005.0" y="528.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<circle cx="1019.0" cy="536.0" r="4.1" fill="#FFFFFF"/>
-<text x="1019.0" y="552.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Cav Res</text>
-<text x="1019.0" y="560.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">MURAT</text>
-<text x="994.5" y="570.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<text x="1043.5" y="570.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<rect x="827.8" y="516.5" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="857.0" y="525.2" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="843.0" y="528.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="843.0" y1="528.2" x2="871.0" y2="543.9" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="843.0" y1="543.9" x2="871.0" y2="528.2" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="857.0" y="552.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Oudinot</text>
-<text x="857.0" y="560.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">RESERVE</text>
-<text x="832.5" y="570.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">6</text>
-<text x="881.5" y="570.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="827.8" y="610.0" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="857.0" y="618.8" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="843.0" y="621.7" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="843.0" y1="621.7" x2="871.0" y2="637.4" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="843.0" y1="637.4" x2="871.0" y2="621.7" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="857.0" y="646.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Gd Inf</text>
-<text x="857.0" y="654.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">RESERVE</text>
-<text x="832.5" y="664.3" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">7</text>
-<text x="881.5" y="664.3" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="746.8" y="656.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="776.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
-<rect x="762.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="762.0" y1="684.2" x2="790.0" y2="668.5" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="776.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Gd Lt</text>
-<text x="776.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">RESERVE</text>
-<text x="751.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="800.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">6</text>
-<rect x="908.8" y="656.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="938.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
-<rect x="924.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="924.0" y1="684.2" x2="952.0" y2="668.5" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="938.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Gd Hvy</text>
-<text x="938.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">RESERVE</text>
-<text x="913.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="962.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="827.8" y="703.6" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<rect x="843.0" y="715.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<circle cx="857.0" cy="723.1" r="4.1" fill="#FFFFFF"/>
-<text x="857.0" y="739.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Guard</text>
-<text x="857.0" y="747.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">RESERVE</text>
-<text x="832.5" y="757.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<text x="881.5" y="757.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<rect x="989.8" y="890.6" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="1019.0" y="899.4" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="1005.0" y="902.3" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="1005.0" y1="902.3" x2="1033.0" y2="918.0" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="1005.0" y1="918.0" x2="1033.0" y2="902.3" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="1019.0" y="926.8" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Vandamme</text>
-<text x="1019.0" y="934.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">VANDAM</text>
-<text x="994.5" y="944.9" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">8</text>
-<text x="1043.5" y="944.9" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="827.8" y="1171.2" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<rect x="843.0" y="1182.9" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<circle cx="857.0" cy="1190.7" r="4.1" fill="#FFFFFF"/>
-<text x="857.0" y="1207.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">IV Arty</text>
-<text x="857.0" y="1215.5" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">ST-HIL</text>
-<text x="832.5" y="1225.4" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<text x="881.5" y="1225.4" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<rect x="908.8" y="1311.5" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="938.0" y="1320.3" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="924.0" y="1323.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="924.0" y1="1323.2" x2="952.0" y2="1338.9" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="924.0" y1="1338.9" x2="952.0" y2="1323.2" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="938.0" y="1347.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">St-Hilaire</text>
-<text x="938.0" y="1355.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">ST-HIL</text>
-<text x="913.5" y="1365.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">6</text>
-<text x="962.5" y="1365.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="665.8" y="2293.6" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="695.0" y="2302.3" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="681.0" y="2305.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="681.0" y1="2305.2" x2="709.0" y2="2321.0" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="681.0" y1="2321.0" x2="709.0" y2="2305.2" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="695.0" y="2329.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Legrand</text>
-<text x="695.0" y="2337.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">HOLD</text>
-<text x="670.5" y="2347.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<text x="719.5" y="2347.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="422.8" y="2620.9" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="452.0" y="2629.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
-<rect x="438.0" y="2632.6" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="438.0" y1="2632.6" x2="466.0" y2="2648.3" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="438.0" y1="2648.3" x2="466.0" y2="2632.6" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="452.0" y="2657.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">3e/Tir.</text>
-<text x="452.0" y="2665.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">HOLD</text>
-<text x="427.5" y="2675.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<text x="476.5" y="2675.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="503.8" y="2293.6" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="533.0" y="2302.3" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
-<rect x="519.0" y="2305.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="519.0" y1="2321.0" x2="547.0" y2="2305.2" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="533.0" y="2329.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Margaron</text>
-<text x="533.0" y="2337.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">HOLD</text>
-<text x="508.5" y="2347.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="557.5" y="2347.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
+<rect x="1313.8" y="329.4" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1343.0" y="338.2" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1329.0" y="341.1" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1329.0" y1="341.1" x2="1357.0" y2="356.8" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="1329.0" y1="356.8" x2="1357.0" y2="341.1" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="1343.0" y="365.6" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Suchet</text>
+<text x="1343.0" y="373.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">LANNES</text>
+<text x="1318.5" y="383.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<text x="1367.5" y="383.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="1232.8" y="563.3" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1262.0" y="572.0" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1248.0" y="574.9" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1248.0" y1="574.9" x2="1276.0" y2="590.7" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="1248.0" y1="590.7" x2="1276.0" y2="574.9" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="1262.0" y="599.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Caffarelli</text>
+<text x="1262.0" y="607.6" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">LANNES</text>
+<text x="1237.5" y="617.5" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<text x="1286.5" y="617.5" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="1475.8" y="423.0" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1505.0" y="431.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">X</text>
+<rect x="1491.0" y="434.6" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1491.0" y1="450.4" x2="1519.0" y2="434.6" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="1505.0" y="459.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Trelliard</text>
+<text x="1505.0" y="467.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">LANNES</text>
+<text x="1480.5" y="477.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="1529.5" y="477.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="1151.8" y="423.0" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<rect x="1167.0" y="434.6" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<circle cx="1181.0" cy="442.5" r="4.1" fill="#1B4F9C"/>
+<text x="1181.0" y="459.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">V Arty</text>
+<text x="1181.0" y="467.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">LANNES</text>
+<text x="1156.5" y="477.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<text x="1205.5" y="477.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<rect x="1394.8" y="656.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1424.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1410.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1410.0" y1="684.2" x2="1438.0" y2="668.5" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="1424.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Kellermann</text>
+<text x="1424.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">MURAT</text>
+<text x="1399.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="1448.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="1232.8" y="750.3" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1262.0" y="759.1" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">X</text>
+<rect x="1248.0" y="762.0" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1248.0" y1="777.7" x2="1276.0" y2="762.0" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="1262.0" y="786.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Milhaud</text>
+<text x="1262.0" y="794.6" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">MURAT</text>
+<text x="1237.5" y="804.6" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">1</text>
+<text x="1286.5" y="804.6" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="1070.8" y="656.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1100.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1086.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1086.0" y1="684.2" x2="1114.0" y2="668.5" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="1100.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Walther</text>
+<text x="1100.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">MURAT</text>
+<text x="1075.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="1124.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="1151.8" y="610.0" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1181.0" y="618.8" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1167.0" y="621.7" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1167.0" y1="637.4" x2="1195.0" y2="621.7" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="1181.0" y="646.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Beaumont</text>
+<text x="1181.0" y="654.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">MURAT</text>
+<text x="1156.5" y="664.3" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="1205.5" y="664.3" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="1070.8" y="563.3" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1100.0" y="572.0" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1086.0" y="574.9" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1086.0" y1="590.7" x2="1114.0" y2="574.9" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="1100.0" y="599.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Nansouty</text>
+<text x="1100.0" y="607.6" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">MURAT</text>
+<text x="1075.5" y="617.5" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="1124.5" y="617.5" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="1151.8" y="516.5" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1181.0" y="525.2" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1167.0" y="528.2" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1167.0" y1="543.9" x2="1195.0" y2="528.2" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="1181.0" y="552.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">d'Hautpoul</text>
+<text x="1181.0" y="560.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">MURAT</text>
+<text x="1156.5" y="570.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="1205.5" y="570.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="989.8" y="516.5" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<rect x="1005.0" y="528.2" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<circle cx="1019.0" cy="536.0" r="4.1" fill="#1B4F9C"/>
+<text x="1019.0" y="552.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Cav Res</text>
+<text x="1019.0" y="560.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">MURAT</text>
+<text x="994.5" y="570.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<text x="1043.5" y="570.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<rect x="827.8" y="516.5" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="857.0" y="525.2" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="843.0" y="528.2" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="843.0" y1="528.2" x2="871.0" y2="543.9" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="843.0" y1="543.9" x2="871.0" y2="528.2" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="857.0" y="552.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Oudinot</text>
+<text x="857.0" y="560.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">RESERVE</text>
+<text x="832.5" y="570.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">6</text>
+<text x="881.5" y="570.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="827.8" y="610.0" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="857.0" y="618.8" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="843.0" y="621.7" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="843.0" y1="621.7" x2="871.0" y2="637.4" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="843.0" y1="637.4" x2="871.0" y2="621.7" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="857.0" y="646.2" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Gd Inf</text>
+<text x="857.0" y="654.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">RESERVE</text>
+<text x="832.5" y="664.3" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">7</text>
+<text x="881.5" y="664.3" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="746.8" y="656.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="776.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">X</text>
+<rect x="762.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="762.0" y1="684.2" x2="790.0" y2="668.5" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="776.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Gd Lt</text>
+<text x="776.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">RESERVE</text>
+<text x="751.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="800.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">6</text>
+<rect x="908.8" y="656.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="938.0" y="665.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">X</text>
+<rect x="924.0" y="668.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="924.0" y1="684.2" x2="952.0" y2="668.5" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="938.0" y="692.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Gd Hvy</text>
+<text x="938.0" y="701.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">RESERVE</text>
+<text x="913.5" y="711.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="962.5" y="711.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="827.8" y="703.6" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<rect x="843.0" y="715.2" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<circle cx="857.0" cy="723.1" r="4.1" fill="#1B4F9C"/>
+<text x="857.0" y="739.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Guard</text>
+<text x="857.0" y="747.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">RESERVE</text>
+<text x="832.5" y="757.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<text x="881.5" y="757.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<rect x="989.8" y="890.6" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="1019.0" y="899.4" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="1005.0" y="902.3" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="1005.0" y1="902.3" x2="1033.0" y2="918.0" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="1005.0" y1="918.0" x2="1033.0" y2="902.3" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="1019.0" y="926.8" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Vandamme</text>
+<text x="1019.0" y="934.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">VANDAM</text>
+<text x="994.5" y="944.9" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">8</text>
+<text x="1043.5" y="944.9" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="827.8" y="1171.2" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<rect x="843.0" y="1182.9" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<circle cx="857.0" cy="1190.7" r="4.1" fill="#1B4F9C"/>
+<text x="857.0" y="1207.4" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">IV Arty</text>
+<text x="857.0" y="1215.5" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">ST-HIL</text>
+<text x="832.5" y="1225.4" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<text x="881.5" y="1225.4" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<rect x="908.8" y="1311.5" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="938.0" y="1320.3" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="924.0" y="1323.2" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="924.0" y1="1323.2" x2="952.0" y2="1338.9" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="924.0" y1="1338.9" x2="952.0" y2="1323.2" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="938.0" y="1347.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">St-Hilaire</text>
+<text x="938.0" y="1355.8" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">ST-HIL</text>
+<text x="913.5" y="1365.7" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">6</text>
+<text x="962.5" y="1365.7" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="665.8" y="2293.6" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="695.0" y="2302.3" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="681.0" y="2305.2" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="681.0" y1="2305.2" x2="709.0" y2="2321.0" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="681.0" y1="2321.0" x2="709.0" y2="2305.2" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="695.0" y="2329.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Legrand</text>
+<text x="695.0" y="2337.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">HOLD</text>
+<text x="670.5" y="2347.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<text x="719.5" y="2347.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="422.8" y="2620.9" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="452.0" y="2629.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">X</text>
+<rect x="438.0" y="2632.6" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="438.0" y1="2632.6" x2="466.0" y2="2648.3" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="438.0" y1="2648.3" x2="466.0" y2="2632.6" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="452.0" y="2657.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">3e/Tir.</text>
+<text x="452.0" y="2665.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">HOLD</text>
+<text x="427.5" y="2675.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<text x="476.5" y="2675.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="503.8" y="2293.6" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="533.0" y="2302.3" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">X</text>
+<rect x="519.0" y="2305.2" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="519.0" y1="2321.0" x2="547.0" y2="2305.2" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="533.0" y="2329.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Margaron</text>
+<text x="533.0" y="2337.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">HOLD</text>
+<text x="508.5" y="2347.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="557.5" y="2347.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
 <rect x="584.8" y="2620.9" width="58.3" height="58.3" fill="#F2C200" stroke="#161616" stroke-width="1.35"/>
 <text x="614.0" y="2629.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1A1A1A" letter-spacing="0.5">X</text>
 <rect x="600.0" y="2632.6" width="28.0" height="15.7" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>
@@ -1680,54 +1680,54 @@
 <rect x="12" y="3372.8" width="2678" height="200" fill="#fffaf2" stroke="#6a645c"/>
 <text x="24" y="3392.8" font-size="14" font-weight="700" fill="#2a241c">Reinforcements (enter on named hex)</text>
 <text x="24" y="3412.8" font-size="11" fill="#3a342c">Turn 2 (08:00), hex 0127 — Raygern-Telnitz road</text>
-<rect x="24.0" y="3420.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="53.2" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="39.2" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="39.2" y1="3432.5" x2="67.2" y2="3448.2" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="39.2" y1="3448.2" x2="67.2" y2="3432.5" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="53.2" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Friant</text>
-<text x="53.2" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">FRIANT</text>
-<text x="28.7" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<text x="77.7" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="92.3" y="3420.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="121.5" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="107.5" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="107.5" y1="3448.2" x2="135.5" y2="3432.5" stroke="#FFFFFF" stroke-width="1.6"/>
-<text x="121.5" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Bourcier</text>
-<text x="121.5" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">FRIANT</text>
-<text x="97.0" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">1</text>
-<text x="146.0" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="160.6" y="3420.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<rect x="175.8" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<circle cx="189.8" cy="3440.3" r="4.1" fill="#FFFFFF"/>
-<text x="189.8" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">III Arty</text>
-<text x="189.8" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">FRIANT</text>
-<text x="165.3" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
-<text x="214.3" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
+<rect x="24.0" y="3420.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="53.2" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="39.2" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="39.2" y1="3432.5" x2="67.2" y2="3448.2" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="39.2" y1="3448.2" x2="67.2" y2="3432.5" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="53.2" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Friant</text>
+<text x="53.2" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">FRIANT</text>
+<text x="28.7" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<text x="77.7" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="92.3" y="3420.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="121.5" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="107.5" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="107.5" y1="3448.2" x2="135.5" y2="3432.5" stroke="#1B4F9C" stroke-width="1.6"/>
+<text x="121.5" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Bourcier</text>
+<text x="121.5" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">FRIANT</text>
+<text x="97.0" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">1</text>
+<text x="146.0" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<rect x="160.6" y="3420.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<rect x="175.8" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<circle cx="189.8" cy="3440.3" r="4.1" fill="#1B4F9C"/>
+<text x="189.8" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">III Arty</text>
+<text x="189.8" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">FRIANT</text>
+<text x="165.3" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">2</text>
+<text x="214.3" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
 <text x="268.96000000000004" y="3412.8" font-size="11" fill="#3a342c">Turn 3 (09:00), hex 0108 — Brünn-Schlapanitz road</text>
-<rect x="269.0" y="3420.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="298.1" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="284.1" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="284.1" y1="3432.5" x2="312.1" y2="3448.2" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="284.1" y1="3448.2" x2="312.1" y2="3432.5" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="298.1" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Rivaud</text>
-<text x="298.1" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">BERNAD</text>
-<text x="273.6" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">6</text>
-<text x="322.6" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="337.3" y="3420.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<text x="366.4" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">XX</text>
-<rect x="352.4" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<line x1="352.4" y1="3432.5" x2="380.4" y2="3448.2" stroke="#FFFFFF" stroke-width="1.5"/>
-<line x1="352.4" y1="3448.2" x2="380.4" y2="3432.5" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="366.4" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Drouet</text>
-<text x="366.4" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">BERNAD</text>
-<text x="341.9" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<text x="390.9" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
-<rect x="405.6" y="3420.8" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
-<rect x="420.8" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
-<circle cx="434.8" cy="3440.3" r="4.1" fill="#FFFFFF"/>
-<text x="434.8" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">I Arty</text>
-<text x="434.8" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">BERNAD</text>
-<text x="410.3" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
-<text x="459.3" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
+<rect x="269.0" y="3420.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="298.1" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="284.1" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="284.1" y1="3432.5" x2="312.1" y2="3448.2" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="284.1" y1="3448.2" x2="312.1" y2="3432.5" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="298.1" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Rivaud</text>
+<text x="298.1" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">BERNAD</text>
+<text x="273.6" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">6</text>
+<text x="322.6" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="337.3" y="3420.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<text x="366.4" y="3429.6" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1B4F9C" letter-spacing="0.5">XX</text>
+<rect x="352.4" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<line x1="352.4" y1="3432.5" x2="380.4" y2="3448.2" stroke="#1B4F9C" stroke-width="1.5"/>
+<line x1="352.4" y1="3448.2" x2="380.4" y2="3432.5" stroke="#1B4F9C" stroke-width="1.5"/>
+<text x="366.4" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">Drouet</text>
+<text x="366.4" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">BERNAD</text>
+<text x="341.9" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">5</text>
+<text x="390.9" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="405.6" y="3420.8" width="58.3" height="58.3" fill="#FFFFFF" stroke="#1B4F9C" stroke-width="2.2"/>
+<rect x="420.8" y="3432.5" width="28.0" height="15.7" fill="none" stroke="#1B4F9C" stroke-width="1.6"/>
+<circle cx="434.8" cy="3440.3" r="4.1" fill="#1B4F9C"/>
+<text x="434.8" y="3457.0" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1B4F9C">I Arty</text>
+<text x="434.8" y="3465.1" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1B4F9C" opacity="0.85">BERNAD</text>
+<text x="410.3" y="3475.0" text-anchor="start" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
+<text x="459.3" y="3475.0" text-anchor="end" font-size="11.1" font-weight="700" fill="#1B4F9C">3</text>
 </svg>

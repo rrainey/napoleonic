@@ -35,7 +35,7 @@ PAD_TOP = 78
 
 # nation: (background, foreground)
 COLORS = {
-    "fr": ("#1B4F9C", "#FFFFFF"),
+    "fr": ("#FFFFFF", "#1B4F9C"),
     "at": ("#F2C200", "#1A1A1A"),
     "ru": ("#16613C", "#FFFFFF"),
 }
@@ -555,9 +555,11 @@ def counter_svg(x: float, y: float, side: float, piece: tuple) -> list[str]:
     _ident, face, nation, kind, echelon, cs, ma, _col, _row, parent_id, _et, _eh, _note = piece
     background, foreground = COLORS[nation]
     parent_short = PARENTS[parent_id][1]
+    border = foreground if nation == "fr" else "#161616"
+    border_w = "2.2" if nation == "fr" else "1.35"
     parts = [
         f'<rect x="{x:.1f}" y="{y:.1f}" width="{side:.1f}" height="{side:.1f}" '
-        f'fill="{background}" stroke="#161616" stroke-width="1.35"/>'
+        f'fill="{background}" stroke="{border}" stroke-width="{border_w}"/>'
     ]
     if echelon:
         parts.append(

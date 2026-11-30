@@ -59,10 +59,10 @@ function hexFill(h: HexDef): string {
   return "#f7f1e6";
 }
 
-function unitColors(nationality: string): { bg: string; fg: string } {
-  if (nationality === "french") return { bg: "#1B4F9C", fg: "#FFFFFF" };
-  if (nationality === "austrian") return { bg: "#F2C200", fg: "#1A1A1A" };
-  return { bg: "#16613C", fg: "#FFFFFF" };
+function unitColors(nationality: string): { bg: string; fg: string; border: string } {
+  if (nationality === "french") return { bg: "#FFFFFF", fg: "#1B4F9C", border: "#1B4F9C" };
+  if (nationality === "austrian") return { bg: "#F2C200", fg: "#1A1A1A", border: "#111111" };
+  return { bg: "#16613C", fg: "#FFFFFF", border: "#111111" };
 }
 
 export interface HexBoardProps {
@@ -529,7 +529,7 @@ export function HexBoard({
               const pDef = index.parentDefById.get(uDef.parentId)!;
               const pSt = state.parents[uDef.parentId]!;
               const [cx, cy] = hexCenter(hexCol(u.hex!), hexRow(u.hex!));
-              const { bg, fg } = unitColors(uDef.nationality);
+              const { bg, fg, border } = unitColors(uDef.nationality);
               const x = cx - counterSide / 2;
               const y = cy - counterSide / 2;
               const isSelected = selectedUnitId === u.id;
@@ -579,8 +579,8 @@ export function HexBoard({
                     height={counterSide}
                     rx={2}
                     fill={bg}
-                    stroke="#111111"
-                    strokeWidth={1.1}
+                    stroke={border}
+                    strokeWidth={uDef.nationality === "french" ? 1.7 : 1.1}
                     opacity={u.hasAttacked ? 0.72 : 1}
                   />
                   {/* NATO frame */}

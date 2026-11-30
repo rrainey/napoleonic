@@ -36,10 +36,10 @@ LABEL_GAP = 3.8
 ROW_GAP = 3.2
 PAGE_MARGIN = 8.0
 
-# Field, ink. French is specified. Austrian and Russian are the scheme
-# suggested for this sheet: Habsburg yellow, and a green that is not blue.
+# Field, ink. French is blue on white for clear low-light contrast against
+# Austrian Habsburg yellow and Russian dark green.
 COLORS = {
-    "fr": ("#1B4F9C", "#FFFFFF"),
+    "fr": ("#FFFFFF", "#1B4F9C"),
     "at": ("#F2C200", "#1A1A1A"),
     "ru": ("#16613C", "#FFFFFF"),
 }
@@ -115,7 +115,7 @@ PARENT = {
 SECTIONS = [
     (
         "French",
-        "White on blue.",
+        "Blue on white.",
         [
             [
                 ("Lannes", ["au-fr-suchet", "au-fr-caffarelli", "au-fr-trelliard", "au-fr-arty-v"]),
@@ -326,6 +326,11 @@ def counter_paths(face_name: Face, face_factor: Face, piece: tuple, layout: dict
         parts.append(element)
 
     add(f'<rect x="0" y="0" width="{SIDE}" height="{SIDE}" fill="{field}"/>')
+    if field.upper() == "#FFFFFF":
+        add(
+            f'<rect x="0.18" y="0.18" width="{num(SIDE - 0.36)}" height="{num(SIDE - 0.36)}" '
+            f'fill="none" stroke="{ink}" stroke-width="0.36"/>'
+        )
 
     # Frame. The 3:2 friendly ground rectangle. Diagonals use its corners.
     frame_x = layout["frame_x"]
@@ -455,7 +460,7 @@ def main() -> None:
         "Frame and icon are MIL-STD-2525. Saltire, infantry. Slash, cavalry. Disc, field artillery.",
         "Echelon sits above the frame: XX division, X brigade, III regiment. Artillery parks have none.",
         "Strength is the lower left. Movement is the lower right. Under the name: demoralization parent.",
-        "French white on blue. Austrian black on yellow. Russian white on green. No other nation is a counter.",
+        "French blue on white. Austrian black on yellow. Russian white on green. No other nation is a counter.",
     ]
     y = PAGE_MARGIN + 12.0
     for line in key_lines:

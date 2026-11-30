@@ -26,10 +26,10 @@
 <polygon points="93.4,68.17 88.3,77 78.1,77 73,68.17 78.1,59.33 88.3,59.33" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
 <polygon points="93.4,85.83 88.3,94.67 78.1,94.67 73,85.83 78.1,77 88.3,77" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
 <polygon points="93.4,103.5 88.3,112.33 78.1,112.33 73,103.5 78.1,94.67 88.3,94.67" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
-<rect x="30.7" y="37.47" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
-<text x="37.3" y="40.62" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
-<text x="31.8" y="44.62" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
-<text x="42.8" y="44.62" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="30.7" y="37.47" width="13.2" height="8.4" rx="0.4" fill="#ffffff" stroke="#1B4F9C" stroke-width="0.35"/>
+<text x="37.3" y="40.62" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#1B4F9C">Inf</text>
+<text x="31.8" y="44.62" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#1B4F9C">6</text>
+<text x="42.8" y="44.62" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#1B4F9C">4</text>
 <rect x="46" y="46.3" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
 <text x="52.6" y="49.45" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
 <text x="47.1" y="53.45" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>

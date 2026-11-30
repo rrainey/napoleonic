@@ -16,14 +16,14 @@
 <polygon points="98.5,31.96 92.75,41.92 81.25,41.92 75.5,31.96 81.25,22 92.75,22" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
 <polygon points="98.5,51.88 92.75,61.84 81.25,61.84 75.5,51.88 81.25,41.92 92.75,41.92" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
 <polygon points="98.5,71.8 92.75,81.76 81.25,81.76 75.5,71.8 81.25,61.84 92.75,61.84" fill="#fffdf8" stroke="#b7ad98" stroke-width="0.45" stroke-linejoin="round"/>
-<rect x="28.65" y="37.72" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
-<text x="35.25" y="40.87" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
-<text x="29.75" y="44.87" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
-<text x="40.75" y="44.87" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
-<rect x="63.15" y="37.72" width="13.2" height="8.4" rx="0.4" fill="#1B4F9C" stroke="#ffffff" stroke-width="0.35"/>
-<text x="69.75" y="40.87" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
-<text x="64.25" y="44.87" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">6</text>
-<text x="75.25" y="44.87" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">4</text>
+<rect x="28.65" y="37.72" width="13.2" height="8.4" rx="0.4" fill="#ffffff" stroke="#1B4F9C" stroke-width="0.35"/>
+<text x="35.25" y="40.87" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#1B4F9C">Inf</text>
+<text x="29.75" y="44.87" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#1B4F9C">6</text>
+<text x="40.75" y="44.87" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#1B4F9C">4</text>
+<rect x="63.15" y="37.72" width="13.2" height="8.4" rx="0.4" fill="#ffffff" stroke="#1B4F9C" stroke-width="0.35"/>
+<text x="69.75" y="40.87" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#1B4F9C">Inf</text>
+<text x="64.25" y="44.87" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#1B4F9C">6</text>
+<text x="75.25" y="44.87" text-anchor="end" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#1B4F9C">4</text>
 <rect x="45.9" y="27.76" width="13.2" height="8.4" rx="0.4" fill="#16613C" stroke="#ffffff" stroke-width="0.35"/>
 <text x="52.5" y="30.91" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="2.7" font-weight="700" fill="#ffffff">Inf</text>
 <text x="47" y="34.91" font-family="Liberation Sans, sans-serif" font-size="3.3" font-weight="700" fill="#ffffff">3</text>

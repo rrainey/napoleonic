@@ -177,7 +177,7 @@ def figure_combat() -> str:
             hexes.append((col, row))
     board = Board(radius)
     draw_patch(board, hexes, origin, {})
-    board.chip(*attacker, origin, FRENCH, WHITE, "Inf", 5, 4)
+    board.chip(*attacker, origin, WHITE, FRENCH, "Inf", 5, 4)
     board.chip(*defender, origin, RUSSIAN, WHITE, "Inf", 4, 4)
     ax, ay = board.center(*attacker, origin)
     dx, dy = board.center(*defender, origin)
@@ -200,8 +200,8 @@ def figure_combined() -> str:
     hexes = [(col, row) for col in range(0, 5) for row in range(0, 3)]
     board = Board(radius)
     draw_patch(board, hexes, origin, {})
-    board.chip(*a1, origin, FRENCH, WHITE, "Inf", 6, 4)
-    board.chip(*a2, origin, FRENCH, WHITE, "Inf", 6, 4)
+    board.chip(*a1, origin, WHITE, FRENCH, "Inf", 6, 4)
+    board.chip(*a2, origin, WHITE, FRENCH, "Inf", 6, 4)
     board.chip(*d1, origin, RUSSIAN, WHITE, "Inf", 3, 4)
     board.chip(*d2, origin, RUSSIAN, WHITE, "Inf", 3, 4)
     board.label(8, 8, "Figure 3. One attack against two defending units.", 3.6, weight="700")
@@ -230,8 +230,8 @@ def figure_bombard() -> str:
     def panel(origin: tuple[float, float], blocked: bool) -> None:
         fills = {middle: WOODS} if blocked else {}
         draw_patch(board, hexes, origin, fills)
-        board.chip(*gun, origin, FRENCH, WHITE, "Gun", 3, 3)
-        board.chip(*infantry, origin, FRENCH, WHITE, "Inf", 6, 4)
+        board.chip(*gun, origin, WHITE, FRENCH, "Gun", 3, 3)
+        board.chip(*infantry, origin, WHITE, FRENCH, "Inf", 6, 4)
         board.chip(*target, origin, RUSSIAN, WHITE, "Inf", 4, 4)
         gx, gy = board.center(*gun, origin)
         tx, ty = board.center(*target, origin)
@@ -288,7 +288,7 @@ def figure_retreat() -> str:
     fills[defender] = ZONE
     board = Board(radius)
     draw_patch(board, hexes, origin, fills)
-    board.chip(*attacker, origin, FRENCH, WHITE, "Inf", 6, 4)
+    board.chip(*attacker, origin, WHITE, FRENCH, "Inf", 6, 4)
     board.chip(*defender, origin, RUSSIAN, WHITE, "Inf", 4, 4)
     board.chip(*enemy, origin, RUSSIAN, WHITE, "Cav", 2, 5)
     board.chip(*friend, origin, RUSSIAN, WHITE, "Inf", 3, 4)
