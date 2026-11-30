@@ -2,7 +2,26 @@
 
 import { buildOccupancy, computeZocSet, otherSide } from "./loc";
 import { ELEVATION_RANK, type ScenarioIndex } from "./scenario";
-import type { GameState, HexId, UnitState } from "./types";
+import type { GameState, HexId, UnitState, UnitType } from "./types";
+
+/**
+ * Units held in the Goldbach morning fog during Turn 1 (07:00) when the optional
+ * `morningFogHold` rule is enabled (default: true). They release automatically on Turn 2 (08:00).
+ */
+export const MORNING_FOG_HOLD_UNIT_IDS: ReadonlySet<string> = new Set([
+  "au-fr-sthilaire",
+  "au-fr-vandamme",
+  "au-fr-arty-iv",
+]);
+
+/** Returns true if `unitId` cannot move right now due to the Turn 1 Morning Fog Hold rule. */
+export function isUnitHeldByMorningFog(state: GameState, unitId: string): boolean {
+  return (
+    (state.options.morningFogHold ?? true) &&
+    state.turn === 1 &&
+    MORNING_FOG_HOLD_UNIT_IDS.has(unitId)
+  );
+}
 
 /**
  * Returns the MP cost to step from `fromHex` to adjacent `toHex`, or null if illegal.
@@ -10,23 +29,26 @@ import type { GameState, HexId, UnitState } from "./types";
  * Rules:
  * - Impassable terrain (`pond`, `woods`) and impassable stream edges return null.
  * - `woods-road` hexes may be entered and exited only across connected road hexsides.
- * - Base step cost = 1 MP.
- * - Uphill step (`low -> shoulder` or `shoulder -> crest`, or `low -> crest`): +1 MP (2 MP total),
- *   NEGATED if `fromHex` and `toHex` are connected by a road hexside (costs 1 MP).
+ * - Bridges cost 1 MP for all arms.
+ * - Fords / causeways cost 2 MP for infantry and cavalry, and are impassable to artillery.
+ * - Base step cost = 1 MP (2 MP across a ford).
+ * - Uphill step (`low -> shoulder` or `shoulder -> crest`, or `low -> crest`): +1 MP,
+ *   NEGATED if `fromHex` and `toHex` are connected by a road hexside.
  */
 export function stepMpCost(
   fromHex: HexId,
   toHex: HexId,
-  index: ScenarioIndex
+  index: ScenarioIndex,
+  unitType?: UnitType
 ): number | null {
-  if (!index.canCrossEdge(fromHex, toHex)) return null;
+  if (!index.canCrossEdge(fromHex, toHex, unitType)) return null;
   const fromDef = index.hexById.get(fromHex)!;
   const toDef = index.hexById.get(toHex)!;
+  const crossing = index.getStreamCrossing(fromHex, toHex);
+  const baseCost = crossing === "ford" ? 2 : 1;
   const uphill = ELEVATION_RANK[toDef.elevation] > ELEVATION_RANK[fromDef.elevation];
-  if (uphill && !index.isRoadConnected(fromHex, toHex)) {
-    return 2;
-  }
-  return 1;
+  const uphillPenalty = uphill && !index.isRoadConnected(fromHex, toHex) ? 1 : 0;
+  return baseCost + uphillPenalty;
 }
 
 export interface ReachableResult {
@@ -58,6 +80,11 @@ export function computeReachableHexes(
 
   const uDef = index.unitDefById.get(unit.id);
   if (!uDef) return { costs, prev };
+
+  // Optional Turn 1 Morning Fog Hold: Soult's assault divisions wait in the fog until 08:00
+  if (isUnitHeldByMorningFog(state, unit.id)) {
+    return { costs, prev };
+  }
 
   const remainingMp = uDef.movementAllowance - unit.mpSpent;
   if (remainingMp <= 0) return { costs, prev };
@@ -97,7 +124,7 @@ export function computeReachableHexes(
       if (occ && index.unitDefById.get(occ.id)!.side === enemy) {
         continue;
       }
-      const step = stepMpCost(current.hex, nb, index);
+      const step = stepMpCost(current.hex, nb, index, uDef.type);
       if (step === null) continue;
       const nd = current.dist + step;
       if (nd > remainingMp) continue;

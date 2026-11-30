@@ -11,6 +11,7 @@ import type {
   Side,
   StreamEdgeDef,
   UnitDef,
+  UnitType,
 } from "./types";
 
 export function edgeKey(a: HexId, b: HexId): string {
@@ -34,9 +35,10 @@ export interface ScenarioIndex {
   unitIdsByParent: Map<string, string[]>;
   westBankGoldbachSet: Set<HexId>;
   objectiveHexIds: Set<HexId>;
+  getStreamCrossing(a: HexId, b: HexId): "none" | "bridge" | "ford" | null;
   isImpassableStreamEdge(a: HexId, b: HexId): boolean;
   isRoadConnected(a: HexId, b: HexId): boolean;
-  canCrossEdge(a: HexId, b: HexId): boolean;
+  canCrossEdge(a: HexId, b: HexId, unitType?: UnitType): boolean;
   isHexOnEdge(hex: HexId, edge: EdgeSide): boolean;
   isFriendlyLocEdge(hex: HexId, side: Side): boolean;
 }
@@ -92,6 +94,14 @@ export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
     pack.objectives.holubitzHex,
   ]);
 
+  const getStreamCrossing = (
+    a: HexId,
+    b: HexId
+  ): "none" | "bridge" | "ford" | null => {
+    const se = streamByEdge.get(edgeKey(a, b));
+    return se ? se.crossing : null;
+  };
+
   const isImpassableStreamEdge = (a: HexId, b: HexId): boolean => {
     const se = streamByEdge.get(edgeKey(a, b));
     return se !== undefined && se.crossing === "none";
@@ -100,12 +110,14 @@ export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
   const isRoadConnected = (a: HexId, b: HexId): boolean =>
     roadEdges.has(edgeKey(a, b));
 
-  const canCrossEdge = (a: HexId, b: HexId): boolean => {
+  const canCrossEdge = (a: HexId, b: HexId, unitType?: UnitType): boolean => {
     const ha = hexById.get(a);
     const hb = hexById.get(b);
     if (!ha || !hb) return false;
     if (hb.terrain === "pond" || hb.terrain === "woods") return false;
-    if (isImpassableStreamEdge(a, b)) return false;
+    const crossing = getStreamCrossing(a, b);
+    if (crossing === "none") return false;
+    if (crossing === "ford" && unitType === "artillery") return false;
     if (ha.terrain === "woods-road" || hb.terrain === "woods-road") {
       return isRoadConnected(a, b);
     }
@@ -139,6 +151,7 @@ export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
     unitIdsByParent,
     westBankGoldbachSet,
     objectiveHexIds,
+    getStreamCrossing,
     isImpassableStreamEdge,
     isRoadConnected,
     canCrossEdge,

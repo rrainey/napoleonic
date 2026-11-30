@@ -1,6 +1,6 @@
-# Austerlitz — Cardboard Order of Battle (`austerlitz-v1.0`)
+# Austerlitz — Cardboard Order of Battle (`austerlitz-v1.1`)
 
-**Status:** Canonical `austerlitz-v1.0` counter mix (62 units: 27 French = 98 CS, 35 Allied = 110 CS; 16 Parent Formations). Rendered on [`counters.svg`](counters.svg) and deployed at 07:00 on [`setup.svg`](setup.svg) / [`setup.txt`](setup.txt). Exported into [`../../../packages/engine/src/scenarios/austerlitz/data.json`](../../../packages/engine/src/scenarios/austerlitz/data.json).
+**Status:** Canonical `austerlitz-v1.1` counter mix (63 units: 28 French = 98 CS, 35 Allied = 110 CS; 16 Parent Formations). Rendered on [`counters.svg`](counters.svg) and deployed at 07:00 on [`setup.svg`](setup.svg) / [`setup.txt`](setup.txt). Exported into [`../../../packages/engine/src/scenarios/austerlitz/data.json`](../../../packages/engine/src/scenarios/austerlitz/data.json).
 
 **Related:** [`../../rules/austerlitz.md`](../../rules/austerlitz.md) · [`map-design.md`](map-design.md) · [`../candidates/oob-austerlitz.md`](../candidates/oob-austerlitz.md) (earlier raw notes)
 
@@ -10,9 +10,9 @@
 - **Combat strengths:** Infantry ≈ men ÷ 1,000 (rounded; French & Russian Guard priced for quality); Cavalry ≈ sabres ÷ 900 (min `1`); Artillery ≈ 1 per 10 guns (corps/column parks; battalion guns folded into infantry).
 - **Parent Formations (16 total):** Each counter carries its Formation Cohesion parent mark (`ST-HIL`, `VANDAM`, `4 COL`, etc.). **Saint-Hilaire (+ IV Arty)** and **Vandamme** are split into separate parents so Saint-Hilaire's historical crisis on the Pratzeberg does not demoralize Vandamme.
 
-## 2. French Counters (27 units, 98 CS)
+## 2. French Counters (28 units, 98 CS)
 
-### 2.1 On the sheet at 07:00 (21 units, 78 CS)
+### 2.1 On the sheet at 07:00 (22 units, 78 CS)
 
 | ID | Piece | Parent | Type | CS | MA | Setup Hex | Historical Notes |
 |---|---|---|---|---:|---:|---|---|
@@ -35,7 +35,8 @@
 | `au-fr-vandamme` | Vandamme | `VANDAM` | Inf | 8 | 4 | `1109` | West of Girzikowitz; includes Varé's brigade for the day. |
 | `au-fr-sthilaire` | St-Hilaire | `ST-HIL` | Inf | 6 | 4 | `1013` | West of Puntowitz; includes Morand's 10th Light. |
 | `au-fr-arty-iv` | IV Arty | `ST-HIL` | Arty | 4 | 3 | `0912` | Soult's 35 guns (6 × 12-pdr reserve fought directly with St-Hilaire). |
-| `au-fr-legrand` | Legrand | `HOLD` | Inf | 7 | 4 | `0724` | On Sokolnitz (west bank); 26th Light, 3rd/18th/75th Line, Tirailleurs. |
+| `au-fr-legrand` | Legrand | `HOLD` | Inf | 4 | 4 | `0724` | On Sokolnitz (west bank; ZOC covers Sokolnitz castle `0723`). Merle's brigade (26th Light, 18th/75th Line). |
+| `au-fr-legrand-telnitz` | 3e/Tir. | `HOLD` | Inf | 3 | 4 | `0427` | Garrisoning Telnitz (`0427`) at 07:00. 3rd Line, Tirailleurs du Pô & Corsican Tirailleurs. |
 | `au-fr-margaron` | Margaron | `HOLD` | Cav | 2 | 5 | `0524` | IV Corps light cav behind Legrand. |
 
 ### 2.2 Morning Reinforcements (6 units, 20 CS)
@@ -55,7 +56,7 @@
 
 | Parent | Units (CS-MA @ Setup Hex) | Total CS |
 |---|---|---:|
-| **Kienmayer** (`KIEN`, Austrian) | Carneville Inf `3-4 @0528`, Stutterheim Cav `1-5 @0627`, Nostitz Cav `1-5 @0727`, M. Liecht. Cav `2-5 @0826`, Kienmayer Arty `2-3 @0726` | **9** |
+| **Kienmayer** (`KIEN`, Austrian) | Carneville Inf `3-4 @0627`, Stutterheim Cav `1-5 @0727`, Nostitz Cav `1-5 @0827`, M. Liecht. Cav `2-5 @0826`, Kienmayer Arty `2-3 @0726` | **9** |
 | **1st Col — Dokhturov** (`1 COL`) | Löwis Inf `4-4 @1025`, Urusov Inf `5-4 @1126`, Urusov 2 Inf `4-4 @1026`, 1st Col Arty `3-3 @1226` | **16** |
 | **2nd Col — Langeron** (`2 COL`) | Olsufiev Inf `6-4 @1022`, Kamensky Inf `5-4 @1223`, 2nd Col Arty `2-3 @1123` | **13** |
 | **3rd Col — Przybyszewski** (`3 COL`) | Muller Inf `4-4 @1219`, Selekhov Inf `4-4 @1320`, 3rd Col Arty `2-3 @1220` | **10** |

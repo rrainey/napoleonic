@@ -437,7 +437,7 @@ export function findRetreatCandidates(
   const nbs = index.neighborsById.get(unit.hex) ?? [];
   for (const nb of nbs) {
     if (blockedHexes.has(nb)) continue;
-    if (!index.canCrossEdge(unit.hex, nb)) continue;
+    if (!index.canCrossEdge(unit.hex, nb, uDef.type)) continue;
     if (enemyZoc.has(nb)) continue;
     const occ = byHex.get(nb);
     if (occ && index.unitDefById.get(occ.id)!.side === enemy) continue;

@@ -27,12 +27,12 @@ sheet 31 cols × 34 rows, shift (0, 0)
 - Satschan: 931 (9,31)
 - Menitz: 133 (1,33)
 
-## Bridges
-- Girzikowitz: 1209 edge NE
-- Puntowitz: 1113 edge SE
-- Kobelnitz: 917 edge SE
-- Sokolnitz: 723 edge SE
-- Telnitz: 427 edge SE
+## Crossings
+- Girzikowitz (bridge): 1209 edge NE
+- Puntowitz (bridge): 1113 edge SE
+- Kobelnitz (ford): 917 edge SE
+- Sokolnitz (bridge): 723 edge SE
+- Telnitz (bridge): 427 edge SE
 
 ## Road crossings of a stream
 - Girzikowitz road: 1209 -> 1309 via NE (Goldbach, bridge)

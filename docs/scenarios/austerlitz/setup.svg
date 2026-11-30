@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2702 3598" width="2702" height="3598" font-family="DejaVu Sans, Liberation Sans, sans-serif">
 <rect width="2702" height="3598" fill="#f7f1e6"/>
-<text x="16" y="28" font-size="22" font-weight="700" fill="#2a241c">Austerlitz — 07:00, 2 December 1805 (400 m/hex, v1.0)</text>
+<text x="16" y="28" font-size="22" font-weight="700" fill="#2a241c">Austerlitz — 07:00, 2 December 1805 (400 m/hex, v1.1)</text>
 <text x="16" y="48" font-size="13" fill="#3a342c">31×34 playable grid. One counter per hex. Strength lower-left, movement lower-right. Parent formation below unit name. North at top.</text>
 <text x="16" y="66" font-size="12" fill="#5c564c">Reinforcements enter at 0127 (Friant, 08:00) and 0108 (Bernadotte, 09:00). French white on blue; Austrian black on yellow; Russian white on green.</text>
 <g id="hexes">
@@ -1072,108 +1072,109 @@
 <path d="M 1748.0,966.5 C 1758.1,960.7 1778.9,945.9 1788.5,943.2 C 1798.1,940.4 1818.8,939.0 1829.0,939.0 C 1839.2,939.0 1859.6,941.7 1869.5,943.2 C 1879.4,944.6 1899.7,950.1 1910.0,950.1 C 1920.3,950.1 1940.6,944.6 1950.5,943.2 C 1960.4,941.7 1980.9,940.3 1991.0,940.3 C 2001.1,940.3 2021.6,941.7 2031.5,943.2 C 2041.4,944.6 2061.7,950.7 2072.0,950.7 C 2082.3,950.7 2103.1,946.6 2112.5,943.2 C 2121.9,939.7 2144.7,928.8 2154.8,922.9 C 2165.0,917.1 2185.8,902.8 2193.5,896.4 C 2201.2,890.0 2214.3,873.5 2219.4,864.6 C 2224.6,855.7 2232.3,836.1 2234.0,826.2 C 2235.7,816.4 2234.8,791.2 2234.8,779.5 C 2234.8,767.8 2232.3,742.6 2234.0,732.7 C 2235.7,722.9 2228.2,696.1 2234.0,685.9 C 2239.8,675.8 2266.8,669.0 2274.5,662.6 C 2282.2,656.1 2303.6,642.9 2313.7,637.0 C 2323.9,631.2 2346.8,620.8 2355.5,615.8 C 2364.2,610.8 2384.0,595.1 2394.2,589.2 C 2404.3,583.4 2427.1,572.5 2436.5,569.0 C 2445.9,565.6 2466.7,561.5 2477.0,561.5 C 2487.3,561.5 2507.9,566.3 2517.5,569.0 C 2525.8,571.4 2538.0,576.3 2544.2,579.9 C 2548.2,582.2 2552.6,590.9 2558.0,592.4"/>
 </g>
 <g id="brook" stroke="#2a6fbf" stroke-width="5.2" stroke-linecap="round" fill="none">
-<line x1="2585.0" y1="1948.6" x2="2531.0" y2="1948.6"/>
-<line x1="2018.0" y1="1901.8" x2="2045.0" y2="1948.6"/>
-<line x1="911.0" y1="1761.6" x2="884.0" y2="1808.3"/>
-<line x1="1046.0" y1="873.0" x2="1073.0" y2="919.8"/>
-<line x1="2504.0" y1="1901.8" x2="2531.0" y2="1948.6"/>
-<line x1="1478.0" y1="2556.6" x2="1451.0" y2="2603.3"/>
-<line x1="2045.0" y1="2229.2" x2="2018.0" y2="2276.0"/>
-<line x1="992.0" y1="1621.3" x2="965.0" y2="1668.0"/>
-<line x1="749.0" y1="2042.1" x2="722.0" y2="2088.9"/>
-<line x1="1073.0" y1="1387.4" x2="1046.0" y2="1434.2"/>
-<line x1="1046.0" y1="1434.2" x2="1073.0" y2="1481.0"/>
-<line x1="2180.0" y1="1901.8" x2="2126.0" y2="1901.8"/>
-<line x1="1046.0" y1="1247.1" x2="1073.0" y2="1293.9"/>
-<line x1="2099.0" y1="1855.1" x2="2126.0" y2="1901.8"/>
-<line x1="1127.0" y1="1013.3" x2="1154.0" y2="1060.1"/>
-<line x1="587.0" y1="2509.8" x2="560.0" y2="2556.6"/>
-<line x1="560.0" y1="2556.6" x2="587.0" y2="2603.3"/>
-<line x1="1613.0" y1="2509.8" x2="1559.0" y2="2509.8"/>
+<line x1="722.0" y1="2369.5" x2="668.0" y2="2369.5"/>
 <line x1="1073.0" y1="2790.4" x2="1046.0" y2="2837.2"/>
-<line x1="1532.0" y1="2556.6" x2="1478.0" y2="2556.6"/>
-<line x1="2261.0" y1="1855.1" x2="2288.0" y2="1901.8"/>
+<line x1="2342.0" y1="1901.8" x2="2369.0" y2="1948.6"/>
 <line x1="1073.0" y1="1106.8" x2="1046.0" y2="1153.6"/>
-<line x1="749.0" y1="2229.2" x2="722.0" y2="2276.0"/>
-<line x1="722.0" y1="2276.0" x2="749.0" y2="2322.7"/>
 <line x1="2450.0" y1="1901.8" x2="2423.0" y2="1948.6"/>
-<line x1="884.0" y1="1901.8" x2="830.0" y2="1901.8"/>
-<line x1="2045.0" y1="2135.7" x2="2018.0" y2="2182.4"/>
+<line x1="1127.0" y1="919.8" x2="1154.0" y2="966.5"/>
+<line x1="1154.0" y1="2743.6" x2="1127.0" y2="2790.4"/>
 <line x1="506.0" y1="2650.1" x2="479.0" y2="2696.9"/>
 <line x1="1883.0" y1="2322.7" x2="1856.0" y2="2369.5"/>
 <line x1="1073.0" y1="1293.9" x2="1046.0" y2="1340.7"/>
-<line x1="2504.0" y1="1901.8" x2="2450.0" y2="1901.8"/>
-<line x1="2018.0" y1="1995.4" x2="2045.0" y2="2042.1"/>
-<line x1="2099.0" y1="1855.1" x2="2045.0" y2="1855.1"/>
-<line x1="2207.0" y1="1855.1" x2="2180.0" y2="1901.8"/>
-<line x1="1640.0" y1="2463.0" x2="1613.0" y2="2509.8"/>
-<line x1="1937.0" y1="2322.7" x2="1883.0" y2="2322.7"/>
-<line x1="1208.0" y1="2743.6" x2="1154.0" y2="2743.6"/>
-<line x1="749.0" y1="2135.7" x2="722.0" y2="2182.4"/>
-<line x1="830.0" y1="1901.8" x2="803.0" y2="1948.6"/>
-<line x1="1559.0" y1="2509.8" x2="1532.0" y2="2556.6"/>
-<line x1="668.0" y1="2369.5" x2="641.0" y2="2416.3"/>
-<line x1="965.0" y1="1574.5" x2="992.0" y2="1621.3"/>
-<line x1="803.0" y1="2042.1" x2="749.0" y2="2042.1"/>
-<line x1="911.0" y1="1855.1" x2="884.0" y2="1901.8"/>
-<line x1="2342.0" y1="1901.8" x2="2288.0" y2="1901.8"/>
-<line x1="803.0" y1="1948.6" x2="830.0" y2="1995.4"/>
-<line x1="2045.0" y1="1855.1" x2="2018.0" y2="1901.8"/>
-<line x1="641.0" y1="2416.3" x2="668.0" y2="2463.0"/>
-<line x1="1316.0" y1="2650.1" x2="1289.0" y2="2696.9"/>
-<line x1="722.0" y1="2182.4" x2="749.0" y2="2229.2"/>
-<line x1="1127.0" y1="919.8" x2="1073.0" y2="919.8"/>
-<line x1="1775.0" y1="2416.3" x2="1721.0" y2="2416.3"/>
-<line x1="1154.0" y1="966.5" x2="1127.0" y2="1013.3"/>
-<line x1="1964.0" y1="2276.0" x2="1937.0" y2="2322.7"/>
-<line x1="1235.0" y1="2696.9" x2="1208.0" y2="2743.6"/>
-<line x1="1127.0" y1="2790.4" x2="1073.0" y2="2790.4"/>
-<line x1="2018.0" y1="2088.9" x2="2045.0" y2="2135.7"/>
-<line x1="1046.0" y1="1527.7" x2="992.0" y2="1527.7"/>
-<line x1="1856.0" y1="2369.5" x2="1802.0" y2="2369.5"/>
-<line x1="1127.0" y1="1106.8" x2="1073.0" y2="1106.8"/>
-<line x1="1370.0" y1="2650.1" x2="1316.0" y2="2650.1"/>
-<line x1="560.0" y1="2650.1" x2="506.0" y2="2650.1"/>
-<line x1="992.0" y1="2837.2" x2="965.0" y2="2883.9"/>
-<line x1="830.0" y1="1995.4" x2="803.0" y2="2042.1"/>
-<line x1="668.0" y1="2463.0" x2="641.0" y2="2509.8"/>
-<line x1="722.0" y1="2369.5" x2="668.0" y2="2369.5"/>
-<line x1="722.0" y1="2088.9" x2="749.0" y2="2135.7"/>
-<line x1="1721.0" y1="2416.3" x2="1694.0" y2="2463.0"/>
-<line x1="884.0" y1="1808.3" x2="911.0" y2="1855.1"/>
-<line x1="2045.0" y1="1948.6" x2="2018.0" y2="1995.4"/>
-<line x1="1802.0" y1="2369.5" x2="1775.0" y2="2416.3"/>
-<line x1="1154.0" y1="2743.6" x2="1127.0" y2="2790.4"/>
-<line x1="1073.0" y1="1481.0" x2="1046.0" y2="1527.7"/>
-<line x1="2342.0" y1="1901.8" x2="2369.0" y2="1948.6"/>
-<line x1="911.0" y1="1668.0" x2="884.0" y2="1714.8"/>
+<line x1="1289.0" y1="2696.9" x2="1235.0" y2="2696.9"/>
 <line x1="1154.0" y1="1060.1" x2="1127.0" y2="1106.8"/>
 <line x1="1397.0" y1="2603.3" x2="1370.0" y2="2650.1"/>
 <line x1="587.0" y1="2603.3" x2="560.0" y2="2650.1"/>
-<line x1="1289.0" y1="2696.9" x2="1235.0" y2="2696.9"/>
 <line x1="992.0" y1="1527.7" x2="965.0" y2="1574.5"/>
+<line x1="803.0" y1="1948.6" x2="830.0" y2="1995.4"/>
+<line x1="641.0" y1="2416.3" x2="668.0" y2="2463.0"/>
+<line x1="1208.0" y1="2743.6" x2="1154.0" y2="2743.6"/>
+<line x1="965.0" y1="1668.0" x2="911.0" y2="1668.0"/>
+<line x1="749.0" y1="2322.7" x2="722.0" y2="2369.5"/>
+<line x1="830.0" y1="1901.8" x2="803.0" y2="1948.6"/>
+<line x1="668.0" y1="2369.5" x2="641.0" y2="2416.3"/>
+<line x1="803.0" y1="2042.1" x2="749.0" y2="2042.1"/>
+<line x1="2018.0" y1="1901.8" x2="2045.0" y2="1948.6"/>
+<line x1="641.0" y1="2509.8" x2="587.0" y2="2509.8"/>
+<line x1="2504.0" y1="1901.8" x2="2531.0" y2="1948.6"/>
+<line x1="1694.0" y1="2463.0" x2="1640.0" y2="2463.0"/>
+<line x1="2045.0" y1="1855.1" x2="2018.0" y2="1901.8"/>
+<line x1="2099.0" y1="1855.1" x2="2126.0" y2="1901.8"/>
+<line x1="1046.0" y1="1434.2" x2="1073.0" y2="1481.0"/>
+<line x1="1316.0" y1="2650.1" x2="1289.0" y2="2696.9"/>
+<line x1="1127.0" y1="1013.3" x2="1154.0" y2="1060.1"/>
+<line x1="560.0" y1="2556.6" x2="587.0" y2="2603.3"/>
+<line x1="2585.0" y1="1948.6" x2="2531.0" y2="1948.6"/>
+<line x1="1775.0" y1="2416.3" x2="1721.0" y2="2416.3"/>
+<line x1="1235.0" y1="2696.9" x2="1208.0" y2="2743.6"/>
+<line x1="992.0" y1="1621.3" x2="965.0" y2="1668.0"/>
+<line x1="749.0" y1="2042.1" x2="722.0" y2="2088.9"/>
+<line x1="722.0" y1="2276.0" x2="749.0" y2="2322.7"/>
+<line x1="1046.0" y1="1527.7" x2="992.0" y2="1527.7"/>
+<line x1="1613.0" y1="2509.8" x2="1559.0" y2="2509.8"/>
+<line x1="587.0" y1="2509.8" x2="560.0" y2="2556.6"/>
+<line x1="830.0" y1="1995.4" x2="803.0" y2="2042.1"/>
+<line x1="1532.0" y1="2556.6" x2="1478.0" y2="2556.6"/>
+<line x1="668.0" y1="2463.0" x2="641.0" y2="2509.8"/>
+<line x1="749.0" y1="2229.2" x2="722.0" y2="2276.0"/>
+<line x1="884.0" y1="1901.8" x2="830.0" y2="1901.8"/>
+<line x1="1721.0" y1="2416.3" x2="1694.0" y2="2463.0"/>
+<line x1="2018.0" y1="1995.4" x2="2045.0" y2="2042.1"/>
 <line x1="1046.0" y1="1153.6" x2="1073.0" y2="1200.4"/>
-<line x1="1127.0" y1="919.8" x2="1154.0" y2="966.5"/>
+<line x1="2045.0" y1="2135.7" x2="2018.0" y2="2182.4"/>
+<line x1="2045.0" y1="1948.6" x2="2018.0" y2="1995.4"/>
+<line x1="1802.0" y1="2369.5" x2="1775.0" y2="2416.3"/>
+<line x1="884.0" y1="1714.8" x2="911.0" y2="1761.6"/>
+<line x1="2504.0" y1="1901.8" x2="2450.0" y2="1901.8"/>
+<line x1="2018.0" y1="2182.4" x2="2045.0" y2="2229.2"/>
+<line x1="965.0" y1="1574.5" x2="992.0" y2="1621.3"/>
+<line x1="479.0" y1="2696.9" x2="506.0" y2="2743.6"/>
+<line x1="1046.0" y1="1340.7" x2="1073.0" y2="1387.4"/>
+<line x1="1073.0" y1="1481.0" x2="1046.0" y2="1527.7"/>
+<line x1="2099.0" y1="1855.1" x2="2045.0" y2="1855.1"/>
+<line x1="911.0" y1="1668.0" x2="884.0" y2="1714.8"/>
+<line x1="2207.0" y1="1855.1" x2="2180.0" y2="1901.8"/>
+<line x1="1640.0" y1="2463.0" x2="1613.0" y2="2509.8"/>
+<line x1="1937.0" y1="2322.7" x2="1883.0" y2="2322.7"/>
+<line x1="749.0" y1="2135.7" x2="722.0" y2="2182.4"/>
+<line x1="2180.0" y1="1901.8" x2="2126.0" y2="1901.8"/>
 <line x1="1451.0" y1="2603.3" x2="1397.0" y2="2603.3"/>
 <line x1="2261.0" y1="1855.1" x2="2207.0" y2="1855.1"/>
 <line x1="2018.0" y1="2276.0" x2="1964.0" y2="2276.0"/>
-<line x1="965.0" y1="1668.0" x2="911.0" y2="1668.0"/>
-<line x1="749.0" y1="2322.7" x2="722.0" y2="2369.5"/>
-<line x1="884.0" y1="1714.8" x2="911.0" y2="1761.6"/>
-<line x1="2018.0" y1="2182.4" x2="2045.0" y2="2229.2"/>
+<line x1="1559.0" y1="2509.8" x2="1532.0" y2="2556.6"/>
+<line x1="722.0" y1="2182.4" x2="749.0" y2="2229.2"/>
+<line x1="911.0" y1="1855.1" x2="884.0" y2="1901.8"/>
+<line x1="2342.0" y1="1901.8" x2="2288.0" y2="1901.8"/>
+<line x1="1046.0" y1="873.0" x2="1073.0" y2="919.8"/>
 <line x1="1046.0" y1="2837.2" x2="992.0" y2="2837.2"/>
-<line x1="479.0" y1="2696.9" x2="506.0" y2="2743.6"/>
-<line x1="1046.0" y1="1340.7" x2="1073.0" y2="1387.4"/>
-<line x1="641.0" y1="2509.8" x2="587.0" y2="2509.8"/>
+<line x1="2018.0" y1="2088.9" x2="2045.0" y2="2135.7"/>
+<line x1="1046.0" y1="1247.1" x2="1073.0" y2="1293.9"/>
 <line x1="2423.0" y1="1948.6" x2="2369.0" y2="1948.6"/>
+<line x1="1127.0" y1="919.8" x2="1073.0" y2="919.8"/>
 <line x1="2045.0" y1="2042.1" x2="2018.0" y2="2088.9"/>
-<line x1="1694.0" y1="2463.0" x2="1640.0" y2="2463.0"/>
 <line x1="1073.0" y1="1200.4" x2="1046.0" y2="1247.1"/>
+<line x1="1154.0" y1="966.5" x2="1127.0" y2="1013.3"/>
+<line x1="1964.0" y1="2276.0" x2="1937.0" y2="2322.7"/>
+<line x1="2261.0" y1="1855.1" x2="2288.0" y2="1901.8"/>
+<line x1="1127.0" y1="2790.4" x2="1073.0" y2="2790.4"/>
+<line x1="722.0" y1="2088.9" x2="749.0" y2="2135.7"/>
+<line x1="1856.0" y1="2369.5" x2="1802.0" y2="2369.5"/>
+<line x1="1127.0" y1="1106.8" x2="1073.0" y2="1106.8"/>
+<line x1="911.0" y1="1761.6" x2="884.0" y2="1808.3"/>
+<line x1="560.0" y1="2650.1" x2="506.0" y2="2650.1"/>
+<line x1="1370.0" y1="2650.1" x2="1316.0" y2="2650.1"/>
+<line x1="1478.0" y1="2556.6" x2="1451.0" y2="2603.3"/>
+<line x1="2045.0" y1="2229.2" x2="2018.0" y2="2276.0"/>
+<line x1="992.0" y1="2837.2" x2="965.0" y2="2883.9"/>
+<line x1="1073.0" y1="1387.4" x2="1046.0" y2="1434.2"/>
+<line x1="884.0" y1="1808.3" x2="911.0" y2="1855.1"/>
 </g>
 <g id="bridges">
 <circle cx="1140.5" cy="943.2" r="7.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
 <circle cx="1059.5" cy="1317.3" r="7.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
-<circle cx="897.5" cy="1691.4" r="7.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
+<circle cx="897.5" cy="1691.4" r="9.0" fill="#fde68a" stroke="#92400e" stroke-width="1.8"/>
+<text x="897.5" y="1695.2" text-anchor="middle" font-size="11" font-weight="800" fill="#78350f">F</text>
 <circle cx="735.5" cy="2252.6" r="7.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
 <circle cx="492.5" cy="2673.5" r="7.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.6"/>
 </g>
@@ -1191,7 +1192,7 @@
 <text x="695.0" y="2235.2" text-anchor="middle" font-size="13" font-weight="700" fill="#2a241c">Sok. castle</text>
 <text x="695.0" y="2290.6" text-anchor="middle" font-size="11" font-weight="700" fill="#2a241c" stroke="#f7f1e6" stroke-width="2.5" paint-order="stroke">Sokolnitz</text>
 <text x="776.0" y="2094.9" text-anchor="middle" font-size="13" font-weight="700" fill="#2a241c">Pheasantry</text>
-<text x="452.0" y="2656.1" text-anchor="middle" font-size="13" font-weight="700" fill="#2a241c">Telnitz</text>
+<text x="452.0" y="2617.9" text-anchor="middle" font-size="11" font-weight="700" fill="#2a241c" stroke="#f7f1e6" stroke-width="2.5" paint-order="stroke">Telnitz</text>
 <text x="1424.0" y="1682.6" text-anchor="middle" font-size="11" font-weight="700" fill="#2a241c" stroke="#f7f1e6" stroke-width="2.5" paint-order="stroke">Pratzen</text>
 <text x="2477.0" y="1580.5" text-anchor="middle" font-size="13" font-weight="700" fill="#2a241c">Krzenowitz</text>
 <text x="1262.0" y="2562.6" text-anchor="middle" font-size="13" font-weight="700" fill="#2a241c">Augezd</text>
@@ -1364,8 +1365,17 @@
 <line x1="681.0" y1="2321.0" x2="709.0" y2="2305.2" stroke="#FFFFFF" stroke-width="1.5"/>
 <text x="695.0" y="2329.7" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">Legrand</text>
 <text x="695.0" y="2337.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">HOLD</text>
-<text x="670.5" y="2347.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">7</text>
+<text x="670.5" y="2347.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
 <text x="719.5" y="2347.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
+<rect x="422.8" y="2620.9" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
+<text x="452.0" y="2629.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
+<rect x="438.0" y="2632.6" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+<line x1="438.0" y1="2632.6" x2="466.0" y2="2648.3" stroke="#FFFFFF" stroke-width="1.5"/>
+<line x1="438.0" y1="2648.3" x2="466.0" y2="2632.6" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="452.0" y="2657.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">3e/Tir.</text>
+<text x="452.0" y="2665.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">HOLD</text>
+<text x="427.5" y="2675.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">3</text>
+<text x="476.5" y="2675.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">4</text>
 <rect x="503.8" y="2293.6" width="58.3" height="58.3" fill="#1B4F9C" stroke="#161616" stroke-width="1.35"/>
 <text x="533.0" y="2302.3" text-anchor="middle" font-size="8.7" font-weight="700" fill="#FFFFFF" letter-spacing="0.5">X</text>
 <rect x="519.0" y="2305.2" width="28.0" height="15.7" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
@@ -1374,31 +1384,31 @@
 <text x="533.0" y="2337.9" text-anchor="middle" font-size="6.4" font-weight="600" fill="#FFFFFF" opacity="0.85">HOLD</text>
 <text x="508.5" y="2347.8" text-anchor="start" font-size="11.1" font-weight="700" fill="#FFFFFF">2</text>
 <text x="557.5" y="2347.8" text-anchor="end" font-size="11.1" font-weight="700" fill="#FFFFFF">5</text>
-<rect x="503.8" y="2667.7" width="58.3" height="58.3" fill="#F2C200" stroke="#161616" stroke-width="1.35"/>
-<text x="533.0" y="2676.4" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1A1A1A" letter-spacing="0.5">X</text>
-<rect x="519.0" y="2679.4" width="28.0" height="15.7" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>
-<line x1="519.0" y1="2679.4" x2="547.0" y2="2695.1" stroke="#1A1A1A" stroke-width="1.5"/>
-<line x1="519.0" y1="2695.1" x2="547.0" y2="2679.4" stroke="#1A1A1A" stroke-width="1.5"/>
-<text x="533.0" y="2703.9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1A1A1A">Carneville</text>
-<text x="533.0" y="2712.0" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1A1A1A" opacity="0.85">KIEN</text>
-<text x="508.5" y="2721.9" text-anchor="start" font-size="11.1" font-weight="700" fill="#1A1A1A">3</text>
-<text x="557.5" y="2721.9" text-anchor="end" font-size="11.1" font-weight="700" fill="#1A1A1A">4</text>
 <rect x="584.8" y="2620.9" width="58.3" height="58.3" fill="#F2C200" stroke="#161616" stroke-width="1.35"/>
 <text x="614.0" y="2629.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1A1A1A" letter-spacing="0.5">X</text>
 <rect x="600.0" y="2632.6" width="28.0" height="15.7" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>
-<line x1="600.0" y1="2648.3" x2="628.0" y2="2632.6" stroke="#1A1A1A" stroke-width="1.6"/>
-<text x="614.0" y="2657.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1A1A1A">Stutterheim</text>
+<line x1="600.0" y1="2632.6" x2="628.0" y2="2648.3" stroke="#1A1A1A" stroke-width="1.5"/>
+<line x1="600.0" y1="2648.3" x2="628.0" y2="2632.6" stroke="#1A1A1A" stroke-width="1.5"/>
+<text x="614.0" y="2657.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1A1A1A">Carneville</text>
 <text x="614.0" y="2665.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1A1A1A" opacity="0.85">KIEN</text>
-<text x="589.5" y="2675.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#1A1A1A">1</text>
-<text x="638.5" y="2675.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#1A1A1A">5</text>
+<text x="589.5" y="2675.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#1A1A1A">3</text>
+<text x="638.5" y="2675.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#1A1A1A">4</text>
 <rect x="665.8" y="2574.2" width="58.3" height="58.3" fill="#F2C200" stroke="#161616" stroke-width="1.35"/>
 <text x="695.0" y="2582.9" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1A1A1A" letter-spacing="0.5">X</text>
 <rect x="681.0" y="2585.8" width="28.0" height="15.7" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>
 <line x1="681.0" y1="2601.6" x2="709.0" y2="2585.8" stroke="#1A1A1A" stroke-width="1.6"/>
-<text x="695.0" y="2610.3" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1A1A1A">Nostitz</text>
+<text x="695.0" y="2610.3" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1A1A1A">Stutterheim</text>
 <text x="695.0" y="2618.5" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1A1A1A" opacity="0.85">KIEN</text>
 <text x="670.5" y="2628.4" text-anchor="start" font-size="11.1" font-weight="700" fill="#1A1A1A">1</text>
 <text x="719.5" y="2628.4" text-anchor="end" font-size="11.1" font-weight="700" fill="#1A1A1A">5</text>
+<rect x="746.8" y="2620.9" width="58.3" height="58.3" fill="#F2C200" stroke="#161616" stroke-width="1.35"/>
+<text x="776.0" y="2629.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1A1A1A" letter-spacing="0.5">X</text>
+<rect x="762.0" y="2632.6" width="28.0" height="15.7" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>
+<line x1="762.0" y1="2648.3" x2="790.0" y2="2632.6" stroke="#1A1A1A" stroke-width="1.6"/>
+<text x="776.0" y="2657.1" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1A1A1A">Nostitz</text>
+<text x="776.0" y="2665.3" text-anchor="middle" font-size="6.4" font-weight="600" fill="#1A1A1A" opacity="0.85">KIEN</text>
+<text x="751.5" y="2675.2" text-anchor="start" font-size="11.1" font-weight="700" fill="#1A1A1A">1</text>
+<text x="800.5" y="2675.2" text-anchor="end" font-size="11.1" font-weight="700" fill="#1A1A1A">5</text>
 <rect x="746.8" y="2527.4" width="58.3" height="58.3" fill="#F2C200" stroke="#161616" stroke-width="1.35"/>
 <text x="776.0" y="2536.2" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1A1A1A" letter-spacing="0.5">X</text>
 <rect x="762.0" y="2539.1" width="28.0" height="15.7" fill="none" stroke="#1A1A1A" stroke-width="1.6"/>

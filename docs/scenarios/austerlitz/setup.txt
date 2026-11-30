@@ -21,11 +21,12 @@
 - au-fr-vandamme 1109 Vandamme (VANDAM) fr inf XX CS 8 MA 4. In the hollow west of Girzikowitz.
 - au-fr-arty-iv 0912 IV Arty (ST-HIL) fr arty - CS 4 MA 3. Soult's 12-pdr corps reserve supporting Saint-Hilaire.
 - au-fr-sthilaire 1013 St-Hilaire (ST-HIL) fr inf XX CS 6 MA 4. In the hollow west of Puntowitz.
-- au-fr-legrand 0724 Legrand (HOLD) fr inf XX CS 7 MA 4. On Sokolnitz (west bank). Cordon from Telnitz to Sokolnitz castle.
+- au-fr-legrand 0724 Legrand (HOLD) fr inf XX CS 4 MA 4. Merle/Legrand on Sokolnitz (west bank); ZOC covers Sokolnitz castle (0723).
+- au-fr-legrand-telnitz 0427 3e/Tir. (HOLD) fr inf X CS 3 MA 4. 3rd Line & Corsican/Po Tirailleurs garrisoning Telnitz (0427) at 07:00.
 - au-fr-margaron 0524 Margaron (HOLD) fr cav X CS 2 MA 5. West bank, behind Legrand.
-- au-at-carneville 0528 Carneville (KIEN) at inf X CS 3 MA 4. Advance guard, directly across the Telnitz crossing.
-- au-at-stutterheim 0627 Stutterheim (KIEN) at cav X CS 1 MA 5. With Kienmayer.
-- au-at-nostitz 0727 Nostitz (KIEN) at cav X CS 1 MA 5. With Kienmayer.
+- au-at-carneville 0627 Carneville (KIEN) at inf X CS 3 MA 4. Advance guard, approaching the Telnitz crossing from the east.
+- au-at-stutterheim 0727 Stutterheim (KIEN) at cav X CS 1 MA 5. With Kienmayer.
+- au-at-nostitz 0827 Nostitz (KIEN) at cav X CS 1 MA 5. With Kienmayer.
 - au-at-mliechtenstein 0826 M. Liecht. (KIEN) at cav X CS 2 MA 5. Szekler Hussars and Cossacks.
 - au-at-arty-kien 0726 Kienmayer (KIEN) at arty - CS 2 MA 3. Horse batteries.
 - au-ru-lowis 1025 Löwis (1 COL) ru inf X CS 4 MA 4. Dokhturov, behind Kienmayer.

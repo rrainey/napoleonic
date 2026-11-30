@@ -65,7 +65,11 @@ export function createInitialState(
     attackedDefenderIds: [],
     outcome: null,
     winner: null,
-    options: { seed: options.seed, recordEvents: options.recordEvents ?? true },
+    options: {
+      seed: options.seed,
+      recordEvents: options.recordEvents ?? true,
+      morningFogHold: options.morningFogHold ?? true,
+    },
     events: [],
   };
 
@@ -391,7 +395,8 @@ export function applyActionMutating(
     if (u.eliminated || u.hex === null) throw new Error("Unit cannot advance");
     const { byHex } = buildOccupancy(state, index);
     if (byHex.has(action.toHex)) throw new Error("Vacated hex is already occupied");
-    if (!areInContact(u.hex, action.toHex, index) || !index.canCrossEdge(u.hex, action.toHex)) {
+    const uDef = index.unitDefById.get(u.id);
+    if (!areInContact(u.hex, action.toHex, index) || !index.canCrossEdge(u.hex, action.toHex, uDef?.type)) {
       throw new Error("Unit cannot legally enter vacated hex");
     }
     const fromHex = u.hex;

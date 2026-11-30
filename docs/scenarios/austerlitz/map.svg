@@ -2338,7 +2338,8 @@
 <g id="bridges">
 <circle cx="365.5" cy="356.4" r="3.2" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>
 <circle cx="338.5" cy="481.1" r="3.2" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>
-<circle cx="284.5" cy="605.8" r="3.2" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>
+<circle cx="284.5" cy="605.8" r="4.0" fill="#fde68a" stroke="#92400e" stroke-width="1.1"/>
+<text x="284.5" y="607.6" text-anchor="middle" font-size="5.2" font-weight="bold" fill="#78350f">F</text>
 <circle cx="230.5" cy="792.9" r="3.2" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>
 <circle cx="149.5" cy="933.2" r="3.2" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>
 </g>
@@ -2387,6 +2388,6 @@
 <text x="524" y="32" font-size="8">Stream, hex-side</text>
 <rect x="758" y="24" width="12" height="9" fill="#8a5a2b" stroke="#333" stroke-width="0.4"/>
 <text x="774" y="32" font-size="8">Road, from the 1805/06 plans</text>
-<text x="8" y="58" font-size="8">Dark blocks: village, town, castle, or the Santon battery. Open rectangle: the pheasantry wall. The hex under them is the terrain. White dot: a Goldbach crossing. The Litava, across the southeast, has none. No ford has been added.</text>
+<text x="8" y="58" font-size="8">Dark blocks: village, town, castle, or the Santon battery. Open rectangle: the pheasantry wall. White dot: full Goldbach bridge. Amber F: Kobelnitz ford/causeway (2 MP, no artillery). The Litava has no crossing.</text>
 </g>
 </svg>

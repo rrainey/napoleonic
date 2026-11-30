@@ -15,6 +15,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Switch,
   Text,
   Title,
 } from "@mantine/core";
@@ -36,6 +37,7 @@ export default function HomePage() {
   const [frenchPolicy, setFrenchPolicy] = useState<string>("phase01-champion");
   const [alliedPolicy, setAlliedPolicy] = useState<string>("phase01-champion");
   const [seed, setSeed] = useState<number>(1805);
+  const [morningFogHold, setMorningFogHold] = useState<boolean>(true);
 
   const launch = () => {
     const params = new URLSearchParams({
@@ -44,6 +46,7 @@ export default function HomePage() {
       seed: String(seed || 1805),
       frAi: frenchPolicy,
       alAi: alliedPolicy,
+      fog: morningFogHold ? "1" : "0",
     });
     router.push(`/play?${params.toString()}`);
   };
@@ -82,8 +85,8 @@ export default function HomePage() {
                   {AUSTERLITZ_PACK.title}
                 </Title>
                 <Text size="sm" c="dimmed" mt={4}>
-                  10 hourly turns (07:00–16:00) · 62 units (98 French CS vs. 110 Allied CS) ·
-                  16 Parent Formations · Elevation, Goldbach/Litava streams, LoC Isolation, and Campaign VPs.
+                  10 hourly turns (07:00–16:00) · {AUSTERLITZ_PACK.units.length} units (98 French CS vs. 110 Allied CS) ·
+                  16 Parent Formations · Elevation, Goldbach/Litava bridges &amp; ford, LoC Isolation, and Campaign VPs.
                 </Text>
               </div>
             </Group>
@@ -131,6 +134,13 @@ export default function HomePage() {
               />
             </SimpleGrid>
 
+            <Switch
+              checked={morningFogHold}
+              onChange={(e) => setMorningFogHold(e.currentTarget.checked)}
+              label="Morning Fog Hold — Optional Realism Rule (Recommended / Training Default)"
+              description="On Turn 1 (07:00), Soult's IV Corps assault echelon (Saint-Hilaire, Vandamme, IV Arty) holds in the Goldbach valley fog until releasing on Turn 2 (08:00)."
+            />
+
             <Group justify="flex-end" mt="xs">
               <Button size="md" color="indigo" onClick={launch}>
                 Launch Battle of Austerlitz
@@ -146,7 +156,7 @@ export default function HomePage() {
             </Text>
             <Text size="xs" c="dimmed">
               +1 MP uphill (negated by roads), −1 column shift defending strictly uphill,
-              Crest artillery range 3, impassable Goldbach &amp; Litava stream edges with 5 bridges.
+              Crest artillery range 3, Goldbach &amp; Litava streams with 4 bridges (1 MP) and Kobelnitz ford (2 MP, no artillery).
             </Text>
           </Paper>
           <Paper withBorder p="md" bg="white">

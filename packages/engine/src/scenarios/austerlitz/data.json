@@ -1,7 +1,7 @@
 {
   "scenarioId": "austerlitz",
   "title": "The Battle of Austerlitz (2 December 1805)",
-  "rulesPackVersion": "austerlitz-v1.0",
+  "rulesPackVersion": "austerlitz-v1.1",
   "hexScaleMeters": 400,
   "cols": 31,
   "rows": 34,
@@ -111,8 +111,6 @@
       424,
       425,
       426,
-      427,
-      428,
       429,
       430,
       431,
@@ -135,8 +133,6 @@
       523,
       524,
       525,
-      526,
-      527,
       609,
       610,
       611,
@@ -152,8 +148,6 @@
       621,
       622,
       623,
-      624,
-      625,
       709,
       710,
       711,
@@ -166,10 +160,6 @@
       718,
       719,
       720,
-      721,
-      722,
-      723,
-      724,
       809,
       810,
       811,
@@ -180,8 +170,6 @@
       816,
       817,
       818,
-      819,
-      820,
       909,
       910,
       911,
@@ -190,26 +178,13 @@
       914,
       915,
       916,
-      917,
-      918,
-      919,
       1009,
       1010,
       1011,
       1012,
       1013,
       1014,
-      1015,
-      1016,
-      1109,
-      1110,
-      1111,
-      1112,
-      1113,
-      1114,
-      1115,
-      1209,
-      1210
+      1110
     ],
     "frenchLocEdge": "west",
     "alliedLocEdges": [
@@ -682,9 +657,23 @@
       "type": "infantry",
       "echelon": "XX",
       "parentId": "fr_hold",
-      "combatStrength": 7,
+      "combatStrength": 4,
       "movementAllowance": 4,
       "setupHex": 724,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "au-fr-legrand-telnitz",
+      "designation": "3e/Tir.",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "X",
+      "parentId": "fr_hold",
+      "combatStrength": 3,
+      "movementAllowance": 4,
+      "setupHex": 427,
       "entryTurn": null,
       "entryHex": null
     },
@@ -796,7 +785,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 3,
       "movementAllowance": 4,
-      "setupHex": 528,
+      "setupHex": 627,
       "entryTurn": null,
       "entryHex": null
     },
@@ -810,7 +799,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 1,
       "movementAllowance": 5,
-      "setupHex": 627,
+      "setupHex": 727,
       "entryTurn": null,
       "entryHex": null
     },
@@ -824,7 +813,7 @@
       "parentId": "al_kienmayer",
       "combatStrength": 1,
       "movementAllowance": 5,
-      "setupHex": 727,
+      "setupHex": 827,
       "entryTurn": null,
       "entryHex": null
     },
@@ -2456,8 +2445,7 @@
         428,
         527,
         528
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 428,
@@ -2469,8 +2457,7 @@
       "roadNeighbors": [
         427,
         429
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 429,
@@ -2784,8 +2771,7 @@
       "roadNeighbors": [
         525,
         527
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 527,
@@ -2797,8 +2783,7 @@
       "roadNeighbors": [
         427,
         526
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 528,
@@ -3082,8 +3067,7 @@
       "roadNeighbors": [
         525,
         724
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 625,
@@ -3091,8 +3075,7 @@
       "row": 25,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 195.8,
-      "westBankGoldbach": true
+      "elevationMeters": 195.8
     },
     {
       "id": 626,
@@ -3368,8 +3351,7 @@
       "roadNeighbors": [
         720,
         722
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 722,
@@ -3381,8 +3363,7 @@
       "roadNeighbors": [
         721,
         723
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 723,
@@ -3395,8 +3376,7 @@
       "roadNeighbors": [
         722,
         724
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 724,
@@ -3409,8 +3389,7 @@
       "roadNeighbors": [
         624,
         723
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 725,
@@ -3675,8 +3654,7 @@
       "row": 19,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 209.3,
-      "westBankGoldbach": true
+      "elevationMeters": 209.3
     },
     {
       "id": 820,
@@ -3684,8 +3662,7 @@
       "row": 20,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 214.7,
-      "westBankGoldbach": true
+      "elevationMeters": 214.7
     },
     {
       "id": 821,
@@ -3991,8 +3968,7 @@
       "roadNeighbors": [
         916,
         918
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 918,
@@ -4004,8 +3980,7 @@
       "roadNeighbors": [
         818,
         917
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 919,
@@ -4013,8 +3988,7 @@
       "row": 19,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 219.0,
-      "westBankGoldbach": true
+      "elevationMeters": 219.0
     },
     {
       "id": 920,
@@ -4275,8 +4249,7 @@
       "row": 15,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 215.8,
-      "westBankGoldbach": true
+      "elevationMeters": 215.8
     },
     {
       "id": 1016,
@@ -4284,8 +4257,7 @@
       "row": 16,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 219.5,
-      "westBankGoldbach": true
+      "elevationMeters": 219.5
     },
     {
       "id": 1017,
@@ -4513,8 +4485,7 @@
       "roadNeighbors": [
         1008,
         1209
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 1110,
@@ -4531,8 +4502,7 @@
       "row": 11,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 240.9,
-      "westBankGoldbach": true
+      "elevationMeters": 240.9
     },
     {
       "id": 1112,
@@ -4540,8 +4510,7 @@
       "row": 12,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 224.1,
-      "westBankGoldbach": true
+      "elevationMeters": 224.1
     },
     {
       "id": 1113,
@@ -4553,8 +4522,7 @@
       "label": "Puntowitz",
       "roadNeighbors": [
         1213
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 1114,
@@ -4562,8 +4530,7 @@
       "row": 14,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 225.1,
-      "westBankGoldbach": true
+      "elevationMeters": 225.1
     },
     {
       "id": 1115,
@@ -4571,8 +4538,7 @@
       "row": 15,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 224.3,
-      "westBankGoldbach": true
+      "elevationMeters": 224.3
     },
     {
       "id": 1116,
@@ -4808,8 +4774,7 @@
       "roadNeighbors": [
         1109,
         1309
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 1210,
@@ -4817,8 +4782,7 @@
       "row": 10,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 235.8,
-      "westBankGoldbach": true
+      "elevationMeters": 235.8
     },
     {
       "id": 1211,
@@ -10578,7 +10542,7 @@
       "from": 917,
       "to": 1017,
       "stream": "goldbach",
-      "crossing": "bridge",
+      "crossing": "ford",
       "crossingName": "Kobelnitz"
     },
     {
@@ -11028,5 +10992,5 @@
       "crossing": "none"
     }
   ],
-  "rulesHash": "3dc33a2edec7448c221eb2de84e4acd53e458f25a5a8dd14b1232a8b67f289dd"
+  "rulesHash": "4111eb03a4fb0c89df0857641af1dc023a3bc721d6d7b1815755a3900e1cf798"
 }

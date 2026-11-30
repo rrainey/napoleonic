@@ -131,12 +131,13 @@ STREAM = [
 ]
 
 # Crossings attested by the orders or by the fighting in the villages.
+# (lat, lon, kind): "bridge" (all arms, 1 MP) or "ford" (narrow causeway/ford: 2 MP, no artillery).
 CROSSINGS = {
-    "Girzikowitz": (49.167, 16.752),
-    "Puntowitz": (49.1525, 16.7455),
-    "Kobelnitz": (49.1385, 16.7355),
-    "Sokolnitz": (49.117, 16.727),
-    "Telnitz": (49.100, 16.712),
+    "Girzikowitz": (49.167, 16.752, "bridge"),
+    "Puntowitz": (49.1525, 16.7455, "bridge"),
+    "Kobelnitz": (49.1385, 16.7355, "ford"),
+    "Sokolnitz": (49.117, 16.727, "bridge"),
+    "Telnitz": (49.100, 16.712, "bridge"),
 }
 
 # Pond basins, generalized for the 400 m/hex grid.
@@ -667,9 +668,9 @@ def build_model() -> dict:
             return (lat1 + lat2) / 2, (lon1 + lon2) / 2
         return None
 
-    bridges: list[tuple[int, int, str, str]] = []
+    bridges: list[tuple[int, int, str, str, str]] = []
     used_edges: set[tuple[int, int, str]] = set()
-    for name, (lat, lon) in CROSSINGS.items():
+    for name, (lat, lon, kind) in CROSSINGS.items():
         ranked = []
         for bc, br, edge in brook_chain:
             mid = edge_mid_latlon(bc, br, edge)
@@ -680,11 +681,11 @@ def build_model() -> dict:
         for dist, bc, br, edge in ranked:
             if dist > 500 or (bc, br, edge) in used_edges:
                 continue
-            bridges.append((bc, br, edge, name))
+            bridges.append((bc, br, edge, name, kind))
             used_edges.add((bc, br, edge))
             break
 
-    bridge_keys = {(c, r, e) for c, r, e, _n in bridges}
+    bridge_keys = {(c, r, e) for c, r, e, _n, _k in bridges}
 
     def clamped(lat: float, lon: float) -> tuple[int, int]:
         col, row = shifted_hex(lat, lon)
@@ -751,7 +752,7 @@ def build_model() -> dict:
             if not ids or ids[-1] != hid:
                 ids.append(hid)
         if name == "Girzikowitz road":
-            for c, r, edge, bname in bridges:
+            for c, r, edge, bname, _kind in bridges:
                 if bname != "Girzikowitz":
                     continue
                 far = None
@@ -1610,12 +1611,20 @@ def build_svg(model: dict, crest: set[int], slope: set[int]) -> str:
     parts.append("</g>")
 
     parts.append('<g id="bridges">')
-    for col, row, direction, _name in model["bridges"]:
+    for col, row, direction, _name, kind in model["bridges"]:
         cx, cy = hex_center(col, row)
         mx, my = edge_midpoint(cx, cy, direction)
-        parts.append(
-            f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="3.2" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>'
-        )
+        if kind == "ford":
+            parts.append(
+                f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="4.0" fill="#fde68a" stroke="#92400e" stroke-width="1.1"/>'
+            )
+            parts.append(
+                f'<text x="{mx:.1f}" y="{my + 1.8:.1f}" text-anchor="middle" font-size="5.2" font-weight="bold" fill="#78350f">F</text>'
+            )
+        else:
+            parts.append(
+                f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="3.2" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>'
+            )
     parts.append("</g>")
 
     parts.append('<g id="labels">')
@@ -1668,9 +1677,8 @@ def build_svg(model: dict, crest: set[int], slope: set[int]) -> str:
         parts.append(f'<text x="{x + 16}" y="{y}" font-size="8">{label}</text>')
     parts.append(
         '<text x="8" y="58" font-size="8">Dark blocks: village, town, castle, or the Santon battery. '
-        'Open rectangle: the pheasantry wall. The hex under them is the terrain. '
-        'White dot: a Goldbach crossing. The Litava, across the southeast, has none. '
-        'No ford has been added.</text>'
+        'Open rectangle: the pheasantry wall. White dot: full Goldbach bridge. '
+        'Amber F: Kobelnitz ford/causeway (2 MP, no artillery). The Litava has no crossing.</text>'
     )
     parts.append("</g>")
     parts.append("</svg>")
@@ -1719,11 +1727,11 @@ def write_report(model: dict, crest: set[int], slope: set[int], path: str) -> No
         label = PLACES[name][2] or name
         wet = " IN POND" if (col, row) in pond else ""
         lines.append(f"- {label}: {hex_id(col, row)} ({col},{row}){wet}\n")
-    lines.append("\n## Bridges\n")
-    for col, row, edge, name in model["bridges"]:
-        lines.append(f"- {name}: {hex_id(col, row)} edge {edge}\n")
+    lines.append("\n## Crossings\n")
+    for col, row, edge, name, kind in model["bridges"]:
+        lines.append(f"- {name} ({kind}): {hex_id(col, row)} edge {edge}\n")
     lines.append("\n## Road crossings of a stream\n")
-    bridge_edges = {(c, r, e) for c, r, e, _n in model["bridges"]}
+    bridge_edges = {(c, r, e): kind for c, r, e, _n, kind in model["bridges"]}
     goldbach = set(model["brook_chain"])
     litava = set(model.get("litava_chain") or [])
     for name, ids in model["roads"].items():
@@ -1739,7 +1747,7 @@ def write_report(model: dict, crest: set[int], slope: set[int], path: str) -> No
                 key = (c0, r0, edge.split()[0])
                 far_key = (c1, r1, edge.split()[0])
                 which = "Litava" if key in litava or far_key in litava else "Goldbach"
-                marked = "bridge" if key in bridge_edges or far_key in bridge_edges else "NO BRIDGE"
+                marked = bridge_edges.get(key) or bridge_edges.get(far_key) or "NO CROSSING"
                 lines.append(f"- {name}: {prev} -> {hid} via {edge} ({which}, {marked})\n")
             prev = hid
     stats = model.get("brook_stats") or {}

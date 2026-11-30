@@ -1,4 +1,4 @@
-/** Core types for the Napoleonic pure TypeScript rules engine (austerlitz-v1.0). */
+/** Core types for the Napoleonic pure TypeScript rules engine (austerlitz-v1.1). */
 
 export type Side = "french" | "allied";
 export type Nationality = "french" | "austrian" | "russian" | "british" | "prussian";
@@ -205,6 +205,12 @@ export interface CombatMandatory {
 export interface GameOptions {
   seed: number;
   recordEvents?: boolean;
+  /**
+   * Optional realism rule (default true): On Turn 1 (07:00), Soult's IV Corps assault
+   * echelon (Saint-Hilaire, Vandamme, and IV Corps Reserve Artillery) holds position
+   * in the Goldbach morning fog and cannot move until Turn 2 (08:00).
+   */
+  morningFogHold?: boolean;
 }
 
 export interface GameEvent {

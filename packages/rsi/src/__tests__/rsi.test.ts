@@ -14,7 +14,7 @@ describe("@napoleonic/rsi", () => {
       rngSeed: 42,
     });
     expect(out.rounds.length).toBe(2);
-    expect(out.frenchChampion.rulesPackVersion).toBe("austerlitz-v1.0");
-    expect(out.alliedChampion.rulesPackVersion).toBe("austerlitz-v1.0");
+    expect(out.frenchChampion.rulesPackVersion).toBe(index.pack.rulesPackVersion);
+    expect(out.alliedChampion.rulesPackVersion).toBe(index.pack.rulesPackVersion);
   }, 30_000);
 });

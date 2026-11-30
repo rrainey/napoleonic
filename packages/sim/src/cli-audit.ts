@@ -288,9 +288,9 @@ function main(): void {
     .map((c) => `| **${c.status}** | ${c.name} | ${c.observed} | ${c.note} |`)
     .join("\n");
 
-  const md = `# Aggregate Historical Progression Audit — Phase 01 Champions
+  const md = `# Aggregate Historical Progression Audit — Phase 01 Champions (${index.pack.rulesPackVersion})
 
-**Rules Pack:** \`${index.pack.rulesPackVersion}\` (hash \`${index.pack.rulesHash.slice(0, 16)}…\`)  
+**Rules Pack:** \`${index.pack.rulesPackVersion}\` (hash \`${index.pack.rulesHash.slice(0, 16)}…\`) · \`morningFogHold = true\`  
 **Matchup:** Phase 01 French Champion vs. Phase 01 Allied Champion (\`n = ${n}\` paired seeds)  
 **Outcomes:** French ${frWins} (${pct(frWins / n)}) · Draw ${draws} (${pct(draws / n)}) · Allied ${alWins} (${pct(alWins / n)})  
 **Reference Timeline:** [\`docs/scenarios/austerlitz/notional-timeline.md\`](../../docs/scenarios/austerlitz/notional-timeline.md)
@@ -316,7 +316,7 @@ ${turnRows}
 
   const outDir = path.join(REPO_ROOT, "evolution", "phase-01-expectimax-rsi");
   mkdirSync(outDir, { recursive: true });
-  const outPath = path.join(outDir, "historical-audit.md");
+  const outPath = path.join(outDir, `historical-audit-${index.pack.rulesPackVersion}.md`);
   writeFileSync(outPath, md, "utf-8");
   console.log(`\nWrote ${outPath}`);
 }

@@ -141,7 +141,7 @@ export function HexBoard({
     }
 
     const sSegs: Array<{ x1: number; y1: number; x2: number; y2: number; stream: string }> = [];
-    const bDots: Array<{ mx: number; my: number; name?: string }> = [];
+    const bDots: Array<{ mx: number; my: number; kind: "bridge" | "ford"; name?: string }> = [];
 
     for (const se of index.pack.streamEdges) {
       const c = hexCol(se.from);
@@ -160,8 +160,13 @@ export function HexBoard({
       const [x1, y1] = verts[va]!;
       const [x2, y2] = verts[vb]!;
       sSegs.push({ x1, y1, x2, y2, stream: se.stream });
-      if (se.crossing === "bridge") {
-        bDots.push({ mx: (x1 + x2) / 2, my: (y1 + y2) / 2, name: se.crossingName });
+      if (se.crossing === "bridge" || se.crossing === "ford") {
+        bDots.push({
+          mx: (x1 + x2) / 2,
+          my: (y1 + y2) / 2,
+          kind: se.crossing,
+          name: se.crossingName,
+        });
       }
     }
 
@@ -367,19 +372,43 @@ export function HexBoard({
           ))}
         </g>
 
-        {/* Bridges */}
+        {/* Bridges & Fords */}
         <g id="bridges" pointerEvents="none">
-          {bridgeDots.map((b, i) => (
-            <circle
-              key={i}
-              cx={b.mx}
-              cy={b.my}
-              r={4.6}
-              fill="#ffffff"
-              stroke="#1a1a1a"
-              strokeWidth={1.4}
-            />
-          ))}
+          {bridgeDots.map((b, i) =>
+            b.kind === "ford" ? (
+              <g key={i}>
+                <circle
+                  cx={b.mx}
+                  cy={b.my}
+                  r={5.8}
+                  fill="#fde68a"
+                  stroke="#92400e"
+                  strokeWidth={1.5}
+                />
+                <text
+                  x={b.mx}
+                  y={b.my + 0.5}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={7.6}
+                  fontWeight={800}
+                  fill="#78350f"
+                >
+                  F
+                </text>
+              </g>
+            ) : (
+              <circle
+                key={i}
+                cx={b.mx}
+                cy={b.my}
+                r={4.6}
+                fill="#ffffff"
+                stroke="#1a1a1a"
+                strokeWidth={1.4}
+              />
+            )
+          )}
         </g>
 
         {/* VC Objective Hex Overlays */}
@@ -749,13 +778,14 @@ export function HexBoard({
                       const u = state.units.find((x) => x.id === uid);
                       if (!u || u.eliminated || u.hex === null) return null;
                       const [fx, fy] = hexCenter(hexCol(u.hex), hexRow(u.hex));
-                      const uLabel = index.unitDefById.get(uid)?.designation ?? uid;
+                      const uDef = index.unitDefById.get(uid);
+                      const uLabel = uDef?.designation ?? uid;
                       return adv.vacatedHexes
                         .filter(
                           (vh) =>
                             !unitByHex.has(vh) &&
                             areInContact(u.hex!, vh, index) &&
-                            index.canCrossEdge(u.hex!, vh)
+                            index.canCrossEdge(u.hex!, vh, uDef?.type)
                         )
                         .map((targetHex) => {
                           const [tx, ty] = hexCenter(hexCol(targetHex), hexRow(targetHex));

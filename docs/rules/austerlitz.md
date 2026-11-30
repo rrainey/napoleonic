@@ -1,6 +1,6 @@
-# The Battle of Austerlitz — Canonical Rules (`austerlitz-v1.0`)
+# The Battle of Austerlitz — Canonical Rules (`austerlitz-v1.1`)
 
-**Rules Pack:** `austerlitz-v1.0`  
+**Rules Pack:** `austerlitz-v1.1`  
 **Battle:** 2 December 1805 · 10 hourly turns (07:00–16:00)  
 **Map:** 31 × 34 flat-top even-q hex grid · **400 m/hex isotropic scale** · one unit per hex (no stacking)  
 **Companion files:** [`../scenarios/austerlitz/map.svg`](../scenarios/austerlitz/map.svg) · [`../scenarios/austerlitz/setup.svg`](../scenarios/austerlitz/setup.svg) · [`../scenarios/austerlitz/oob-counters.md`](../scenarios/austerlitz/oob-counters.md) · [`../../packages/engine/src/scenarios/austerlitz/data.json`](../../packages/engine/src/scenarios/austerlitz/data.json)
@@ -35,7 +35,7 @@ The game ends after the Allied Combat Phase of Turn 10 (`16:00`), when final Vic
 
 ## 3. Units, Reinforcements & Stacking
 
-- **62 units total**: 27 French (98 CS: 21 on-map at 07:00 = 78 CS; 6 reinforcements = 20 CS) and 35 Allied (110 CS, all on-map at 07:00).
+- **63 units total**: 28 French (98 CS: 22 on-map at 07:00 = 78 CS; 6 reinforcements = 20 CS) and 35 Allied (110 CS, all on-map at 07:00). *(In `v1.1`, Legrand's 7 CS division is split into its two historical 07:00 garrisons: `Legrand` 4-4 at Sokolnitz `0724` and `3e/Tir.` 3-4 at Telnitz `0427`, sharing the `fr_hold` parent.)*
 - **No stacking**: Friendly units may move *through* friendly-occupied hexes, but each hex must contain **at most one unit** at the end of Movement and after every combat retreat/advance. Units may never enter enemy-occupied hexes.
 - **Reinforcements** (French only):
   - **Turn 2 (`08:00`), hex `0127`** (Raygern–Telnitz road): `Friant` (3-4), `Bourcier` (1-5), `III Arty` (2-3).
@@ -55,12 +55,18 @@ The game ends after the Allied Combat Phase of Turn 10 (`16:00`), when final Vic
 | **Uphill transition** (`Low → Shoulder` or `Shoulder → Crest`) | **+1 MP** (2 MP total) | **Negated if entering along a connected Road hexside** (costs 1 MP). Level or downhill movement always costs 1 MP. |
 | Woods-road (`woods-road`) | **1 MP** | May be entered and exited **only across a connected road hexside** (including retreat & advance). |
 | Closed woods (`woods`), Pond (`pond`) | **Impassable** | Never entered. Blocks artillery bombardment LOS if adjacent to both gun and target. |
-| Stream hexside (Goldbach / Litava) | **Impassable** | May only be crossed at a marked **Bridge** (`1209-1309` Girzikowitz, `1113-1213` Puntowitz, `0917-1018` Kobelnitz, `0723-0823` Sokolnitz castle, `0427-0528` Telnitz). The Litava has no crossings. |
+| Stream hexside (Goldbach / Litava) | **Impassable** | May only be crossed at a marked **Bridge** or **Ford / Causeway**. The Litava has no crossings. |
+| **Bridge** (white dot on map) | **1 MP** (all arms) | Full crossing for infantry, cavalry, artillery, retreat, advance, ZOC, and LoC (`1209–1309` Girzikowitz, `1113–1213` Puntowitz, `0723–0823` Sokolnitz castle, `0427–0528` Telnitz). |
+| **Ford / Causeway** (amber `F` on map) | **2 MP** (Inf/Cav); **Impassable to Artillery** | Constricted pond-dike crossing (`0917–1017` Kobelnitz). Infantry and cavalry may move (`2 MP`), retreat, and advance across it; artillery cannot move, retreat, or advance across it. Transmits ZOC, melee contact, and LoC. |
 
 ### 4.2 Zones of Control (ZOC)
-- Every unit exerts a ZOC into all adjacent hexes **except** across an impassable stream hexside (bridges transmit ZOCs; impassable stream edges do not).
+- Every unit exerts a ZOC into all adjacent hexes **except** across an impassable stream hexside (bridges and fords transmit ZOCs; impassable stream edges do not).
 - Entering an enemy ZOC **immediately ends** the unit's movement for that phase.
 - A unit starting its Movement Phase in an enemy ZOC **cannot move** during the Movement Phase (it can only leave via combat retreat or advance).
+
+### 4.3 Morning Fog Hold *(Optional Realism Rule — Enabled by Default for AI Training)*
+- At `07:00`, Soult's IV Corps assault echelon lay hidden in the dense Goldbach valley mist awaiting Napoleon's order to launch the Pratzen assault once the Allied left had descended.
+- When `morningFogHold` is enabled (the default for AI training and recommended for human play), **`St-Hilaire` (`au-fr-sthilaire`), `Vandamme` (`au-fr-vandamme`), and `IV Arty` (`au-fr-arty-iv`) cannot move during Turn 1 (`07:00`)**. They release automatically at the start of **Turn 2 (`08:00`)**. *(Players may toggle this rule off on the game launcher for open-start play.)*
 
 ---
 
@@ -152,12 +158,12 @@ Victory is measured by `Net VP = French VP − Allied VP` at the end of Turn 10 
 | **Enemy Parent Demoralized** | `+4` (Minor) / `+6` (Major) / `+10` (Guard) | `+4` (Minor) / `+6` (Major) / `+10` (Reserve) |
 | **Enemy Parent Shattered** | `+4 VP` bonus per shattered parent | `+4 VP` bonus per shattered parent |
 | **Pratzen Heights** (`1617` village & `1520` summit)* | `+12 VP` (both) or `+4 VP` (one) | `+4 VP` (both) |
-| **Brünn–Vienna Line** (Allied inf on west bank of Goldbach south of Schlapanitz) | — | `+1 VP` per undemoralized Allied inf CS (cap `+16 VP`) |
+| **Brünn–Vienna Line** (Allied inf strictly west of the Goldbach bank, south of Schlapanitz)* | — | `+1 VP` per undemoralized Allied inf CS (cap `+16 VP`) |
 | **Brünn Road Severed** (undemoralized Allied unit on Schlapanitz `0808` or Zuran `1005`) | — | `+8 VP` |
 | **Northern Anchor** (Santon `1503` vs. Blasowitz `2009` + Holubitz `2606`) | `+6 VP` if French control **both** Blasowitz & Holubitz | `+6 VP` if Allies control Santon |
 | **Southern Pocket** (Allied units without LoC to North/East edge at 16:00) | `+1 VP` per pocketed Allied CS *(also counted toward end-of-day parent demoralization/shatter!)* | — |
 
-*\*Objective hex control belongs to the side currently occupying the hex (or last to occupy it with an undemoralized unit; initial control at 07:00 is Allied for Pratzen, Blasowitz, Holubitz and French for Santon, Schlapanitz, Zuran).*
+*\*Objective hex control belongs to the side currently occupying the hex (or last to occupy it with an undemoralized unit; initial control at 07:00 is Allied for Pratzen, Blasowitz, Holubitz and French for Santon, Schlapanitz, Zuran). For the Brünn–Vienna Line, hexes directly bordering the Goldbach stream (such as the Telnitz `0427`, Sokolnitz `0723`/`0724`, and Kobelnitz `0917` bridgeheads) do not score; Allied infantry must break out west past the stream-bank villages.*
 
 ### 7.2 Campaign Outcome Tiers (Napoleon's Burden of Proof)
 - **French Decisive Victory (Peace of Pressburg):** `Net VP ≥ +20` **and** French Reserve is not Shattered **and** Allies do not hold Schlapanitz/Zuran.

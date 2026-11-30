@@ -61,6 +61,7 @@ PARENT = {
     "au-fr-vandamme": "VANDAM",
     "au-fr-arty-iv": "ST-HIL",
     "au-fr-legrand": "HOLD",
+    "au-fr-legrand-telnitz": "HOLD",
     "au-fr-margaron": "HOLD",
     "au-fr-oudinot": "RESERVE",
     "au-fr-gd-inf": "RESERVE",
@@ -129,7 +130,7 @@ SECTIONS = [
             [
                 ("Saint-Hilaire", ["au-fr-sthilaire", "au-fr-arty-iv"]),
                 ("Vandamme", ["au-fr-vandamme"]),
-                ("Goldbach", ["au-fr-legrand", "au-fr-margaron"]),
+                ("Goldbach", ["au-fr-legrand", "au-fr-legrand-telnitz", "au-fr-margaron"]),
                 ("Friant", ["au-fr-friant", "au-fr-bourcier", "au-fr-arty-iii"]),
             ],
             [

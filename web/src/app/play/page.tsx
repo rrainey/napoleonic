@@ -32,6 +32,7 @@ import {
   createInitialState,
   getAusterlitzIndex,
   getRemainingObligations,
+  isUnitHeldByMorningFog,
   listLegalActions,
   previewAttack,
   type Action,
@@ -86,13 +87,14 @@ function PlayContent() {
   const seed = Number(params.get("seed") ?? "1805") || 1805;
   const frAiName = params.get("frAi") ?? "tactical-v0";
   const alAiName = params.get("alAi") ?? "tactical-v0";
+  const morningFogHold = params.get("fog") !== "0";
 
   const index = useMemo(() => getAusterlitzIndex(), []);
   const frenchPolicy = useMemo(() => makePolicy(frAiName, "french"), [frAiName]);
   const alliedPolicy = useMemo(() => makePolicy(alAiName, "allied"), [alAiName]);
 
   const [state, setState] = useState<GameState>(() =>
-    createInitialState(index, { seed, recordEvents: true })
+    createInitialState(index, { seed, recordEvents: true, morningFogHold })
   );
   const [actionLog, setActionLog] = useState<Action[]>([]);
   const [replayMode, setReplayMode] = useState<{
@@ -548,6 +550,13 @@ function PlayContent() {
                   <Text size="xs" fw={700} tt="uppercase" c="dimmed">
                     Movement Phase
                   </Text>
+                  {state.turn === 1 &&
+                    state.phase === "french_movement" &&
+                    state.options.morningFogHold !== false && (
+                      <Badge color="yellow" variant="light" size="xs">
+                        Morning Fog Hold: Soult&apos;s IV Corps assault releases at 08:00 (Turn 2)
+                      </Badge>
+                    )}
                   {selectedUnit && selectedUnitDef ? (
                     <Group justify="space-between">
                       <div>
@@ -556,8 +565,9 @@ function PlayContent() {
                           {selectedUnitDef.movementAllowance})
                         </Text>
                         <Text size="xs" c="dimmed">
-                          MP left: {selectedUnitDef.movementAllowance - selectedUnit.mpSpent} · Parent:{" "}
-                          {index.parentDefById.get(selectedUnitDef.parentId)!.shortLabel}
+                          {isUnitHeldByMorningFog(state, selectedUnit.id)
+                            ? "Held in Morning Fog (Turn 1) · Releases at 08:00"
+                            : `MP left: ${selectedUnitDef.movementAllowance - selectedUnit.mpSpent} · Parent: ${index.parentDefById.get(selectedUnitDef.parentId)!.shortLabel}`}
                         </Text>
                       </div>
                       {selectedUnit.hasMoved && (

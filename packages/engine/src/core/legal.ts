@@ -89,10 +89,11 @@ export function listLegalActions(
       for (const uid of pc.advance.eligibleUnitIds) {
         const u = state.units.find((x) => x.id === uid);
         if (!u || u.eliminated || u.hex === null) continue;
+        const uDef = index.unitDefById.get(uid);
         for (const vh of pc.advance.vacatedHexes) {
           if (byHex.has(vh)) continue;
           if (!areInContact(u.hex, vh, index)) continue;
-          if (!index.canCrossEdge(u.hex, vh)) continue;
+          if (!index.canCrossEdge(u.hex, vh, uDef?.type)) continue;
           actions.push({ type: "ADVANCE_AFTER_COMBAT", unitId: uid, toHex: vh });
         }
       }

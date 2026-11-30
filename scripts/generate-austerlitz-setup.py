@@ -108,8 +108,10 @@ PIECES: list[tuple] = [
      "Soult's 12-pdr corps reserve supporting Saint-Hilaire."),
     ("au-fr-sthilaire", "St-Hilaire", "fr", "inf", "XX", 6, 4, 10, 13, "fr_st_hilaire", None, None,
      "In the hollow west of Puntowitz."),
-    ("au-fr-legrand", "Legrand", "fr", "inf", "XX", 7, 4, 7, 24, "fr_hold", None, None,
-     "On Sokolnitz (west bank). Cordon from Telnitz to Sokolnitz castle."),
+    ("au-fr-legrand", "Legrand", "fr", "inf", "XX", 4, 4, 7, 24, "fr_hold", None, None,
+     "Merle/Legrand on Sokolnitz (west bank); ZOC covers Sokolnitz castle (0723)."),
+    ("au-fr-legrand-telnitz", "3e/Tir.", "fr", "inf", "X", 3, 4, 4, 27, "fr_hold", None, None,
+     "3rd Line & Corsican/Po Tirailleurs garrisoning Telnitz (0427) at 07:00."),
     ("au-fr-margaron", "Margaron", "fr", "cav", "X", 2, 5, 5, 24, "fr_hold", None, None,
      "West bank, behind Legrand."),
     # --- French reinforcements (6 counters, 20 CS) ---
@@ -126,12 +128,12 @@ PIECES: list[tuple] = [
     ("au-fr-arty-i", "I Arty", "fr", "arty", "", 3, 3, None, None, "fr_bernadotte", 3, 108,
      "09:00, Brünn-Schlapanitz road (hex 0108)."),
     # --- Allied on-map at 07:00 (35 counters, 110 CS) ---
-    # Kienmayer (in contact across Telnitz bridge 0427 SE -> 0528)
-    ("au-at-carneville", "Carneville", "at", "inf", "X", 3, 4, 5, 28, "al_kienmayer", None, None,
-     "Advance guard, directly across the Telnitz crossing."),
-    ("au-at-stutterheim", "Stutterheim", "at", "cav", "X", 1, 5, 6, 27, "al_kienmayer", None, None,
+    # Kienmayer (approaching Telnitz crossing 0427 SE -> 0528 on the Augezd road)
+    ("au-at-carneville", "Carneville", "at", "inf", "X", 3, 4, 6, 27, "al_kienmayer", None, None,
+     "Advance guard, approaching the Telnitz crossing from the east."),
+    ("au-at-stutterheim", "Stutterheim", "at", "cav", "X", 1, 5, 7, 27, "al_kienmayer", None, None,
      "With Kienmayer."),
-    ("au-at-nostitz", "Nostitz", "at", "cav", "X", 1, 5, 7, 27, "al_kienmayer", None, None,
+    ("au-at-nostitz", "Nostitz", "at", "cav", "X", 1, 5, 8, 27, "al_kienmayer", None, None,
      "With Kienmayer."),
     ("au-at-mliechtenstein", "M. Liecht.", "at", "cav", "X", 2, 5, 8, 26, "al_kienmayer", None, None,
      "Szekler Hussars and Cossacks."),
@@ -277,8 +279,8 @@ def check(module, model, pieces, west_bank: set[tuple[int, int]]) -> None:
     hexes = [(p[7], p[8]) for p in on_map]
     if len(hexes) != len(set(hexes)):
         errors.append("two counters share a hex")
-    if sum(1 for p in on_map if p[2] == "fr") != 21:
-        errors.append("French on-map count is not 21")
+    if sum(1 for p in on_map if p[2] == "fr") != 22:
+        errors.append("French on-map count is not 22")
     if sum(1 for p in on_map if p[2] != "fr") != 35:
         errors.append("Allied on-map count is not 35")
 
@@ -356,13 +358,29 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
         holubitz_hid: "french_obj",
     }
 
+    # Identify hexes directly bordering the Goldbach stream (bridgehead bank hexes).
+    # In v1.1, Allied infantry must break WEST PAST the Goldbach bank/bridgehead hexes
+    # (Telnitz 0427, Sokolnitz 0724, castle 0723, Kobelnitz 0917, etc.) to score
+    # Brünn–Vienna west-bank VPs.
+    goldbach_bank_cells: set[tuple[int, int]] = set()
+    for bc, br, bd in model["brook_chain"]:
+        dc, dr = module.EVEN_Q_NEIGHBORS[bc & 1][bd]
+        goldbach_bank_cells.add((bc, br))
+        goldbach_bank_cells.add((bc + dc, br + dr))
+
     hexes = []
     west_bank_south_ids = []
     for col in range(1, cols + 1):
         for row in range(1, rows + 1):
             hid = module.hex_id(col, row)
             r_nbs = sorted(road_neighbors.get(hid, set()))
-            is_west_bank_south = (col, row) in west_bank and row > schlap_row and (col, row) not in ponds and (col, row) not in woods
+            is_west_bank_south = (
+                (col, row) in west_bank
+                and (col, row) not in goldbach_bank_cells
+                and row > schlap_row
+                and (col, row) not in ponds
+                and (col, row) not in woods
+            )
             if is_west_bank_south:
                 west_bank_south_ids.append(hid)
 
@@ -410,12 +428,12 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
                 entry["objectiveTag"] = objective_tags[hid]
             hexes.append(entry)
 
-    # Stream edges (canonicalized, with crossing info)
-    bridge_by_pair: dict[frozenset[int], str] = {}
-    for c, r, d, bname in model["bridges"]:
+    # Stream edges (canonicalized, with crossing kind: bridge or ford)
+    crossing_by_pair: dict[frozenset[int], tuple[str, str]] = {}
+    for c, r, d, bname, bkind in model["bridges"]:
         dc, dr = module.EVEN_Q_NEIGHBORS[c & 1][d]
         pair = frozenset((module.hex_id(c, r), module.hex_id(c + dc, r + dr)))
-        bridge_by_pair[pair] = bname
+        crossing_by_pair[pair] = (bname, bkind)
 
     gold_set = set(model["brook_chain"])
     stream_edges = []
@@ -431,15 +449,15 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
         if pair in seen_pairs:
             continue
         seen_pairs.add(pair)
-        bname = bridge_by_pair.get(pair)
+        cinfo = crossing_by_pair.get(pair)
         rec = {
             "from": min(h0, h1),
             "to": max(h0, h1),
             "stream": "goldbach" if (c, r, d) in gold_set else "litava",
-            "crossing": "bridge" if bname else "none",
+            "crossing": cinfo[1] if cinfo else "none",
         }
-        if bname:
-            rec["crossingName"] = bname
+        if cinfo:
+            rec["crossingName"] = cinfo[0]
         stream_edges.append(rec)
 
     # Parents with starting CS & cohesion thresholds
@@ -485,7 +503,7 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
     payload = {
         "scenarioId": "austerlitz",
         "title": "The Battle of Austerlitz (2 December 1805)",
-        "rulesPackVersion": "austerlitz-v1.0",
+        "rulesPackVersion": "austerlitz-v1.1",
         "hexScaleMeters": int(module.HEX_M),
         "cols": cols,
         "rows": rows,
@@ -622,7 +640,7 @@ def render(module, model, crest: set[int], slope: set[int]) -> str:
     parts.append(f'<rect width="{width}" height="{height}" fill="#f7f1e6"/>')
     parts.append(
         '<text x="16" y="28" font-size="22" font-weight="700" fill="#2a241c">'
-        "Austerlitz — 07:00, 2 December 1805 (400 m/hex, v1.0)</text>"
+        "Austerlitz — 07:00, 2 December 1805 (400 m/hex, v1.1)</text>"
     )
     parts.append(
         '<text x="16" y="48" font-size="13" fill="#3a342c">'
@@ -689,13 +707,23 @@ def render(module, model, crest: set[int], slope: set[int]) -> str:
     parts.append("</g>")
 
     parts.append('<g id="bridges">')
-    for col, row, direction, _name in model["bridges"]:
+    for col, row, direction, _name, kind in model["bridges"]:
         cx, cy = module.hex_center(col, row)
         mx, my = module.edge_midpoint(cx, cy, direction)
-        parts.append(
-            f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="7.5" fill="#ffffff" '
-            f'stroke="#1a1a1a" stroke-width="1.6"/>'
-        )
+        if kind == "ford":
+            parts.append(
+                f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="9.0" fill="#fde68a" '
+                f'stroke="#92400e" stroke-width="1.8"/>'
+            )
+            parts.append(
+                f'<text x="{mx:.1f}" y="{my + 3.8:.1f}" text-anchor="middle" '
+                f'font-size="11" font-weight="800" fill="#78350f">F</text>'
+            )
+        else:
+            parts.append(
+                f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="7.5" fill="#ffffff" '
+                f'stroke="#1a1a1a" stroke-width="1.6"/>'
+            )
     parts.append("</g>")
 
     parts.append('<g id="places">')

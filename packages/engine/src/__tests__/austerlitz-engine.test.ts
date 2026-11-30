@@ -12,6 +12,7 @@ import {
   createInitialState,
   getAusterlitzIndex,
   hexDistance,
+  isUnitHeldByMorningFog,
   isUnitInSupply,
   listLegalActions,
   previewAttack,
@@ -20,15 +21,15 @@ import {
   stepMpCost,
 } from "../index";
 
-describe("Austerlitz v1.0 Engine", () => {
+describe("Austerlitz v1.1 Engine", () => {
   const index = getAusterlitzIndex();
 
-  it("loads canonical Austerlitz scenario pack with verified totals and split IV Corps", () => {
-    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.0");
+  it("loads canonical Austerlitz v1.1 pack with split Legrand, 4 bridges + Kobelnitz ford, and bridgehead-free west bank", () => {
+    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.1");
     expect(AUSTERLITZ_PACK.hexScaleMeters).toBe(400);
     expect(AUSTERLITZ_PACK.cols).toBe(31);
     expect(AUSTERLITZ_PACK.rows).toBe(34);
-    expect(AUSTERLITZ_PACK.units.length).toBe(62);
+    expect(AUSTERLITZ_PACK.units.length).toBe(63);
     expect(AUSTERLITZ_PACK.parents.length).toBe(16);
 
     const frenchCs = AUSTERLITZ_PACK.units
@@ -40,27 +41,59 @@ describe("Austerlitz v1.0 Engine", () => {
     expect(frenchCs).toBe(98);
     expect(alliedCs).toBe(110);
 
+    // Split Legrand (Sokolnitz 0724, 4 CS) and 3e/Tirailleurs detachment (Telnitz 0427, 3 CS)
+    const legrand = index.unitDefById.get("au-fr-legrand")!;
+    const telnitzDet = index.unitDefById.get("au-fr-legrand-telnitz")!;
+    expect(legrand.combatStrength).toBe(4);
+    expect(legrand.setupHex).toBe(724);
+    expect(legrand.parentId).toBe("fr_hold");
+    expect(telnitzDet.combatStrength).toBe(3);
+    expect(telnitzDet.setupHex).toBe(427);
+    expect(telnitzDet.parentId).toBe("fr_hold");
+
     // St-Hilaire and Vandamme are separate parents
     expect(index.parentDefById.get("fr_st_hilaire")).toBeDefined();
     expect(index.parentDefById.get("fr_vandamme")).toBeDefined();
     expect(index.unitDefById.get("au-fr-sthilaire")!.parentId).toBe("fr_st_hilaire");
     expect(index.unitDefById.get("au-fr-vandamme")!.parentId).toBe("fr_vandamme");
 
-    // Five Goldbach bridges
+    // Four full Goldbach bridges + one Kobelnitz ford/causeway
     const bridges = AUSTERLITZ_PACK.streamEdges.filter((e) => e.crossing === "bridge");
-    expect(bridges.length).toBe(5);
+    const fords = AUSTERLITZ_PACK.streamEdges.filter((e) => e.crossing === "ford");
+    expect(bridges.length).toBe(4);
+    expect(fords.length).toBe(1);
+    expect(fords[0]!.crossingName).toBe("Kobelnitz");
+
+    // Stream-adjacent Goldbach bridgeheads are excluded from westBankGoldbachSet; deeper west-bank hexes are included
+    expect(index.westBankGoldbachSet.has(427)).toBe(false); // Telnitz bridgehead
+    expect(index.westBankGoldbachSet.has(723)).toBe(false); // Sokolnitz castle
+    expect(index.westBankGoldbachSet.has(724)).toBe(false); // Sokolnitz village
+    expect(index.westBankGoldbachSet.has(917)).toBe(false); // Kobelnitz ford west bank
+    expect(index.westBankGoldbachSet.has(327)).toBe(true); // West past Telnitz
+    expect(index.westBankGoldbachSet.has(624)).toBe(false); // Borders Goldbach (624:725)
+    expect(index.westBankGoldbachSet.has(524)).toBe(true); // West past Sokolnitz
   });
 
-  it("enforces impassable streams, bridges, uphill +1 MP, and road uphill negation", () => {
+  it("enforces impassable streams, bridges (1 MP), Kobelnitz ford (2 MP, no artillery), uphill +1 MP, and road uphill negation", () => {
     // Sokolnitz (0724) and its east neighbor (0824) are separated by an impassable Goldbach edge
     expect(index.isImpassableStreamEdge(724, 824)).toBe(true);
-    expect(stepMpCost(724, 824, index)).toBeNull();
+    expect(stepMpCost(724, 824, index, "infantry")).toBeNull();
     expect(areInContact(724, 824, index)).toBe(false);
 
-    // Sokolnitz castle (0723) SE bridge -> (0823) is crossable at 1 MP and transmits contact
+    // Sokolnitz castle (0723) SE bridge -> (0823) is crossable at 1 MP by all arms including artillery
     expect(index.isImpassableStreamEdge(723, 823)).toBe(false);
-    expect(stepMpCost(723, 823, index)).toBe(1);
+    expect(stepMpCost(723, 823, index, "infantry")).toBe(1);
+    expect(stepMpCost(723, 823, index, "artillery")).toBe(1);
     expect(areInContact(723, 823, index)).toBe(true);
+
+    // Kobelnitz ford/causeway (0917 <-> 1017): 2 MP for infantry/cavalry, impassable to artillery
+    expect(index.getStreamCrossing(917, 1017)).toBe("ford");
+    expect(index.isImpassableStreamEdge(917, 1017)).toBe(false);
+    expect(areInContact(917, 1017, index)).toBe(true);
+    expect(stepMpCost(917, 1017, index, "infantry")).toBe(2);
+    expect(stepMpCost(1017, 917, index, "cavalry")).toBe(2);
+    expect(index.canCrossEdge(917, 1017, "artillery")).toBe(false);
+    expect(stepMpCost(917, 1017, index, "artillery")).toBeNull();
 
     // Uphill Low -> Shoulder off-road costs 2 MP; on-road costs 1 MP
     const pratzen = index.pack.objectives.pratzenVillageHex; // 1617 (shoulder)
@@ -74,20 +107,54 @@ describe("Austerlitz v1.0 Engine", () => {
       (h) => index.hexById.get(h)!.elevation === "low" && !index.isRoadConnected(h, pratzen)
     );
     if (lowRoadNb !== undefined) {
-      expect(stepMpCost(lowRoadNb, pratzen, index)).toBe(1);
+      expect(stepMpCost(lowRoadNb, pratzen, index, "infantry")).toBe(1);
     }
     if (lowOffRoadNb !== undefined) {
-      expect(stepMpCost(lowOffRoadNb, pratzen, index)).toBe(2);
+      expect(stepMpCost(lowOffRoadNb, pratzen, index, "infantry")).toBe(2);
     }
     // Downhill always costs 1 MP
     if (lowOffRoadNb !== undefined) {
-      expect(stepMpCost(pratzen, lowOffRoadNb, index)).toBe(1);
+      expect(stepMpCost(pratzen, lowOffRoadNb, index, "infantry")).toBe(1);
     }
   });
 
-  it("allows Friant to enter at 0127 on Turn 2 and reach Telnitz (0427) in the same turn", () => {
+  it("enforces optional Turn 1 Morning Fog Hold for IV Corps assault echelon (default ON, toggleable OFF)", () => {
+    const fogOn = createInitialState(index, { seed: 11 });
+    expect(fogOn.options.morningFogHold).toBe(true);
+    for (const id of ["au-fr-sthilaire", "au-fr-vandamme", "au-fr-arty-iv"]) {
+      const u = fogOn.units.find((x) => x.id === id)!;
+      expect(isUnitHeldByMorningFog(fogOn, id)).toBe(true);
+      expect(computeReachableHexes(fogOn, u, index).costs.size).toBe(0);
+    }
+    // Non-assault units move freely on Turn 1
+    const legrand = fogOn.units.find((x) => x.id === "au-fr-legrand")!;
+    expect(isUnitHeldByMorningFog(fogOn, legrand.id)).toBe(false);
+    expect(computeReachableHexes(fogOn, legrand, index).costs.size).toBeGreaterThan(0);
+
+    // Advances cleanly on Turn 2 (08:00)
+    let t2 = applyAction(fogOn, { type: "END_MOVEMENT" }, index);
+    t2 = applyAction(t2, { type: "END_COMBAT" }, index);
+    t2 = applyAction(t2, { type: "END_MOVEMENT" }, index);
+    t2 = applyAction(t2, { type: "END_COMBAT" }, index);
+    expect(t2.turn).toBe(2);
+    for (const id of ["au-fr-sthilaire", "au-fr-vandamme", "au-fr-arty-iv"]) {
+      const u = t2.units.find((x) => x.id === id)!;
+      expect(isUnitHeldByMorningFog(t2, id)).toBe(false);
+      expect(computeReachableHexes(t2, u, index).costs.size).toBeGreaterThan(0);
+    }
+
+    // Optional rule disabled: Soult can move on Turn 1
+    const fogOff = createInitialState(index, { seed: 11, morningFogHold: false });
+    expect(fogOff.options.morningFogHold).toBe(false);
+    const stHilaire = fogOff.units.find((x) => x.id === "au-fr-sthilaire")!;
+    expect(isUnitHeldByMorningFog(fogOff, stHilaire.id)).toBe(false);
+    expect(computeReachableHexes(fogOff, stHilaire, index).costs.size).toBeGreaterThan(0);
+  });
+
+  it("allows Friant to enter at 0127 on Turn 2 and reach Telnitz (0427) or reinforce immediately behind it", () => {
     let state = createInitialState(index, { seed: 42 });
-    // Advance to Turn 2 French Movement
+    // Advance to Turn 2 French Movement (Note: Turn 1 combat may be mandatory at Telnitz 0427 vs Carneville 0528!)
+    state = applyAction(state, { type: "MOVE_UNIT", unitId: "au-fr-legrand-telnitz", toHex: 326 }, index);
     state = applyAction(state, { type: "END_MOVEMENT" }, index);
     state = applyAction(state, { type: "END_COMBAT" }, index);
     state = applyAction(state, { type: "END_MOVEMENT" }, index);
@@ -161,7 +228,7 @@ describe("Austerlitz v1.0 Engine", () => {
     const frSupplied = computeSuppliedHexes(state, index, "french");
     const alSupplied = computeSuppliedHexes(state, index, "allied");
     expect(isUnitInSupply(724, frSupplied, index)).toBe(true); // Legrand on Sokolnitz
-    expect(isUnitInSupply(528, alSupplied, index)).toBe(true); // Carneville across Telnitz
+    expect(isUnitInSupply(627, alSupplied, index)).toBe(true); // Carneville approaching Telnitz
   });
 
   it("computes live VictoryBreakdown and completes a full deterministic 10-turn rollout cleanly", () => {

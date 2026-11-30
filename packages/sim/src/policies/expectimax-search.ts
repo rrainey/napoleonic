@@ -264,8 +264,9 @@ function settlePendingCombatInClone(
       for (const uid of pc.advance.eligibleUnitIds) {
         const u = clone.units.find((x) => x.id === uid);
         if (!u || u.eliminated || u.hex === null) continue;
+        const uDef = index.unitDefById.get(uid);
         for (const vh of pc.advance.vacatedHexes) {
-          if (!areInContact(u.hex, vh, index) || !index.canCrossEdge(u.hex, vh)) continue;
+          if (!areInContact(u.hex, vh, index) || !index.canCrossEdge(u.hex, vh, uDef?.type)) continue;
           const occupied = clone.units.some((x) => !x.eliminated && !x.offMap && x.hex === vh);
           if (occupied) continue;
           const trial = cloneState(clone, false);
