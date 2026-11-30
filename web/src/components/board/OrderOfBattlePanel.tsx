@@ -198,7 +198,7 @@ export function OrderOfBattlePanel({
                         )}
                         {pSt.shattered ? (
                           <Badge size="xs" color="dark" variant="filled">
-                            SHAT
+                            SHATTERED
                           </Badge>
                         ) : pSt.demoralized ? (
                           <Badge size="xs" color="red" variant="filled">

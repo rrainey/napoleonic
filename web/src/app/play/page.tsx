@@ -26,6 +26,7 @@ import {
   ODDS_COLUMNS,
   activeSideFromPhase,
   applyAction,
+  areInContact,
   canEnterReinforcement,
   computeReachableHexes,
   computeVictoryBreakdown,
@@ -118,8 +119,7 @@ function PlayContent() {
     label: string;
   } | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
-  const [attIds, setAttIds] = useState<string[]>([]);
-  const [bombIds, setBombIds] = useState<string[]>([]);
+  const [selectedFriendlyIds, setSelectedFriendlyIds] = useState<string[]>([]);
   const [defIds, setDefIds] = useState<string[]>([]);
   const [reduceOdds, setReduceOdds] = useState<number>(0);
   const [aiAutoRun, setAiAutoRun] = useState<boolean>(mode === "ai_ai");
@@ -162,8 +162,7 @@ function PlayContent() {
         setActionLog((prev) => [...prev, action]);
         if (action.type === "DECLARE_ATTACK" || action.type === "END_COMBAT" || action.type === "END_MOVEMENT") {
           setSelectedUnitId(null);
-          setAttIds([]);
-          setBombIds([]);
+          setSelectedFriendlyIds([]);
           setDefIds([]);
           setReduceOdds(0);
         }
@@ -269,6 +268,39 @@ function PlayContent() {
     }
     return new Set<HexId>();
   }, [state.pendingCombat]);
+
+  // Partition selected friendly combat units into melee attackers vs. bombarding artillery
+  // based on actual contact with selected defenders (independent of click order).
+  const { attIds, bombIds } = useMemo(() => {
+    const att: string[] = [];
+    const bomb: string[] = [];
+    const unitById = new Map(state.units.map((u) => [u.id, u]));
+    const defUnits = defIds
+      .map((id) => unitById.get(id))
+      .filter(
+        (u): u is NonNullable<typeof u> =>
+          Boolean(u && !u.eliminated && !u.offMap && u.hex !== null)
+      );
+
+    for (const uid of selectedFriendlyIds) {
+      const u = unitById.get(uid);
+      const uDef = index.unitDefById.get(uid);
+      if (!u || !uDef || u.eliminated || u.offMap || u.hex === null) continue;
+      if (uDef.type !== "artillery") {
+        att.push(uid);
+      } else {
+        const inContactWithAllDefs =
+          defUnits.length > 0 &&
+          defUnits.every((d) => areInContact(u.hex!, d.hex!, index));
+        if (inContactWithAllDefs) {
+          att.push(uid);
+        } else {
+          bomb.push(uid);
+        }
+      }
+    }
+    return { attIds: att, bombIds: bomb };
+  }, [defIds, index, selectedFriendlyIds, state.units]);
 
   const combatPreview = useMemo(() => {
     if (state.phase !== "french_combat" && state.phase !== "allied_combat") return null;
@@ -406,22 +438,10 @@ function PlayContent() {
           });
           return;
         }
-        // Toggle friendly unit in attackerIds or bombardIds
-        if (attIds.includes(unitId)) {
-          setAttIds((prev) => prev.filter((x) => x !== unitId));
-        } else if (bombIds.includes(unitId)) {
-          setBombIds((prev) => prev.filter((x) => x !== unitId));
-        } else if (uDef.type === "artillery" && defIds.length > 0) {
-          // Try bombard if legal (range 2–3 or range-1 across impassable stream), else melee
-          const tryBomb = previewAttack(state, attIds, [...bombIds, unitId], defIds, reduceOdds, index);
-          if (tryBomb.legal) {
-            setBombIds((prev) => [...prev, unitId]);
-          } else {
-            setAttIds((prev) => [...prev, unitId]);
-          }
-        } else {
-          setAttIds((prev) => [...prev, unitId]);
-        }
+        // Toggle friendly unit (auto-classified into melee vs. bombard based on contact)
+        setSelectedFriendlyIds((prev) =>
+          prev.includes(unitId) ? prev.filter((x) => x !== unitId) : [...prev, unitId]
+        );
       }
     }
   };
@@ -754,13 +774,12 @@ function PlayContent() {
                         <Badge variant="outline" color="red">
                           Target: {defIds.length}
                         </Badge>
-                        {(attIds.length > 0 || bombIds.length > 0 || defIds.length > 0) && (
+                        {(selectedFriendlyIds.length > 0 || defIds.length > 0) && (
                           <Button
                             size="compact-xs"
                             variant="subtle"
                             onClick={() => {
-                              setAttIds([]);
-                              setBombIds([]);
+                              setSelectedFriendlyIds([]);
                               setDefIds([]);
                               setReduceOdds(0);
                             }}
