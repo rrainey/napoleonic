@@ -90,9 +90,9 @@ export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
   cordonWeight: 1.65,
   bridgeDefenseWeight: 1.55,
   cohesionProtectWeight: 1.1,
-  threatAvoidWeight: 1.55,
+  threatAvoidWeight: 0.95,
   retreatCutWeight: 1.25,
-  flankGuardWeight: 1.15,
+  flankGuardWeight: 0.9,
 };
 
 export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
@@ -110,9 +110,9 @@ export const DEFAULT_SEARCH_ALLIED_WEIGHTS: SearchEvalWeights = {
   cordonWeight: 1.35,
   bridgeDefenseWeight: 1.2,
   cohesionProtectWeight: 1.1,
-  threatAvoidWeight: 1.35,
+  threatAvoidWeight: 0.85,
   retreatCutWeight: 1.15,
-  flankGuardWeight: 1.05,
+  flankGuardWeight: 0.85,
 };
 
 /** Pratzen summit (1520) -> Augezd/Litava bank (1427) LoC cordon chain (8 rows). */
@@ -244,9 +244,11 @@ function buildEnemyThreatMap(
 
     // Can attack immediately from current hex
     markAdjacentFrom(e.hex, 1.0);
-    // Or after moving on opponent's next Movement Phase
+    // Or after a short 1-2 MP counter-move on opponent's next Movement Phase
+    // (excludes distant 3-5 MP phantom threats that over-penalize normal advances)
     for (const [rh, mp] of costs.entries()) {
-      const mult = mp <= 2 ? 1.0 : 0.78;
+      if (mp > 2) continue;
+      const mult = mp === 1 ? 0.95 : 0.72;
       markAdjacentFrom(rh, mult);
     }
 
@@ -994,16 +996,31 @@ export function createExpectimaxPolicy(
                 const eh = index.hexById.get(e.hex!)!;
                 return sum + eDef.combatStrength * (isDefenseDoubledTerrain(eh.terrain) ? 2 : 1);
               }, 0);
-              // Count friendly maneuver CS already adjacent to those same enemies
-              const supportCs = activeFriendlies
+              // Count friendly maneuver CS already adjacent to those same enemies,
+              // PLUS unmoved nearby friendlies (<= 3 hexes, not frozen) ready to follow up this phase!
+              const alreadyAdjCs = activeFriendlies
                 .filter(
                   (f) =>
                     f.id !== u.id &&
+                    index.unitDefById.get(f.id)!.type !== "artillery" &&
                     adjEnemies.some((e) => areInContact(f.hex!, e.hex!, index))
                 )
                 .reduce((sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength, 0);
 
-              const combinedAttCs = uDef.combatStrength + supportCs;
+              const potentialFollowupCs = activeFriendlies
+                .filter(
+                  (f) =>
+                    f.id !== u.id &&
+                    !f.hasMoved &&
+                    !enemyZoc.has(f.hex!) &&
+                    index.unitDefById.get(f.id)!.type !== "artillery" &&
+                    !adjEnemies.some((e) => areInContact(f.hex!, e.hex!, index)) &&
+                    adjEnemies.some((e) => hexDistance(f.hex!, e.hex!) <= 3)
+                )
+                .reduce((sum, f) => sum + index.unitDefById.get(f.id)!.combatStrength, 0);
+
+              const combinedAttCs =
+                uDef.combatStrength + alreadyAdjCs + potentialFollowupCs * 0.55;
               const effectiveRatio = combinedAttCs / Math.max(1, localEnemyDefCs);
 
               // Check if we'd be attacking uphill
@@ -1075,69 +1092,70 @@ export function createExpectimaxPolicy(
             }
           }
 
-          // Phase 03: 2-Ply Opponent Counterattack Exposure Check!
-          // Prevents fragile cavalry, Guard/Reserve, and isolated divisions from stepping into 3-1/4-1 killboxes.
+          // Phase 03: Comparative 2-Ply Opponent Counterattack Exposure Delta!
+          // Compares exposure(dstHex) vs exposure(curHex) so units freely escape danger and advance
+          // cleanly, while preventing fragile 1-2 CS cavalry and Guard/Reserve from walking into
+          // uncompensated 3-1/4-1 enemy killboxes.
           if (threatW > 0 && threatMap) {
-            const dstNbs = index.neighborsById.get(dstHex) ?? [];
-            let openAttackSides = 0;
-            let higherThanOpen = true;
-            for (const nb of dstNbs) {
-              if (index.isImpassableStreamEdge(dstHex, nb)) continue;
-              const nbDef = index.hexById.get(nb);
-              if (!nbDef || nbDef.terrain === "pond" || nbDef.terrain === "woods") continue;
-              if (friendlyOcc.has(nb) && nb !== curHex) continue;
-              openAttackSides++;
-              if (ELEVATION_RANK[nbDef.elevation] >= ELEVATION_RANK[dstDef.elevation]) {
-                higherThanOpen = false;
+            const evalExposureRisk = (hx: HexId, hDef: (typeof curDef)): number => {
+              const hNbs = index.neighborsById.get(hx) ?? [];
+              let openAttackSides = 0;
+              let higherThanOpen = true;
+              let localAdjInf = false;
+              for (const nb of hNbs) {
+                if (index.isImpassableStreamEdge(hx, nb)) continue;
+                const nbDef = index.hexById.get(nb);
+                if (!nbDef || nbDef.terrain === "pond" || nbDef.terrain === "woods") continue;
+                if (friendlyOcc.has(nb) && nb !== curHex) {
+                  const fu = activeFriendlies.find((f) => f.hex === nb);
+                  if (fu && index.unitDefById.get(fu.id)!.type === "infantry") {
+                    localAdjInf = true;
+                  }
+                  continue;
+                }
+                openAttackSides++;
+                if (ELEVATION_RANK[nbDef.elevation] >= ELEVATION_RANK[hDef.elevation]) {
+                  higherThanOpen = false;
+                }
               }
-            }
-
-            const incomingList = threatMap.maneuverByHex.get(dstHex);
-            const artyIncoming = threatMap.artyByHex.get(dstHex) ?? 0;
-            let incomingCs = artyIncoming;
-            if (incomingList && openAttackSides > 0) {
-              const cap = Math.min(openAttackSides, 3);
-              for (let k = 0; k < Math.min(cap, incomingList.length); k++) {
-                incomingCs += incomingList[k]!;
+              const incomingList = threatMap!.maneuverByHex.get(hx);
+              const artyIncoming = threatMap!.artyByHex.get(hx) ?? 0;
+              let incomingCs = artyIncoming;
+              if (incomingList && openAttackSides > 0) {
+                const cap = Math.min(openAttackSides, 3);
+                for (let k = 0; k < Math.min(cap, incomingList.length); k++) {
+                  incomingCs += incomingList[k]!;
+                }
               }
-            }
+              if (incomingCs <= 0) return 0;
 
-            if (incomingCs > 0) {
               const myDefCs =
-                uDef.combatStrength * (isDefenseDoubledTerrain(dstDef.terrain) ? 2 : 1);
+                uDef.combatStrength * (isDefenseDoubledTerrain(hDef.terrain) ? 2 : 1);
               const elevFactor = higherThanOpen && openAttackSides > 0 ? 0.72 : 1.0;
               const exposure = (incomingCs * elevFactor) / Math.max(1, myDefCs);
 
-              // Guard/Reserve (10 VP) and near-demoralized parents are much more risk-averse
               const tierMult = pDef.demoralizeVp / 6.0;
-              const breakMult = nearBreak || pSt.demoralized ? 1.45 : 1.0;
+              const breakMult = nearBreak || pSt.demoralized ? 1.35 : 1.0;
               const fragileMult =
-                uDef.combatStrength <= 2 && !isDefenseDoubledTerrain(dstDef.terrain) && !adjFriendInf
-                  ? 1.38
+                uDef.combatStrength <= 2 && !isDefenseDoubledTerrain(hDef.terrain) && !localAdjInf
+                  ? 1.55
                   : 1.0;
-              const boldDamp =
-                launchingStrongAttack || dstDef.objectiveTag !== undefined ? 0.48 : 1.0;
 
-              if (exposure >= 3.2) {
-                score -=
-                  (exposure - 1.8) *
-                  1.55 *
-                  tierMult *
-                  breakMult *
-                  fragileMult *
-                  boldDamp *
-                  threatW;
-              } else if (exposure >= 2.0) {
-                score -=
-                  (exposure - 1.7) *
-                  0.85 *
-                  tierMult *
-                  breakMult *
-                  fragileMult *
-                  boldDamp *
-                  threatW;
+              if (exposure >= 3.4) {
+                return (exposure - 2.2) * 0.75 * tierMult * breakMult * fragileMult;
               }
-            }
+              if (exposure >= 2.5 && (uDef.combatStrength <= 2 || tierMult > 1.2 || nearBreak)) {
+                return (exposure - 2.2) * 0.45 * tierMult * breakMult * fragileMult;
+              }
+              return 0;
+            };
+
+            const curRisk = evalExposureRisk(curHex, curDef);
+            const dstRisk = evalExposureRisk(dstHex, dstDef);
+            const boldDamp =
+              launchingStrongAttack || dstDef.objectiveTag !== undefined ? 0.42 : 1.0;
+            // Reward escaping danger & penalize walking into worse killboxes
+            score += (curRisk - dstRisk * boldDamp) * threatW;
           }
 
           if (score > bestGain) {
