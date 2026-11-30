@@ -359,9 +359,9 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
     }
 
     # Identify hexes directly bordering the Goldbach stream (bridgehead bank hexes).
-    # In v1.1, Allied infantry must break WEST PAST the Goldbach bank/bridgehead hexes
-    # (Telnitz 0427, Sokolnitz 0724, castle 0723, Kobelnitz 0917, etc.) to score
-    # Brünn–Vienna west-bank VPs.
+    # In v1.2, Allied infantry must break onto the DEEP west bank (columns 1-4, south of
+    # Schlapanitz, excluding stream-bank hexes like Telnitz 0427) AND retain LoC back east
+    # to score Brünn–Vienna line VPs (capped at +10 VP).
     goldbach_bank_cells: set[tuple[int, int]] = set()
     for bc, br, bd in model["brook_chain"]:
         dc, dr = module.EVEN_Q_NEIGHBORS[bc & 1][bd]
@@ -377,6 +377,7 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
             is_west_bank_south = (
                 (col, row) in west_bank
                 and (col, row) not in goldbach_bank_cells
+                and col <= 4
                 and row > schlap_row
                 and (col, row) not in ponds
                 and (col, row) not in woods
@@ -468,6 +469,9 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
     parents_out = []
     for pid, (pname, short_label, side, tier) in PARENTS.items():
         scs = parent_cs[pid]
+        # v1.2 Grande Armée cohesion resilience: French parents resist demoralization up to
+        # ceil(0.60 * startingCs) (Boulogne-camp corps/division drill); Coalition parents use ceil(0.50 * startingCs).
+        threshold = math.ceil(scs * 0.6) if side == "french" else math.ceil(scs * 0.5)
         parents_out.append({
             "id": pid,
             "name": pname,
@@ -475,7 +479,7 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
             "side": side,
             "tier": tier,
             "startingCs": scs,
-            "cohesionThreshold": math.ceil(scs * 0.5),
+            "cohesionThreshold": threshold,
             "demoralizeVp": TIER_DEMORALIZE_VP[tier],
             "shatterVp": SHATTER_BONUS_VP,
         })
@@ -503,7 +507,7 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
     payload = {
         "scenarioId": "austerlitz",
         "title": "The Battle of Austerlitz (2 December 1805)",
-        "rulesPackVersion": "austerlitz-v1.1",
+        "rulesPackVersion": "austerlitz-v1.2",
         "hexScaleMeters": int(module.HEX_M),
         "cols": cols,
         "rows": rows,
@@ -522,10 +526,13 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
             "alliedLocEdges": ["north", "east"],
         },
         "victoryConfig": {
-            "pratzenBothFrenchVp": 12,
-            "pratzenOneFrenchVp": 4,
+            "pratzenBothFrenchVp": 16,
+            "pratzenOneFrenchVp": 6,
             "pratzenBothAlliedVp": 4,
-            "westBankInfCsCapVp": 16,
+            "westBankInfCsCapVp": 10,
+            "pocketCsMultiplier": 1.5,
+            "alliedIsolationParentVp": 2,
+            "alliedIsolationCapVp": 12,
             "schlapanitzOrZuranAlliedVp": 8,
             "santonAlliedVp": 6,
             "blasowitzAndHolubitzFrenchVp": 6,

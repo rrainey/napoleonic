@@ -1,6 +1,6 @@
-# The Battle of Austerlitz — Canonical Rules (`austerlitz-v1.1`)
+# The Battle of Austerlitz — Canonical Rules (`austerlitz-v1.2`)
 
-**Rules Pack:** `austerlitz-v1.1`  
+**Rules Pack:** `austerlitz-v1.2`  
 **Battle:** 2 December 1805 · 10 hourly turns (07:00–16:00)  
 **Map:** 31 × 34 flat-top even-q hex grid · **400 m/hex isotropic scale** · one unit per hex (no stacking)  
 **Companion files:** [`../scenarios/austerlitz/map.svg`](../scenarios/austerlitz/map.svg) · [`../scenarios/austerlitz/setup.svg`](../scenarios/austerlitz/setup.svg) · [`../scenarios/austerlitz/oob-counters.md`](../scenarios/austerlitz/oob-counters.md) · [`../../packages/engine/src/scenarios/austerlitz/data.json`](../../packages/engine/src/scenarios/austerlitz/data.json)
@@ -120,18 +120,18 @@ There is **no army-wide demoralization**. Instead, the rules engine tracks **For
 
 ### 6.1 Parent Formations
 
-| French Parent | CS | Threshold | Tier | Allied Parent | CS | Threshold | Tier |
+| French Parent | CS | Threshold (`0.60×`) | Tier | Allied Parent | CS | Threshold (`0.50×`) | Tier |
 |---|---:|---:|---|---|---:|---:|---|
-| V Corps (Lannes) | 15 | 8 | Major | Advance Guard (Kienmayer) | 9 | 5 | Minor |
-| Cavalry Reserve (Murat) | 14 | 7 | Major | 1st Column (Dokhturov) | 16 | 8 | Major |
-| Imperial Guard & Oudinot | 22 | 11 | Guard | 2nd Column (Langeron) | 13 | 7 | Major |
-| Saint-Hilaire + IV Arty | 10 | 5 | Major | 3rd Column (Przybyszewski) | 10 | 5 | Minor |
-| Vandamme | 8 | 4 | Minor | 4th Column (Kolowrat/Miloradovich) | 18 | 9 | Major |
-| Goldbach Wing (Legrand) | 9 | 5 | Minor | 5th Column (Liechtenstein) | 9 | 5 | Minor |
-| III Corps Relief (Friant) | 6 | 3 | Minor | Advance Guard (Bagration) | 17 | 9 | Major |
-| I Corps (Bernadotte) | 14 | 7 | Major | Russian Imperial Guard | 18 | 9 | Guard |
+| V Corps (Lannes) | 15 | 9 | Major | Advance Guard (Kienmayer) | 9 | 5 | Minor |
+| Cavalry Reserve (Murat) | 14 | 9 | Major | 1st Column (Dokhturov) | 16 | 8 | Major |
+| Imperial Guard & Oudinot | 22 | 14 | Guard | 2nd Column (Langeron) | 13 | 7 | Major |
+| Saint-Hilaire + IV Arty | 10 | 6 | Major | 3rd Column (Przybyszewski) | 10 | 5 | Minor |
+| Vandamme | 8 | 5 | Minor | 4th Column (Kolowrat/Miloradovich) | 18 | 9 | Major |
+| Goldbach Wing (Legrand) | 9 | 6 | Minor | 5th Column (Liechtenstein) | 9 | 5 | Minor |
+| III Corps Relief (Friant) | 6 | 4 | Minor | Advance Guard (Bagration) | 17 | 9 | Major |
+| I Corps (Bernadotte) | 14 | 9 | Major | Russian Imperial Guard | 18 | 9 | Guard |
 
-*(Saint-Hilaire and Vandamme are split into separate parents so Saint-Hilaire's historical crisis on the Pratzeberg does not automatically demoralize Vandamme.)*
+*(Saint-Hilaire and Vandamme are split into separate parents so Saint-Hilaire's historical crisis on the Pratzeberg does not automatically demoralize Vandamme. In `v1.2`, French **Grande Armée** formations use a `ceil(0.60 × startingCs)` demoralization threshold reflecting their Boulogne-camp tactical drill and permanent corps staffs, while Coalition parents use `ceil(0.50 × startingCs)`.)*
 
 ### 6.2 Strain Accumulation & Triggers
 Each parent accumulates **Formation Strain** tracked by the engine:
@@ -157,13 +157,14 @@ Victory is measured by `Net VP = French VP − Allied VP` at the end of Turn 10 
 | **Eliminated Enemy Strength** | `+1 VP` per eliminated Allied CS | `+1 VP` per eliminated French CS |
 | **Enemy Parent Demoralized** | `+4` (Minor) / `+6` (Major) / `+10` (Guard) | `+4` (Minor) / `+6` (Major) / `+10` (Reserve) |
 | **Enemy Parent Shattered** | `+4 VP` bonus per shattered parent | `+4 VP` bonus per shattered parent |
-| **Pratzen Heights** (`1617` village & `1520` summit)* | `+12 VP` (both) or `+4 VP` (one) | `+4 VP` (both) |
-| **Brünn–Vienna Line** (Allied inf strictly west of the Goldbach bank, south of Schlapanitz)* | — | `+1 VP` per undemoralized Allied inf CS (cap `+16 VP`) |
+| **Pratzen Heights** (`1617` village & `1520` summit)* | **`+16 VP`** (both) or **`+6 VP`** (one) | `+4 VP` (both) |
+| **Brünn–Vienna Line** (Supplied, undemoralized Allied inf on **deep west bank cols 1–4**, south of Schlapanitz)* | — | `+1 VP` per CS (**cap `+10 VP`**) |
 | **Brünn Road Severed** (undemoralized Allied unit on Schlapanitz `0808` or Zuran `1005`) | — | `+8 VP` |
 | **Northern Anchor** (Santon `1503` vs. Blasowitz `2009` + Holubitz `2606`) | `+6 VP` if French control **both** Blasowitz & Holubitz | `+6 VP` if Allies control Santon |
-| **Southern Pocket** (Allied units without LoC to North/East edge at 16:00) | `+1 VP` per pocketed Allied CS *(also counted toward end-of-day parent demoralization/shatter!)* | — |
+| **Southern Pocket** (Allied units without LoC to North/East edge at 16:00) | **`+1.5 VP`** per pocketed Allied CS (rounded down; *also counted toward end-of-day parent demoralization/shatter!*) | — |
+| **Allied Operational Isolation** (Allied parent isolated at start of an Allied turn) | **`+2 VP`** per isolated Allied parent-turn (**cap `+12 VP`**) | — |
 
-*\*Objective hex control belongs to the side currently occupying the hex (or last to occupy it with an undemoralized unit; initial control at 07:00 is Allied for Pratzen, Blasowitz, Holubitz and French for Santon, Schlapanitz, Zuran). For the Brünn–Vienna Line, hexes directly bordering the Goldbach stream (such as the Telnitz `0427`, Sokolnitz `0723`/`0724`, and Kobelnitz `0917` bridgeheads) do not score; Allied infantry must break out west past the stream-bank villages.*
+*\*Objective hex control belongs to the side currently occupying the hex (or last to occupy it with an undemoralized unit; initial control at 07:00 is Allied for Pratzen, Blasowitz, Holubitz and French for Santon, Schlapanitz, Zuran). For the Brünn–Vienna Line (`v1.2`), only columns `1–4` south of Schlapanitz (excluding stream-bank hexes such as Telnitz `0427`) score, and the scoring Allied infantry unit must trace a valid Line of Communication back to an Allied map edge.*
 
 ### 7.2 Campaign Outcome Tiers (Napoleon's Burden of Proof)
 - **French Decisive Victory (Peace of Pressburg):** `Net VP ≥ +20` **and** French Reserve is not Shattered **and** Allies do not hold Schlapanitz/Zuran.

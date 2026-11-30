@@ -75,10 +75,23 @@ export function computeVictoryBreakdown(
     alliedItems.push({ label: "French CS eliminated", vp: frenchElimCs });
   }
   if (pocketedAlliedCs > 0) {
+    const mult = vc.pocketCsMultiplier ?? 1;
+    const pocketVp = Math.floor(pocketedAlliedCs * mult);
     frenchItems.push({
       label: "Southern Pocket (Allied CS cut off)",
-      vp: pocketedAlliedCs,
-      detail: `${pocketedAlliedUnitIds.length} unit(s)`,
+      vp: pocketVp,
+      detail: `${pocketedAlliedUnitIds.length} unit(s), ${pocketedAlliedCs} CS × ${mult}`,
+    });
+  }
+  const isoPerParent = vc.alliedIsolationParentVp ?? 0;
+  const isoCap = vc.alliedIsolationCapVp ?? 0;
+  const isoCount = state.alliedParentIsolations ?? 0;
+  if (isoPerParent > 0 && isoCap > 0 && isoCount > 0) {
+    const isoVp = Math.min(isoCap, isoCount * isoPerParent);
+    frenchItems.push({
+      label: "Allied operational isolation",
+      vp: isoVp,
+      detail: `${isoCount} parent-turn(s)`,
     });
   }
 
@@ -162,7 +175,7 @@ export function computeVictoryBreakdown(
     alliedItems.push({ label: "Pratzen Heights held", vp: vc.pratzenBothAlliedVp });
   }
 
-  // Brünn-Vienna Line: undemoralized Allied infantry CS on west bank of Goldbach south of Schlapanitz
+  // Brünn-Vienna Line: undemoralized, supplied Allied infantry CS in deep west-bank zone (cols 1-4)
   let westBankAlliedInfCs = 0;
   for (const u of state.units) {
     if (u.eliminated || u.offMap || u.hex === null) continue;
@@ -170,6 +183,7 @@ export function computeVictoryBreakdown(
     if (uDef.side !== "allied" || uDef.type !== "infantry") continue;
     if (!index.westBankGoldbachSet.has(u.hex)) continue;
     if (state.parents[uDef.parentId]?.demoralized) continue;
+    if (pocketedSet.has(u.id)) continue; // Cut-off units without LoC back east do not score Vienna line
     westBankAlliedInfCs += uDef.combatStrength;
   }
   const westBankVp = Math.min(vc.westBankInfCsCapVp, westBankAlliedInfCs);

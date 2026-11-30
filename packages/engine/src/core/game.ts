@@ -60,6 +60,7 @@ export function createInitialState(
     units,
     parents: createInitialParentStates(index),
     objectiveControl: createInitialObjectiveControl(index),
+    alliedParentIsolations: 0,
     combatMandatory: null,
     pendingCombat: null,
     attackedDefenderIds: [],
@@ -94,6 +95,7 @@ export function cloneState(state: GameState, copyEvents = false): GameState {
     units: state.units.map((u) => ({ ...u })),
     parents,
     objectiveControl: { ...state.objectiveControl },
+    alliedParentIsolations: state.alliedParentIsolations,
     combatMandatory: state.combatMandatory
       ? {
           mustAttackIds: [...state.combatMandatory.mustAttackIds],

@@ -1,6 +1,6 @@
-# Austerlitz — Cardboard Order of Battle (`austerlitz-v1.1`)
+# Austerlitz — Cardboard Order of Battle (`austerlitz-v1.2`)
 
-**Status:** Canonical `austerlitz-v1.1` counter mix (63 units: 28 French = 98 CS, 35 Allied = 110 CS; 16 Parent Formations). Rendered on [`counters.svg`](counters.svg) and deployed at 07:00 on [`setup.svg`](setup.svg) / [`setup.txt`](setup.txt). Exported into [`../../../packages/engine/src/scenarios/austerlitz/data.json`](../../../packages/engine/src/scenarios/austerlitz/data.json).
+**Status:** Canonical `austerlitz-v1.2` counter mix (63 units: 28 French = 98 CS, 35 Allied = 110 CS; 16 Parent Formations). Rendered on [`counters.svg`](counters.svg) and deployed at 07:00 on [`setup.svg`](setup.svg) / [`setup.txt`](setup.txt). Exported into [`../../../packages/engine/src/scenarios/austerlitz/data.json`](../../../packages/engine/src/scenarios/austerlitz/data.json).
 
 **Related:** [`../../rules/austerlitz.md`](../../rules/austerlitz.md) · [`map-design.md`](map-design.md) · [`../candidates/oob-austerlitz.md`](../candidates/oob-austerlitz.md) (earlier raw notes)
 

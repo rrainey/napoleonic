@@ -1,4 +1,4 @@
-/** Core types for the Napoleonic pure TypeScript rules engine (austerlitz-v1.1). */
+/** Core types for the Napoleonic pure TypeScript rules engine (austerlitz-v1.2). */
 
 export type Side = "french" | "allied";
 export type Nationality = "french" | "austrian" | "russian" | "british" | "prussian";
@@ -112,6 +112,9 @@ export interface VictoryConfig {
   pratzenOneFrenchVp: number;
   pratzenBothAlliedVp: number;
   westBankInfCsCapVp: number;
+  pocketCsMultiplier?: number;
+  alliedIsolationParentVp?: number;
+  alliedIsolationCapVp?: number;
   schlapanitzOrZuranAlliedVp: number;
   santonAlliedVp: number;
   blasowitzAndHolubitzFrenchVp: number;
@@ -231,6 +234,8 @@ export interface GameState {
   parents: Record<string, ParentState>;
   /** Last side to control each named objective hex (hexId -> side) */
   objectiveControl: Record<number, Side>;
+  /** Cumulative count of Allied parent-turns isolated at start of Allied Movement Phase (v1.2) */
+  alliedParentIsolations: number;
   combatMandatory: CombatMandatory | null;
   pendingCombat: PendingCombatResolution | null;
   attackedDefenderIds: string[];

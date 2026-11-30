@@ -1,7 +1,7 @@
 {
   "scenarioId": "austerlitz",
   "title": "The Battle of Austerlitz (2 December 1805)",
-  "rulesPackVersion": "austerlitz-v1.1",
+  "rulesPackVersion": "austerlitz-v1.2",
   "hexScaleMeters": 400,
   "cols": 31,
   "rows": 34,
@@ -115,76 +115,7 @@
       430,
       431,
       432,
-      433,
-      509,
-      510,
-      511,
-      512,
-      513,
-      514,
-      515,
-      516,
-      517,
-      518,
-      519,
-      520,
-      521,
-      522,
-      523,
-      524,
-      525,
-      609,
-      610,
-      611,
-      612,
-      613,
-      614,
-      615,
-      616,
-      617,
-      618,
-      619,
-      620,
-      621,
-      622,
-      623,
-      709,
-      710,
-      711,
-      712,
-      713,
-      714,
-      715,
-      716,
-      717,
-      718,
-      719,
-      720,
-      809,
-      810,
-      811,
-      812,
-      813,
-      814,
-      815,
-      816,
-      817,
-      818,
-      909,
-      910,
-      911,
-      912,
-      913,
-      914,
-      915,
-      916,
-      1009,
-      1010,
-      1011,
-      1012,
-      1013,
-      1014,
-      1110
+      433
     ],
     "frenchLocEdge": "west",
     "alliedLocEdges": [
@@ -193,10 +124,13 @@
     ]
   },
   "victoryConfig": {
-    "pratzenBothFrenchVp": 12,
-    "pratzenOneFrenchVp": 4,
+    "pratzenBothFrenchVp": 16,
+    "pratzenOneFrenchVp": 6,
     "pratzenBothAlliedVp": 4,
-    "westBankInfCsCapVp": 16,
+    "westBankInfCsCapVp": 10,
+    "pocketCsMultiplier": 1.5,
+    "alliedIsolationParentVp": 2,
+    "alliedIsolationCapVp": 12,
     "schlapanitzOrZuranAlliedVp": 8,
     "santonAlliedVp": 6,
     "blasowitzAndHolubitzFrenchVp": 6,
@@ -212,7 +146,7 @@
       "side": "french",
       "tier": "major",
       "startingCs": 15,
-      "cohesionThreshold": 8,
+      "cohesionThreshold": 9,
       "demoralizeVp": 6,
       "shatterVp": 4
     },
@@ -223,7 +157,7 @@
       "side": "french",
       "tier": "major",
       "startingCs": 14,
-      "cohesionThreshold": 7,
+      "cohesionThreshold": 9,
       "demoralizeVp": 6,
       "shatterVp": 4
     },
@@ -234,7 +168,7 @@
       "side": "french",
       "tier": "guard",
       "startingCs": 22,
-      "cohesionThreshold": 11,
+      "cohesionThreshold": 14,
       "demoralizeVp": 10,
       "shatterVp": 4
     },
@@ -245,7 +179,7 @@
       "side": "french",
       "tier": "major",
       "startingCs": 10,
-      "cohesionThreshold": 5,
+      "cohesionThreshold": 6,
       "demoralizeVp": 6,
       "shatterVp": 4
     },
@@ -256,7 +190,7 @@
       "side": "french",
       "tier": "minor",
       "startingCs": 8,
-      "cohesionThreshold": 4,
+      "cohesionThreshold": 5,
       "demoralizeVp": 4,
       "shatterVp": 4
     },
@@ -267,7 +201,7 @@
       "side": "french",
       "tier": "minor",
       "startingCs": 9,
-      "cohesionThreshold": 5,
+      "cohesionThreshold": 6,
       "demoralizeVp": 4,
       "shatterVp": 4
     },
@@ -278,7 +212,7 @@
       "side": "french",
       "tier": "minor",
       "startingCs": 6,
-      "cohesionThreshold": 3,
+      "cohesionThreshold": 4,
       "demoralizeVp": 4,
       "shatterVp": 4
     },
@@ -289,7 +223,7 @@
       "side": "french",
       "tier": "major",
       "startingCs": 14,
-      "cohesionThreshold": 7,
+      "cohesionThreshold": 9,
       "demoralizeVp": 6,
       "shatterVp": 4
     },
@@ -2610,8 +2544,7 @@
       "row": 9,
       "terrain": "clear",
       "elevation": "shoulder",
-      "elevationMeters": 260.3,
-      "westBankGoldbach": true
+      "elevationMeters": 260.3
     },
     {
       "id": 510,
@@ -2619,8 +2552,7 @@
       "row": 10,
       "terrain": "clear",
       "elevation": "shoulder",
-      "elevationMeters": 248.1,
-      "westBankGoldbach": true
+      "elevationMeters": 248.1
     },
     {
       "id": 511,
@@ -2628,8 +2560,7 @@
       "row": 11,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 241.3,
-      "westBankGoldbach": true
+      "elevationMeters": 241.3
     },
     {
       "id": 512,
@@ -2637,8 +2568,7 @@
       "row": 12,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 238.5,
-      "westBankGoldbach": true
+      "elevationMeters": 238.5
     },
     {
       "id": 513,
@@ -2646,8 +2576,7 @@
       "row": 13,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 236.7,
-      "westBankGoldbach": true
+      "elevationMeters": 236.7
     },
     {
       "id": 514,
@@ -2655,8 +2584,7 @@
       "row": 14,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 234.8,
-      "westBankGoldbach": true
+      "elevationMeters": 234.8
     },
     {
       "id": 515,
@@ -2664,8 +2592,7 @@
       "row": 15,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 232.6,
-      "westBankGoldbach": true
+      "elevationMeters": 232.6
     },
     {
       "id": 516,
@@ -2673,8 +2600,7 @@
       "row": 16,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 231.8,
-      "westBankGoldbach": true
+      "elevationMeters": 231.8
     },
     {
       "id": 517,
@@ -2682,8 +2608,7 @@
       "row": 17,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 229.9,
-      "westBankGoldbach": true
+      "elevationMeters": 229.9
     },
     {
       "id": 518,
@@ -2691,8 +2616,7 @@
       "row": 18,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 230.4,
-      "westBankGoldbach": true
+      "elevationMeters": 230.4
     },
     {
       "id": 519,
@@ -2700,8 +2624,7 @@
       "row": 19,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 225.0,
-      "westBankGoldbach": true
+      "elevationMeters": 225.0
     },
     {
       "id": 520,
@@ -2709,8 +2632,7 @@
       "row": 20,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 215.6,
-      "westBankGoldbach": true
+      "elevationMeters": 215.6
     },
     {
       "id": 521,
@@ -2718,8 +2640,7 @@
       "row": 21,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 215.6,
-      "westBankGoldbach": true
+      "elevationMeters": 215.6
     },
     {
       "id": 522,
@@ -2727,8 +2648,7 @@
       "row": 22,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 221.4,
-      "westBankGoldbach": true
+      "elevationMeters": 221.4
     },
     {
       "id": 523,
@@ -2736,8 +2656,7 @@
       "row": 23,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 208.9,
-      "westBankGoldbach": true
+      "elevationMeters": 208.9
     },
     {
       "id": 524,
@@ -2745,8 +2664,7 @@
       "row": 24,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 201.7,
-      "westBankGoldbach": true
+      "elevationMeters": 201.7
     },
     {
       "id": 525,
@@ -2758,8 +2676,7 @@
       "roadNeighbors": [
         526,
         624
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 526,
@@ -2924,8 +2841,7 @@
       "row": 9,
       "terrain": "clear",
       "elevation": "shoulder",
-      "elevationMeters": 250.9,
-      "westBankGoldbach": true
+      "elevationMeters": 250.9
     },
     {
       "id": 610,
@@ -2933,8 +2849,7 @@
       "row": 10,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 244.4,
-      "westBankGoldbach": true
+      "elevationMeters": 244.4
     },
     {
       "id": 611,
@@ -2942,8 +2857,7 @@
       "row": 11,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 240.3,
-      "westBankGoldbach": true
+      "elevationMeters": 240.3
     },
     {
       "id": 612,
@@ -2951,8 +2865,7 @@
       "row": 12,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 237.5,
-      "westBankGoldbach": true
+      "elevationMeters": 237.5
     },
     {
       "id": 613,
@@ -2960,8 +2873,7 @@
       "row": 13,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 236.0,
-      "westBankGoldbach": true
+      "elevationMeters": 236.0
     },
     {
       "id": 614,
@@ -2969,8 +2881,7 @@
       "row": 14,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 233.7,
-      "westBankGoldbach": true
+      "elevationMeters": 233.7
     },
     {
       "id": 615,
@@ -2978,8 +2889,7 @@
       "row": 15,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 232.2,
-      "westBankGoldbach": true
+      "elevationMeters": 232.2
     },
     {
       "id": 616,
@@ -2987,8 +2897,7 @@
       "row": 16,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 231.2,
-      "westBankGoldbach": true
+      "elevationMeters": 231.2
     },
     {
       "id": 617,
@@ -2996,8 +2905,7 @@
       "row": 17,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 230.9,
-      "westBankGoldbach": true
+      "elevationMeters": 230.9
     },
     {
       "id": 618,
@@ -3005,8 +2913,7 @@
       "row": 18,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 227.5,
-      "westBankGoldbach": true
+      "elevationMeters": 227.5
     },
     {
       "id": 619,
@@ -3018,8 +2925,7 @@
       "roadNeighbors": [
         719,
         720
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 620,
@@ -3027,8 +2933,7 @@
       "row": 20,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 227.9,
-      "westBankGoldbach": true
+      "elevationMeters": 227.9
     },
     {
       "id": 621,
@@ -3036,8 +2941,7 @@
       "row": 21,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 223.2,
-      "westBankGoldbach": true
+      "elevationMeters": 223.2
     },
     {
       "id": 622,
@@ -3045,8 +2949,7 @@
       "row": 22,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 216.8,
-      "westBankGoldbach": true
+      "elevationMeters": 216.8
     },
     {
       "id": 623,
@@ -3054,8 +2957,7 @@
       "row": 23,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 208.0,
-      "westBankGoldbach": true
+      "elevationMeters": 208.0
     },
     {
       "id": 624,
@@ -3231,8 +3133,7 @@
       "row": 9,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 238.6,
-      "westBankGoldbach": true
+      "elevationMeters": 238.6
     },
     {
       "id": 710,
@@ -3240,8 +3141,7 @@
       "row": 10,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 239.6,
-      "westBankGoldbach": true
+      "elevationMeters": 239.6
     },
     {
       "id": 711,
@@ -3249,8 +3149,7 @@
       "row": 11,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 240.0,
-      "westBankGoldbach": true
+      "elevationMeters": 240.0
     },
     {
       "id": 712,
@@ -3258,8 +3157,7 @@
       "row": 12,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 238.7,
-      "westBankGoldbach": true
+      "elevationMeters": 238.7
     },
     {
       "id": 713,
@@ -3267,8 +3165,7 @@
       "row": 13,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 237.7,
-      "westBankGoldbach": true
+      "elevationMeters": 237.7
     },
     {
       "id": 714,
@@ -3276,8 +3173,7 @@
       "row": 14,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 233.0,
-      "westBankGoldbach": true
+      "elevationMeters": 233.0
     },
     {
       "id": 715,
@@ -3285,8 +3181,7 @@
       "row": 15,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 225.9,
-      "westBankGoldbach": true
+      "elevationMeters": 225.9
     },
     {
       "id": 716,
@@ -3294,8 +3189,7 @@
       "row": 16,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 227.5,
-      "westBankGoldbach": true
+      "elevationMeters": 227.5
     },
     {
       "id": 717,
@@ -3303,8 +3197,7 @@
       "row": 17,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 224.1,
-      "westBankGoldbach": true
+      "elevationMeters": 224.1
     },
     {
       "id": 718,
@@ -3312,8 +3205,7 @@
       "row": 18,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 218.6,
-      "westBankGoldbach": true
+      "elevationMeters": 218.6
     },
     {
       "id": 719,
@@ -3325,8 +3217,7 @@
       "roadNeighbors": [
         619,
         818
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 720,
@@ -3338,8 +3229,7 @@
       "roadNeighbors": [
         619,
         721
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 721,
@@ -3560,8 +3450,7 @@
       "row": 9,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 222.4,
-      "westBankGoldbach": true
+      "elevationMeters": 222.4
     },
     {
       "id": 810,
@@ -3569,8 +3458,7 @@
       "row": 10,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 227.0,
-      "westBankGoldbach": true
+      "elevationMeters": 227.0
     },
     {
       "id": 811,
@@ -3578,8 +3466,7 @@
       "row": 11,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 229.7,
-      "westBankGoldbach": true
+      "elevationMeters": 229.7
     },
     {
       "id": 812,
@@ -3587,8 +3474,7 @@
       "row": 12,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 236.4,
-      "westBankGoldbach": true
+      "elevationMeters": 236.4
     },
     {
       "id": 813,
@@ -3596,8 +3482,7 @@
       "row": 13,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 235.6,
-      "westBankGoldbach": true
+      "elevationMeters": 235.6
     },
     {
       "id": 814,
@@ -3605,8 +3490,7 @@
       "row": 14,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 213.6,
-      "westBankGoldbach": true
+      "elevationMeters": 213.6
     },
     {
       "id": 815,
@@ -3614,8 +3498,7 @@
       "row": 15,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 212.0,
-      "westBankGoldbach": true
+      "elevationMeters": 212.0
     },
     {
       "id": 816,
@@ -3623,8 +3506,7 @@
       "row": 16,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 208.6,
-      "westBankGoldbach": true
+      "elevationMeters": 208.6
     },
     {
       "id": 817,
@@ -3632,8 +3514,7 @@
       "row": 17,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 205.3,
-      "westBankGoldbach": true
+      "elevationMeters": 205.3
     },
     {
       "id": 818,
@@ -3645,8 +3526,7 @@
       "roadNeighbors": [
         719,
         918
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 819,
@@ -3863,8 +3743,7 @@
       "roadNeighbors": [
         808,
         910
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 910,
@@ -3876,8 +3755,7 @@
       "roadNeighbors": [
         909,
         911
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 911,
@@ -3889,8 +3767,7 @@
       "roadNeighbors": [
         910,
         912
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 912,
@@ -3902,8 +3779,7 @@
       "roadNeighbors": [
         911,
         913
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 913,
@@ -3915,8 +3791,7 @@
       "roadNeighbors": [
         912,
         914
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 914,
@@ -3928,8 +3803,7 @@
       "roadNeighbors": [
         913,
         915
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 915,
@@ -3941,8 +3815,7 @@
       "roadNeighbors": [
         914,
         916
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 916,
@@ -3954,8 +3827,7 @@
       "roadNeighbors": [
         915,
         917
-      ],
-      "westBankGoldbach": true
+      ]
     },
     {
       "id": 917,
@@ -4195,8 +4067,7 @@
       "row": 9,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 246.3,
-      "westBankGoldbach": true
+      "elevationMeters": 246.3
     },
     {
       "id": 1010,
@@ -4204,8 +4075,7 @@
       "row": 10,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 242.7,
-      "westBankGoldbach": true
+      "elevationMeters": 242.7
     },
     {
       "id": 1011,
@@ -4213,8 +4083,7 @@
       "row": 11,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 234.9,
-      "westBankGoldbach": true
+      "elevationMeters": 234.9
     },
     {
       "id": 1012,
@@ -4222,8 +4091,7 @@
       "row": 12,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 219.3,
-      "westBankGoldbach": true
+      "elevationMeters": 219.3
     },
     {
       "id": 1013,
@@ -4231,8 +4099,7 @@
       "row": 13,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 214.7,
-      "westBankGoldbach": true
+      "elevationMeters": 214.7
     },
     {
       "id": 1014,
@@ -4240,8 +4107,7 @@
       "row": 14,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 215.4,
-      "westBankGoldbach": true
+      "elevationMeters": 215.4
     },
     {
       "id": 1015,
@@ -4493,8 +4359,7 @@
       "row": 10,
       "terrain": "clear",
       "elevation": "low",
-      "elevationMeters": 243.6,
-      "westBankGoldbach": true
+      "elevationMeters": 243.6
     },
     {
       "id": 1111,
@@ -10992,5 +10857,5 @@
       "crossing": "none"
     }
   ],
-  "rulesHash": "4111eb03a4fb0c89df0857641af1dc023a3bc721d6d7b1815755a3900e1cf798"
+  "rulesHash": "c10a132926a524f1b3069d57d42a67991a12521c34ebfc87e25bf99d3c2c5de6"
 }

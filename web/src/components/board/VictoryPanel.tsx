@@ -115,18 +115,34 @@ export function VictoryPanel({
         <SimpleGrid cols={2} spacing={6}>
           <Paper withBorder p={6} bg="#f8fafc">
             <Text size="10px" c="dimmed">
-              West-Bank Allied Inf
+              Deep West-Bank AL Inf (Cols 1–4)
             </Text>
             <Text size="xs" fw={700} c={vc.westBankAlliedInfCs > 0 ? "red.7" : "dimmed"}>
-              {vc.westBankAlliedInfCs} CS (+{Math.min(16, vc.westBankAlliedInfCs)} AL VP)
+              {vc.westBankAlliedInfCs} CS (+
+              {Math.min(index.pack.victoryConfig.westBankInfCsCapVp, vc.westBankAlliedInfCs)} AL VP)
             </Text>
           </Paper>
           <Paper withBorder p={6} bg="#f8fafc">
             <Text size="10px" c="dimmed">
-              Southern Pocket
+              Southern Pocket / Isolation
             </Text>
-            <Text size="xs" fw={700} c={vc.pocketedAlliedCs > 0 ? "blue.8" : "dimmed"}>
-              {vc.pocketedAlliedCs} CS (+{vc.pocketedAlliedCs} FR VP)
+            <Text
+              size="xs"
+              fw={700}
+              c={vc.pocketedAlliedCs > 0 || state.alliedParentIsolations > 0 ? "blue.8" : "dimmed"}
+            >
+              {vc.pocketedAlliedCs} CS (+
+              {Math.floor(
+                vc.pocketedAlliedCs * (index.pack.victoryConfig.pocketCsMultiplier ?? 1)
+              )}{" "}
+              FR)
+              {state.alliedParentIsolations > 0
+                ? ` · Iso +${Math.min(
+                    index.pack.victoryConfig.alliedIsolationCapVp ?? 0,
+                    state.alliedParentIsolations *
+                      (index.pack.victoryConfig.alliedIsolationParentVp ?? 0)
+                  )}`
+                : ""}
             </Text>
           </Paper>
         </SimpleGrid>

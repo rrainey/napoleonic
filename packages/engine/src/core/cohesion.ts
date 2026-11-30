@@ -147,6 +147,9 @@ export function applyStartOfTurnIsolation(
     if (onMapCount > 0 && !anyInSupply) {
       pState.isolated = true;
       pState.strain += ISOLATION_STRAIN_PER_TURN;
+      if (side === "allied") {
+        state.alliedParentIsolations += 1;
+      }
       if (hasManeuverOnMap) {
         pState.maneuverTouched = true;
       }

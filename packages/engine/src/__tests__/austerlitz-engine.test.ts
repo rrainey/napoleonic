@@ -21,11 +21,11 @@ import {
   stepMpCost,
 } from "../index";
 
-describe("Austerlitz v1.1 Engine", () => {
+describe("Austerlitz v1.2 Engine", () => {
   const index = getAusterlitzIndex();
 
-  it("loads canonical Austerlitz v1.1 pack with split Legrand, 4 bridges + Kobelnitz ford, and bridgehead-free west bank", () => {
-    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.1");
+  it("loads canonical Austerlitz v1.2 pack with deep west bank (cols 1-4), Grande Armée cohesion thresholds, and updated VPs", () => {
+    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.2");
     expect(AUSTERLITZ_PACK.hexScaleMeters).toBe(400);
     expect(AUSTERLITZ_PACK.cols).toBe(31);
     expect(AUSTERLITZ_PACK.rows).toBe(34);
@@ -51,11 +51,21 @@ describe("Austerlitz v1.1 Engine", () => {
     expect(telnitzDet.setupHex).toBe(427);
     expect(telnitzDet.parentId).toBe("fr_hold");
 
-    // St-Hilaire and Vandamme are separate parents
-    expect(index.parentDefById.get("fr_st_hilaire")).toBeDefined();
-    expect(index.parentDefById.get("fr_vandamme")).toBeDefined();
+    // St-Hilaire and Vandamme are separate parents with v1.2 Grande Armée ceil(0.60*CS) resilience
+    expect(index.parentDefById.get("fr_st_hilaire")!.cohesionThreshold).toBe(6);
+    expect(index.parentDefById.get("fr_vandamme")!.cohesionThreshold).toBe(5);
+    expect(index.parentDefById.get("fr_reserve")!.cohesionThreshold).toBe(14);
+    expect(index.parentDefById.get("al_col4")!.cohesionThreshold).toBe(9); // Allied stays ceil(0.50*CS)
     expect(index.unitDefById.get("au-fr-sthilaire")!.parentId).toBe("fr_st_hilaire");
     expect(index.unitDefById.get("au-fr-vandamme")!.parentId).toBe("fr_vandamme");
+
+    // v1.2 VC config
+    expect(AUSTERLITZ_PACK.victoryConfig.pratzenBothFrenchVp).toBe(16);
+    expect(AUSTERLITZ_PACK.victoryConfig.pratzenOneFrenchVp).toBe(6);
+    expect(AUSTERLITZ_PACK.victoryConfig.westBankInfCsCapVp).toBe(10);
+    expect(AUSTERLITZ_PACK.victoryConfig.pocketCsMultiplier).toBe(1.5);
+    expect(AUSTERLITZ_PACK.victoryConfig.alliedIsolationParentVp).toBe(2);
+    expect(AUSTERLITZ_PACK.victoryConfig.alliedIsolationCapVp).toBe(12);
 
     // Four full Goldbach bridges + one Kobelnitz ford/causeway
     const bridges = AUSTERLITZ_PACK.streamEdges.filter((e) => e.crossing === "bridge");
@@ -64,14 +74,15 @@ describe("Austerlitz v1.1 Engine", () => {
     expect(fords.length).toBe(1);
     expect(fords[0]!.crossingName).toBe("Kobelnitz");
 
-    // Stream-adjacent Goldbach bridgeheads are excluded from westBankGoldbachSet; deeper west-bank hexes are included
+    // Deep west-bank zone (cols 1-4, south of Schlapanitz, excluding Goldbach bank hexes)
     expect(index.westBankGoldbachSet.has(427)).toBe(false); // Telnitz bridgehead
     expect(index.westBankGoldbachSet.has(723)).toBe(false); // Sokolnitz castle
     expect(index.westBankGoldbachSet.has(724)).toBe(false); // Sokolnitz village
     expect(index.westBankGoldbachSet.has(917)).toBe(false); // Kobelnitz ford west bank
-    expect(index.westBankGoldbachSet.has(327)).toBe(true); // West past Telnitz
     expect(index.westBankGoldbachSet.has(624)).toBe(false); // Borders Goldbach (624:725)
-    expect(index.westBankGoldbachSet.has(524)).toBe(true); // West past Sokolnitz
+    expect(index.westBankGoldbachSet.has(524)).toBe(false); // Shallow col 5 excluded in v1.2
+    expect(index.westBankGoldbachSet.has(424)).toBe(true); // Deep col 4 west bank
+    expect(index.westBankGoldbachSet.has(327)).toBe(true); // West past Telnitz
   });
 
   it("enforces impassable streams, bridges (1 MP), Kobelnitz ford (2 MP, no artillery), uphill +1 MP, and road uphill negation", () => {
@@ -215,14 +226,25 @@ describe("Austerlitz v1.1 Engine", () => {
     recordUnitElimination(state, "au-fr-arty-iv", index);
     expect(state.parents["fr_st_hilaire"]!.demoralized).toBe(false);
 
-    // Vandamme (8 CS, threshold 4): two retreats (+2 each) demoralize Vandamme without killing it or affecting St-Hilaire!
+    // Vandamme (8 CS, v1.2 threshold 5): survives two retreats (+2 each = 4 < 5), demoralizes on 3rd (+2 = 6 >= 5) without affecting St-Hilaire!
     recordUnitRetreatStrain(state, "au-fr-vandamme", index);
     expect(state.parents["fr_vandamme"]!.strain).toBe(2);
     expect(state.parents["fr_vandamme"]!.demoralized).toBe(false);
     recordUnitRetreatStrain(state, "au-fr-vandamme", index);
     expect(state.parents["fr_vandamme"]!.strain).toBe(4);
+    expect(state.parents["fr_vandamme"]!.demoralized).toBe(false);
+    recordUnitRetreatStrain(state, "au-fr-vandamme", index);
+    expect(state.parents["fr_vandamme"]!.strain).toBe(6);
     expect(state.parents["fr_vandamme"]!.demoralized).toBe(true);
     expect(state.parents["fr_st_hilaire"]!.demoralized).toBe(false);
+
+    // v1.2 Allied operational isolation bonus (+2 VP per parent-turn, capped at +12)
+    state.alliedParentIsolations = 3;
+    const isoVc = computeVictoryBreakdown(state, index, { includePocketCheck: false });
+    expect(isoVc.frenchItems.some((it) => it.label === "Allied operational isolation" && it.vp === 6)).toBe(true);
+    state.alliedParentIsolations = 9;
+    const isoCapVc = computeVictoryBreakdown(state, index, { includePocketCheck: false });
+    expect(isoCapVc.frenchItems.some((it) => it.label === "Allied operational isolation" && it.vp === 12)).toBe(true);
 
     // Line of Communication sanity at 07:00: all French and Allied units are initially supplied
     const frSupplied = computeSuppliedHexes(state, index, "french");
