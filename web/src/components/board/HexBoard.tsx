@@ -362,6 +362,8 @@ export function HexBoard({
                   />
                 )}
                 {zocSets &&
+                  h.terrain !== "pond" &&
+                  h.terrain !== "woods" &&
                   (() => {
                     const frZ = zocSets.french.has(h.id);
                     const alZ = zocSets.allied.has(h.id);
@@ -629,45 +631,6 @@ export function HexBoard({
           ))}
         </g>
 
-        {/* Bridges & Fords */}
-        <g id="bridges" pointerEvents="none">
-          {bridgeDots.map((b, i) =>
-            b.kind === "ford" ? (
-              <g key={i}>
-                <circle
-                  cx={b.mx}
-                  cy={b.my}
-                  r={5.8}
-                  fill="#fde68a"
-                  stroke="#92400e"
-                  strokeWidth={1.5}
-                />
-                <text
-                  x={b.mx}
-                  y={b.my + 0.5}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fontSize={7.6}
-                  fontWeight={800}
-                  fill="#78350f"
-                >
-                  F
-                </text>
-              </g>
-            ) : (
-              <circle
-                key={i}
-                cx={b.mx}
-                cy={b.my}
-                r={4.6}
-                fill="#ffffff"
-                stroke="#1a1a1a"
-                strokeWidth={1.4}
-              />
-            )
-          )}
-        </g>
-
         {/* VC Objective Hex Overlays */}
         {showVcOverlays && (
           <g id="vc-markers" pointerEvents="none">
@@ -775,6 +738,45 @@ export function HexBoard({
               </g>
             );
           })}
+        </g>
+
+        {/* Bridges & Fords (drawn above place labels so crossing markers are never obscured) */}
+        <g id="bridges" pointerEvents="none">
+          {bridgeDots.map((b, i) =>
+            b.kind === "ford" ? (
+              <g key={i}>
+                <circle
+                  cx={b.mx}
+                  cy={b.my}
+                  r={6.0}
+                  fill="#fde68a"
+                  stroke="#92400e"
+                  strokeWidth={1.6}
+                />
+                <text
+                  x={b.mx}
+                  y={b.my + 0.5}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={7.8}
+                  fontWeight={800}
+                  fill="#78350f"
+                >
+                  F
+                </text>
+              </g>
+            ) : (
+              <circle
+                key={i}
+                cx={b.mx}
+                cy={b.my}
+                r={5.0}
+                fill="#ffffff"
+                stroke="#1a1a1a"
+                strokeWidth={1.6}
+              />
+            )
+          )}
         </g>
 
         {/* Throbbing yellow hex glow behind constituent units of a selected OOB parent echelon */}
