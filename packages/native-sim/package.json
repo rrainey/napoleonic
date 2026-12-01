@@ -1,0 +1,13 @@
+{
+  "name": "@napoleonic/native-sim",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "description": "Zero-divergence C++20 multi-core and NVIDIA CUDA (sm_120) simulation accelerators for @napoleonic/engine",
+  "scripts": {
+    "build": "make cpu",
+    "build:cuda": "make cuda",
+    "build:all": "make all",
+    "clean": "make clean"
+  }
+}

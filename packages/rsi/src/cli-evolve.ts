@@ -18,7 +18,7 @@ import {
   type BatchSummary,
   type SimPolicy,
 } from "@napoleonic/sim";
-import { SimWorkerPool, type PolicySpec } from "@napoleonic/sim/parallel";
+import { createBestSimPool, type PolicySpec } from "@napoleonic/sim/parallel";
 import {
   runParallelArchiveEvolutionAsync,
   type LineageArtifact,
@@ -99,6 +99,7 @@ async function main(): Promise<void> {
   const idPrefix = parseStrArg("--prefix", "p3");
   const warmStartPath = parseStrArg("--warm-start", "");
   const outSubfile = parseStrArg("--results-file", "results.json");
+  const engineArg = parseStrArg("--engine", "auto") as "auto" | "native" | "js";
   const skipPromote = process.argv.includes("--no-promote");
 
   const index = getAusterlitzIndex();
@@ -152,14 +153,14 @@ async function main(): Promise<void> {
     });
   }
 
+  const pool = createBestSimPool(workers, engineArg);
   const deadlineMs = startMs + maxMinutes * 60_000;
   console.log(
     `Starting ${phaseLabel} on ${index.pack.rulesPackVersion} (${index.pack.rulesHash.slice(0, 12)}) | ` +
-      `workers=${workers} gens=${generations} cands=${candidatesPerGen} train=${trainN} holdout=${holdoutN} ` +
+      `backend=${pool.backend} workers=${pool.size} gens=${generations} cands=${candidatesPerGen} train=${trainN} holdout=${holdoutN} ` +
       `eval=${evalN} mut=${mutationScale} budget=${maxMinutes}m`
   );
 
-  const pool = new SimWorkerPool(workers);
   try {
     const out = await runParallelArchiveEvolutionAsync(
       index,

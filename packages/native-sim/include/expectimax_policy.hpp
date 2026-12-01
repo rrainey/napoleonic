@@ -1,0 +1,1932 @@
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <vector>
+
+#include "austerlitz_engine.hpp"
+
+namespace nap {
+
+struct SearchEvalWeights {
+  double vpWeight = 1.8784;
+  double csBalanceWeight = 0.8273;
+  double strainWeight = 0.643;
+  double objectiveWeight = 1.2575;
+  double concentrationWeight = 1.8817;
+  double elevationWeight = 0.9672;
+  double terrainWeight = 0.7483;
+  double operationalThrustWeight = 1.2548;
+  double badOddsPenalty = 1.1366;
+  double optionalCombatThreshold = 0.1728;
+  double topKCombat = 8.0;
+  double cordonWeight = 0.0;
+  double bridgeDefenseWeight = 0.0;
+  double cohesionProtectWeight = 0.0;
+  double threatAvoidWeight = 0.0;
+  double retreatCutWeight = 0.0;
+  double flankGuardWeight = 0.0;
+  double combinedArmsGateWeight = 0.0;
+  double moveEvalWeight = 0.0;
+  double jointPlanWeight = 0.0;
+  double combatOrderWeight = 0.0;
+  double objGuardWeight = 0.0;
+};
+
+struct CordonSignal {
+  int sealedRows;
+  int trappedSouthCs;
+  double pressure;
+};
+
+inline CordonSignal computeCordonSignal(const ScenarioData& sc, const GameState& st) {
+  int trappedSouthCs = 0;
+  Bitset1088 frHexes, alRoadHexes, frZoc;
+  frHexes.clear();
+  alRoadHexes.clear();
+  frZoc.clear();
+
+  for (int i = 0; i < sc.numUnits; ++i) {
+    if (!isUnitOnMap(st.units[i])) continue;
+    int h = st.units[i].hex;
+    if (sc.units[i].side == SIDE_FRENCH) {
+      frHexes.set(h);
+      int n = sc.numNeighbors[h];
+      for (int k = 0; k < n; ++k) {
+        if (!(sc.edgeFlags[h][k] & EFLAG_IMPASSABLE_STREAM)) {
+          frZoc.set(sc.neighbors[h][k]);
+        }
+      }
+    } else {
+      int c = sc.hexCol[h];
+      int r = sc.hexRow[h];
+      if ((c <= 14 && r >= 21) || (sc.hexFlags[h] & HFLAG_WEST_BANK)) {
+        trappedSouthCs += sc.units[i].combatStrength;
+      }
+      if (sc.hexFlags[h] & HFLAG_HAS_ROAD) alRoadHexes.set(h);
+    }
+  }
+
+  if (trappedSouthCs == 0) return {0, 0, 0.0};
+
+  int sealedRows = 0;
+  for (int i = 0; i < 8; ++i) {
+    int ch = sc.cordonHexes[i];
+    if (ch < 0) continue;
+    if (frHexes.test(ch) || (frZoc.test(ch) && !alRoadHexes.test(ch))) sealedRows++;
+  }
+
+  double ratio = static_cast<double>(sealedRows) / 8.0;
+  double capped = trappedSouthCs < 36 ? static_cast<double>(trappedSouthCs) : 36.0;
+  double pressure = std::pow(ratio, 1.55) * capped * 0.32;
+  return {sealedRows, trappedSouthCs, pressure};
+}
+
+struct EnemyThreatMap {
+  // Top-4 sorted descending incoming maneuver CS per hex (only top 3 are ever summed!)
+  double topMan[MAX_HEXES][4];
+  uint8_t topManCount[MAX_HEXES];
+  double artyByHex[MAX_HEXES];
+
+  void clear(int numHexes) {
+    for (int i = 0; i < numHexes; ++i) {
+      topManCount[i] = 0;
+      artyByHex[i] = 0.0;
+    }
+  }
+  void addManeuver(int h, double cs) {
+    // Keep top 4 descending
+    uint8_t cnt = topManCount[h];
+    int pos = cnt;
+    if (cnt < 4) {
+      topManCount[h] = static_cast<uint8_t>(cnt + 1);
+    } else if (cs <= topMan[h][3]) {
+      return;
+    } else {
+      pos = 3;
+    }
+    while (pos > 0 && cs > topMan[h][pos - 1]) {
+      topMan[h][pos] = topMan[h][pos - 1];
+      pos--;
+    }
+    topMan[h][pos] = cs;
+  }
+};
+
+inline void buildEnemyThreatMap(
+    const ScenarioData& sc, const GameState& st, uint8_t enemy, EnemyThreatMap& out) {
+  out.clear(sc.numHexes);
+  GameState enemyView = st;
+  for (int i = 0; i < sc.numUnits; ++i) enemyView.units[i].mpSpent = 0;
+
+  double threatened[MAX_HEXES];
+  int16_t touched[MAX_HEXES];
+  ReachableList rl;
+  for (int i = 0; i < sc.numHexes; ++i) threatened[i] = 0.0;
+
+  for (int e = 0; e < sc.numUnits; ++e) {
+    if (!isUnitOnMap(enemyView.units[e]) || sc.units[e].side != enemy) continue;
+    int eHex = enemyView.units[e].hex;
+    const UnitDef& eDef = sc.units[e];
+
+    if (eDef.type == UTYPE_ARTILLERY) {
+      const Bitset1088& los = sc.artyCanBombard[eHex];
+      for (int w = 0; w < BITSET_WORDS; ++w) {
+        uint64_t bits = los.w[w];
+        while (bits) {
+          int bit = __builtin_ctzll(bits);
+          int h = (w << 6) + bit;
+          if (h < sc.numHexes) out.artyByHex[h] += eDef.combatStrength;
+          bits &= (bits - 1);
+        }
+      }
+      continue;
+    }
+
+    computeReachableHexes(sc, enemyView, e, rl);
+    int touchedCount = 0;
+    auto markAdj = [&](int pos, double mult) {
+      double effCs = static_cast<double>(eDef.combatStrength) * mult;
+      int n = sc.numNeighbors[pos];
+      for (int k = 0; k < n; ++k) {
+        if (sc.edgeFlags[pos][k] & EFLAG_IMPASSABLE_STREAM) continue;
+        int nb = sc.neighbors[pos][k];
+        if (threatened[nb] == 0.0) touched[touchedCount++] = static_cast<int16_t>(nb);
+        if (effCs > threatened[nb]) threatened[nb] = effCs;
+      }
+    };
+
+    markAdj(eHex, 1.0);
+    for (int i = 0; i < rl.count; ++i) {
+      if (rl.costs[i] > 2) continue;
+      markAdj(rl.hexes[i], rl.costs[i] == 1 ? 0.95 : 0.72);
+    }
+    for (int i = 0; i < touchedCount; ++i) {
+      int h = touched[i];
+      out.addManeuver(h, threatened[h]);
+      threatened[h] = 0.0;
+    }
+  }
+}
+
+inline double evaluateBoardState(
+    const ScenarioData& sc, const GameState& st, uint8_t side, const SearchEvalWeights& w) {
+  int pocketTurn = (w.moveEvalWeight > 0.0) ? 5 : 6;
+  VictoryBreakdown vc = computeVictoryBreakdown(sc, st, st.turn >= pocketTurn);
+  double sign = (side == SIDE_FRENCH) ? 1.0 : -1.0;
+  double score = static_cast<double>(vc.netVp) * sign * w.vpWeight;
+
+  int frCs = 0, alCs = 0;
+  for (int i = 0; i < sc.numUnits; ++i) {
+    if (st.units[i].flags & UFLAG_ELIMINATED) continue;
+    if (sc.units[i].side == SIDE_FRENCH) frCs += sc.units[i].combatStrength;
+    else alCs += sc.units[i].combatStrength;
+  }
+  score += static_cast<double>(frCs - alCs) * sign * w.csBalanceWeight;
+
+  double frStrainRatio = 0.0, alStrainRatio = 0.0;
+  for (int pid = 0; pid < sc.numParents; ++pid) {
+    const ParentDef& pd = sc.parents[pid];
+    const ParentState& ps = st.parents[pid];
+    double r = static_cast<double>(ps.strain) / static_cast<double>(pd.cohesionThreshold > 1 ? pd.cohesionThreshold : 1);
+    if (r > 1.2) r = 1.2;
+    if (pd.side == SIDE_FRENCH) frStrainRatio += r * pd.demoralizeVp;
+    else alStrainRatio += r * pd.demoralizeVp;
+  }
+  score += (alStrainRatio - frStrainRatio) * sign * 0.25 * w.strainWeight;
+
+  double posFr = 0.0, posAl = 0.0;
+  int16_t pvHex = sc.objHex[OBJ_PRATZEN_VILLAGE];
+  int16_t psHex = sc.objHex[OBJ_PRATZEN_SUMMIT];
+
+  for (int i = 0; i < sc.numUnits; ++i) {
+    if (!isUnitOnMap(st.units[i])) continue;
+    const UnitDef& def = sc.units[i];
+    int h = st.units[i].hex;
+    double elevVal = static_cast<double>(sc.hexElev[h]) * 0.35 * w.elevationWeight;
+    double terVal = (isDefenseDoubled(sc, h) ? 0.35 : 0.0) * w.terrainWeight;
+    int d1 = hexDistance(sc, h, pvHex);
+    int d2 = hexDistance(sc, h, psHex);
+    int dPratzen = d1 < d2 ? d1 : d2;
+
+    if (def.side == SIDE_FRENCH) {
+      double prox = dPratzen < 12 ? static_cast<double>(12 - dPratzen) : 0.0;
+      posFr += elevVal + terVal + prox * 0.08 * w.objectiveWeight;
+      uint8_t rg = sc.parents[def.parentIdx].roleGroup;
+      if ((rg == PG_FR_ST_HILAIRE || rg == PG_FR_VANDAMME || rg == PG_FR_RESERVE) &&
+          vc.pratzenVillageOwner == SIDE_FRENCH && sc.h1426 >= 0) {
+        int dAug = hexDistance(sc, h, sc.h1426);
+        if (dAug < 10) posFr += static_cast<double>(10 - dAug) * 0.07 * w.operationalThrustWeight;
+      }
+      if (def.type == UTYPE_ARTILLERY && sc.hexElev[h] == ELEV_CREST) {
+        posFr += 0.7 * w.elevationWeight;
+      }
+    } else {
+      double prox = dPratzen < 10 ? static_cast<double>(10 - dPratzen) : 0.0;
+      posAl += elevVal + terVal + prox * 0.06 * w.objectiveWeight;
+      uint8_t rg = sc.parents[def.parentIdx].roleGroup;
+      if (def.type == UTYPE_INFANTRY &&
+          (rg == PG_AL_KIENMAYER || rg == PG_AL_COL1 || rg == PG_AL_COL2) && sc.h324 >= 0) {
+        int dWest = hexDistance(sc, h, sc.h324);
+        if (dWest < 12) posAl += static_cast<double>(12 - dWest) * 0.09 * w.operationalThrustWeight;
+      }
+      if (def.type == UTYPE_ARTILLERY && sc.hexElev[h] == ELEV_CREST) {
+        posAl += 0.7 * w.elevationWeight;
+      }
+    }
+  }
+  score += (posFr - posAl) * sign;
+
+  if (w.cordonWeight > 0.0 && st.turn >= 3) {
+    CordonSignal cs = computeCordonSignal(sc, st);
+    score += cs.pressure * sign * w.cordonWeight;
+  }
+
+  if (w.bridgeDefenseWeight > 0.0 && st.turn <= 7) {
+    double bridgeScore = 0.0;
+    Bitset1088 frOcc;
+    frOcc.clear();
+    int16_t alInfHexes[MAX_UNITS];
+    int alInfCnt = 0;
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (!isUnitOnMap(st.units[i])) continue;
+      if (sc.units[i].side == SIDE_FRENCH) frOcc.set(st.units[i].hex);
+      else if (sc.units[i].type == UTYPE_INFANTRY) alInfHexes[alInfCnt++] = st.units[i].hex;
+    }
+    for (int b = 0; b < 4; ++b) {
+      int bh = sc.bridgeHeads[b];
+      if (bh < 0) continue;
+      bool threatened = false;
+      for (int a = 0; a < alInfCnt; ++a) {
+        if (hexDistance(sc, alInfHexes[a], bh) <= 4) {
+          threatened = true;
+          break;
+        }
+      }
+      if (!threatened) continue;
+      bool heldDirect = frOcc.test(bh);
+      bool heldZoc = false;
+      if (!heldDirect) {
+        int n = sc.numNeighbors[bh];
+        for (int k = 0; k < n; ++k) {
+          int nb = sc.neighbors[bh][k];
+          if (frOcc.test(nb) && !(sc.edgeFlags[bh][k] & EFLAG_IMPASSABLE_STREAM)) {
+            heldZoc = true;
+            break;
+          }
+        }
+      }
+      if (heldDirect) bridgeScore += 1.4;
+      else if (heldZoc) bridgeScore += 0.7;
+      else bridgeScore -= 1.2;
+    }
+    score += bridgeScore * sign * w.bridgeDefenseWeight * 0.45;
+  }
+
+  if (w.cohesionProtectWeight > 0.0) {
+    double brinkFr = 0.0, brinkAl = 0.0;
+    for (int pid = 0; pid < sc.numParents; ++pid) {
+      const ParentDef& pd = sc.parents[pid];
+      const ParentState& ps = st.parents[pid];
+      if (ps.flags & PFLAG_DEMORALIZED) continue;
+      int rem = static_cast<int>(pd.cohesionThreshold) - static_cast<int>(ps.strain);
+      if (rem <= 2) {
+        double urg = static_cast<double>(3 - (rem > 0 ? rem : 0)) * 0.4 * (pd.demoralizeVp / 6.0);
+        if (pd.side == SIDE_FRENCH) brinkFr += urg;
+        else brinkAl += urg;
+      }
+    }
+    score += (brinkAl - brinkFr) * sign * w.cohesionProtectWeight;
+  }
+
+  if (w.objGuardWeight > 0.0) {
+    static constexpr int OBJ_VP[7] = {10, 10, 6, 6, 5, 3, 3};
+    Bitset1088 frOcc, alOcc;
+    frOcc.clear();
+    alOcc.clear();
+    int16_t frManHex[MAX_UNITS], alManHex[MAX_UNITS];
+    uint8_t frManMa[MAX_UNITS], alManMa[MAX_UNITS];
+    int frManCnt = 0, alManCnt = 0;
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (!isUnitOnMap(st.units[i])) continue;
+      if (sc.units[i].side == SIDE_FRENCH) {
+        frOcc.set(st.units[i].hex);
+        if (sc.units[i].type != UTYPE_ARTILLERY) {
+          frManHex[frManCnt] = st.units[i].hex;
+          frManMa[frManCnt] = sc.units[i].movementAllowance;
+          frManCnt++;
+        }
+      } else {
+        alOcc.set(st.units[i].hex);
+        if (sc.units[i].type != UTYPE_ARTILLERY) {
+          alManHex[alManCnt] = st.units[i].hex;
+          alManMa[alManCnt] = sc.units[i].movementAllowance;
+          alManCnt++;
+        }
+      }
+    }
+
+    double objRiskFr = 0.0, objRiskAl = 0.0;
+    for (int s = 0; s < 7; ++s) {
+      int oh = sc.objHex[s];
+      if (oh < 0) continue;
+      uint8_t owner = st.objControl[s];
+      const Bitset1088& ownerOcc = (owner == SIDE_FRENCH) ? frOcc : alOcc;
+      if (ownerOcc.test(oh)) continue;
+      bool zocCovered = false;
+      int n = sc.numNeighbors[oh];
+      for (int k = 0; k < n; ++k) {
+        if (ownerOcc.test(sc.neighbors[oh][k]) && !(sc.edgeFlags[oh][k] & EFLAG_IMPASSABLE_STREAM)) {
+          zocCovered = true;
+          break;
+        }
+      }
+      if (zocCovered) continue;
+      const int16_t* attH = (owner == SIDE_FRENCH) ? alManHex : frManHex;
+      const uint8_t* attMa = (owner == SIDE_FRENCH) ? alManMa : frManMa;
+      int attCnt = (owner == SIDE_FRENCH) ? alManCnt : frManCnt;
+      double threat = 0.0;
+      for (int a = 0; a < attCnt; ++a) {
+        int d = hexDistance(sc, attH[a], oh);
+        if (d <= attMa[a]) {
+          double t = (d <= 2) ? 0.65 : 0.35;
+          if (t > threat) threat = t;
+        }
+      }
+      if (threat > 0.0) {
+        if (owner == SIDE_FRENCH) objRiskFr += OBJ_VP[s] * threat;
+        else objRiskAl += OBJ_VP[s] * threat;
+      }
+    }
+    score += (objRiskAl - objRiskFr) * sign * 0.45 * w.objGuardWeight;
+
+    double guardRiskFr = 0.0, guardRiskAl = 0.0;
+    for (int pid = 0; pid < sc.numParents; ++pid) {
+      const ParentDef& pd = sc.parents[pid];
+      if (!pd.isGuard) continue;
+      const ParentState& ps = st.parents[pid];
+      double pen = 0.0;
+      if (ps.flags & PFLAG_SHATTERED) {
+        pen = 4.5;
+      } else if (ps.flags & PFLAG_DEMORALIZED) {
+        pen = 1.6 + (static_cast<double>(ps.eliminatedCs) /
+                     static_cast<double>(pd.startingCs > 1 ? pd.startingCs : 1)) *
+                        2.5;
+      } else if (ps.strain >= pd.cohesionThreshold - 3) {
+        int rem = static_cast<int>(pd.cohesionThreshold) - static_cast<int>(ps.strain);
+        pen = static_cast<double>(4 - (rem > 0 ? rem : 0)) * 0.38;
+      }
+      if (pd.side == SIDE_FRENCH) guardRiskFr += pen;
+      else guardRiskAl += pen;
+    }
+    score += (guardRiskAl - guardRiskFr) * sign * w.objGuardWeight;
+
+    if (st.turn >= 5 && vc.pratzenVillageOwner == SIDE_FRENCH) {
+      CordonSignal cs = computeCordonSignal(sc, st);
+      if (cs.sealedRows >= 5 && cs.trappedSouthCs >= 8) {
+        double capped = cs.trappedSouthCs < 28 ? static_cast<double>(cs.trappedSouthCs) : 28.0;
+        double closeBonus = static_cast<double>(cs.sealedRows - 4) * capped * 0.045;
+        score += closeBonus * sign * w.objGuardWeight;
+      }
+    }
+  }
+
+  return score;
+}
+
+// Precomputed RNG seeds producing fixed die faces 1..6 (exact match to FIXED_DIE_RNG_STATE)
+inline const uint32_t* getFixedDieSeeds() {
+  static uint32_t seeds[7] = {0};
+  static bool init = false;
+  if (!init) {
+    int found = 0;
+    for (uint32_t s = 1; s < 500 && found < 6; ++s) {
+      int die = 0;
+      uint32_t nxt = 0;
+      rollD6(s, die, nxt);
+      if (die >= 1 && die <= 6 && seeds[die] == 0) {
+        seeds[die] = s;
+        found++;
+      }
+    }
+    init = true;
+  }
+  return seeds;
+}
+
+inline void settlePendingCombatInClone(
+    const ScenarioData& sc, GameState& clone, const SearchEvalWeights& w) {
+  for (int guard = 0; guard < 12 && clone.pending.kind != PEND_NONE; ++guard) {
+    const PendingCombat& pc = clone.pending;
+    if (pc.kind == PEND_RETREAT) {
+      uint8_t uid = pc.unitIds[0];
+      const UnitState& u = clone.units[uid];
+      if ((u.flags & UFLAG_ELIMINATED) || u.hex < 0) break;
+      uint8_t retSide = pc.side;
+      int16_t bestHex = u.hex;
+      double bestVal = -1e30;
+      int n = sc.numNeighbors[u.hex];
+      for (int k = 0; k < n; ++k) {
+        int16_t nb = sc.neighbors[u.hex][k];
+        GameState trial = clone;
+        Action a{};
+        a.type = ACT_CHOOSE_RETREAT;
+        a.unitId = uid;
+        a.toHex = nb;
+        if (applyActionMutating(sc, trial, a)) {
+          double v = evaluateBoardState(sc, trial, retSide, w);
+          if (v > bestVal) {
+            bestVal = v;
+            bestHex = nb;
+          }
+        }
+      }
+      Action chosen{};
+      chosen.type = ACT_CHOOSE_RETREAT;
+      chosen.unitId = uid;
+      chosen.toHex = bestHex;
+      applyActionMutating(sc, clone, chosen);
+    } else if (pc.kind == PEND_EXCHANGE) {
+      int n = pc.unitCount < 6 ? pc.unitCount : 6;
+      int req = pc.requiredCs;
+      Action bestAct{};
+      bestAct.type = ACT_CHOOSE_EXCHANGE_LOSSES;
+      bestAct.attCount = pc.unitCount;
+      for (int i = 0; i < pc.unitCount; ++i) bestAct.attIds[i] = pc.unitIds[i];
+      int bestCost = 1000000;
+      int masks = 1 << n;
+      for (int m = 1; m < masks; ++m) {
+        Action a{};
+        a.type = ACT_CHOOSE_EXCHANGE_LOSSES;
+        int cs = 0;
+        for (int i = 0; i < n; ++i) {
+          if (m & (1 << i)) {
+            a.attIds[a.attCount++] = pc.unitIds[i];
+            cs += sc.units[pc.unitIds[i]].combatStrength;
+          }
+        }
+        if (cs >= req && cs < bestCost) {
+          bestCost = cs;
+          bestAct = a;
+        }
+      }
+      applyActionMutating(sc, clone, bestAct);
+    } else if (pc.kind == PEND_ADVANCE) {
+      uint8_t advSide = pc.side;
+      double bestVal = evaluateBoardState(sc, clone, advSide, w);
+      Action bestAct{};
+      bestAct.type = ACT_DECLINE_ADVANCE;
+      for (int i = 0; i < pc.unitCount; ++i) {
+        uint8_t uid = pc.unitIds[i];
+        const UnitState& u = clone.units[uid];
+        if ((u.flags & UFLAG_ELIMINATED) || u.hex < 0) continue;
+        for (int j = 0; j < pc.vacatedCount; ++j) {
+          int16_t vh = pc.vacatedHexes[j];
+          if (!areInContact(sc, u.hex, vh) || !canCrossEdge(sc, u.hex, vh, sc.units[uid].type)) {
+            continue;
+          }
+          bool occ = false;
+          for (int x = 0; x < sc.numUnits; ++x) {
+            if (isUnitOnMap(clone.units[x]) && clone.units[x].hex == vh) {
+              occ = true;
+              break;
+            }
+          }
+          if (occ) continue;
+          GameState trial = clone;
+          Action a{};
+          a.type = ACT_ADVANCE_AFTER_COMBAT;
+          a.unitId = uid;
+          a.toHex = vh;
+          applyActionMutating(sc, trial, a);
+          double v = evaluateBoardState(sc, trial, advSide, w);
+          if (v > bestVal) {
+            bestVal = v;
+            bestAct = a;
+          }
+        }
+      }
+      applyActionMutating(sc, clone, bestAct);
+    } else if (pc.kind == PEND_BOMBARD_RETREAT) {
+      Action a{};
+      a.type = ACT_BOMBARD_RETREAT;
+      a.unitId = pc.unitIds[0];
+      a.toHex = -1;
+      applyActionMutating(sc, clone, a);
+    }
+  }
+}
+
+inline double expectimaxAttackValue(
+    const ScenarioData& sc, const GameState& st, const Action& act,
+    uint8_t side, const SearchEvalWeights& w) {
+  AttackPreview prev = previewAttack(sc, st, act.attIds, act.attCount,
+                                     act.bombIds, act.bombCount,
+                                     act.defIds, act.defCount, act.reduceOddsSteps);
+  if (!prev.legal) return -1e9;
+
+  // Group die faces by unique CombatResultCode in order of first appearance
+  uint8_t codes[6];
+  int counts[6];
+  int sampleDie[6];
+  int uniqueCnt = 0;
+  for (int d = 1; d <= 6; ++d) {
+    uint8_t code = crtLookup(prev.finalColumn, d);
+    int found = -1;
+    for (int u = 0; u < uniqueCnt; ++u) {
+      if (codes[u] == code) {
+        found = u;
+        break;
+      }
+    }
+    if (found >= 0) counts[found]++;
+    else {
+      codes[uniqueCnt] = code;
+      counts[uniqueCnt] = 1;
+      sampleDie[uniqueCnt] = d;
+      uniqueCnt++;
+    }
+  }
+
+  const uint32_t* fixedSeeds = getFixedDieSeeds();
+  double ev = 0.0;
+  for (int u = 0; u < uniqueCnt; ++u) {
+    GameState clone = st;
+    clone.rngState = fixedSeeds[sampleDie[u]];
+    applyActionMutating(sc, clone, act);
+    settlePendingCombatInClone(sc, clone, w);
+    ev += (static_cast<double>(counts[u]) / 6.0) * evaluateBoardState(sc, clone, side, w);
+  }
+
+  if (prev.finalColumn <= 2) ev -= w.badOddsPenalty * 2.0;
+  else if (prev.finalColumn == 3) ev -= w.badOddsPenalty * 0.6;
+  return ev;
+}
+
+inline int16_t sectorTarget(
+    const ScenarioData& sc, const GameState& st, int uid, uint8_t side,
+    int cordonSealedRows, int trappedSouthCs) {
+  const UnitDef& uDef = sc.units[uid];
+  uint8_t rg = sc.parents[uDef.parentIdx].roleGroup;
+
+  if (side == SIDE_FRENCH) {
+    if (rg == PG_FR_HOLD || rg == PG_FR_FRIANT) {
+      if (uDef.specialTag == 1) return sc.h724; // au-fr-legrand
+      if (uDef.specialTag == 2) {              // au-fr-margaron
+        bool nearSok = false;
+        for (int e = 0; e < sc.numUnits; ++e) {
+          if (isUnitOnMap(st.units[e]) && sc.units[e].side == SIDE_ALLIED &&
+              hexDistance(sc, st.units[e].hex, sc.h723) <= 2) {
+            nearSok = true;
+            break;
+          }
+        }
+        return nearSok ? sc.h623 : sc.h525;
+      }
+      return sc.h527;
+    }
+    if (rg == PG_FR_LANNES) {
+      return st.objControl[OBJ_SANTON] != SIDE_FRENCH ? sc.objHex[OBJ_SANTON]
+                                                      : sc.objHex[OBJ_BLASOWITZ];
+    }
+    if (rg == PG_FR_MURAT) {
+      return st.objControl[OBJ_BLASOWITZ] != SIDE_FRENCH ? sc.objHex[OBJ_BLASOWITZ]
+                                                         : sc.objHex[OBJ_HOLUBITZ];
+    }
+
+    auto pickCordonAnchor = [&](int16_t fallback) -> int16_t {
+      if (trappedSouthCs < 8) return fallback;
+      Bitset1088 frOcc;
+      frOcc.clear();
+      for (int i = 0; i < sc.numUnits; ++i) {
+        if (i != uid && isUnitOnMap(st.units[i]) && sc.units[i].side == SIDE_FRENCH) {
+          frOcc.set(st.units[i].hex);
+        }
+      }
+      int16_t open[3];
+      int openCnt = 0;
+      for (int i = 0; i < 3; ++i) {
+        if (sc.cordonAnchors[i] >= 0 && !frOcc.test(sc.cordonAnchors[i])) {
+          open[openCnt++] = sc.cordonAnchors[i];
+        }
+      }
+      if (openCnt == 0) return sc.h1426;
+      if (st.units[uid].hex < 0) return open[0];
+      int16_t best = open[0];
+      int bestD = hexDistance(sc, st.units[uid].hex, best);
+      for (int i = 1; i < openCnt; ++i) {
+        int d = hexDistance(sc, st.units[uid].hex, open[i]);
+        if (d < bestD) {
+          bestD = d;
+          best = open[i];
+        }
+      }
+      return best;
+    };
+
+    if (rg == PG_FR_ST_HILAIRE || rg == PG_FR_VANDAMME) {
+      if (st.objControl[OBJ_PRATZEN_VILLAGE] != SIDE_FRENCH) return sc.objHex[OBJ_PRATZEN_VILLAGE];
+      if (st.objControl[OBJ_PRATZEN_SUMMIT] != SIDE_FRENCH) return sc.objHex[OBJ_PRATZEN_SUMMIT];
+      return pickCordonAnchor(sc.h1426);
+    }
+    if (rg == PG_FR_BERNADOTTE) {
+      if (st.objControl[OBJ_PRATZEN_VILLAGE] != SIDE_FRENCH) return sc.objHex[OBJ_PRATZEN_VILLAGE];
+      if (st.turn >= 5 && trappedSouthCs >= 10 && cordonSealedRows < 7) {
+        return pickCordonAnchor(sc.objHex[OBJ_BLASOWITZ]);
+      }
+      return sc.objHex[OBJ_BLASOWITZ];
+    }
+    if (st.objControl[OBJ_PRATZEN_SUMMIT] != SIDE_FRENCH) return sc.objHex[OBJ_PRATZEN_SUMMIT];
+    if (st.turn >= 5 && trappedSouthCs >= 10 && cordonSealedRows < 7) {
+      return pickCordonAnchor(sc.objHex[OBJ_HOLUBITZ]);
+    }
+    if (st.objControl[OBJ_HOLUBITZ] != SIDE_FRENCH) return sc.objHex[OBJ_HOLUBITZ];
+    return sc.h1426;
+  }
+
+  // Allied
+  if (st.turn >= 4 && cordonSealedRows >= 4 &&
+      (rg == PG_AL_COL1 || rg == PG_AL_COL2 || rg == PG_AL_COL3)) {
+    int h = st.units[uid].hex;
+    if (h >= 0 && !(sc.hexFlags[h] & HFLAG_WEST_BANK)) {
+      return hexDistance(sc, h, sc.h1426) <= hexDistance(sc, h, sc.h1423) ? sc.h1426 : sc.h1423;
+    }
+  }
+  if (rg == PG_AL_KIENMAYER || rg == PG_AL_COL1 || rg == PG_AL_COL2) return sc.h324;
+  if (rg == PG_AL_COL3) {
+    if (uDef.type == UTYPE_ARTILLERY) return sc.objHex[OBJ_PRATZEN_SUMMIT];
+    return st.objControl[OBJ_PRATZEN_VILLAGE] == SIDE_FRENCH ? sc.objHex[OBJ_PRATZEN_VILLAGE]
+                                                             : sc.h723;
+  }
+  if (rg == PG_AL_COL4 || rg == PG_AL_RU_GUARD) {
+    return st.objControl[OBJ_PRATZEN_VILLAGE] == SIDE_FRENCH ? sc.objHex[OBJ_PRATZEN_VILLAGE]
+                                                             : sc.objHex[OBJ_PRATZEN_SUMMIT];
+  }
+  if (rg == PG_AL_BAGRATION || rg == PG_AL_COL5) {
+    return st.objControl[OBJ_SANTON] == SIDE_FRENCH ? sc.objHex[OBJ_SANTON] : sc.objHex[OBJ_ZURAN];
+  }
+  return sc.objHex[OBJ_PRATZEN_SUMMIT];
+}
+
+inline int objVpValue(const ScenarioData& sc, int h) {
+  int slot = sc.hexObjSlot[h];
+  if (slot < 0) return 0;
+  static constexpr int VP[7] = {10, 10, 6, 6, 5, 3, 3};
+  return VP[slot];
+}
+
+struct PostMoveEvalResult {
+  double totalScore;
+  uint8_t flaggedIds[MAX_UNITS];
+  int flaggedCount;
+};
+
+inline PostMoveEvalResult evaluatePostMovementWithCombat(
+    const ScenarioData& sc, const GameState& postMoveState, uint8_t side,
+    const SearchEvalWeights& w, const EnemyThreatMap* threatMap) {
+  uint8_t enemy = otherSide(side);
+  double jointW = w.jointPlanWeight > 0.0 ? w.jointPlanWeight : 1.0;
+  double threatW = w.threatAvoidWeight;
+
+  double boardVal = evaluateBoardState(sc, postMoveState, side, w);
+
+  GameState sim = postMoveState;
+  Action endM{};
+  endM.type = ACT_END_MOVEMENT;
+  applyActionMutating(sc, sim, endM);
+
+  uint8_t remAtt[MAX_UNITS], remDef[MAX_UNITS];
+  int remAttCnt = 0, remDefCnt = 0;
+  getRemainingObligations(sc, sim, remAtt, remAttCnt, remDef, remDefCnt);
+
+  Bitset1088 enemyZoc, friendlyZoc, friendlyOcc, enemyOcc;
+  computeZocSet(sc, sim, enemy, enemyZoc);
+  computeZocSet(sc, sim, side, friendlyZoc);
+  friendlyOcc.clear();
+  enemyOcc.clear();
+
+  uint8_t actFr[MAX_UNITS], actEn[MAX_UNITS];
+  int actFrCnt = 0, actEnCnt = 0;
+  for (int i = 0; i < sc.numUnits; ++i) {
+    if (!isUnitOnMap(sim.units[i])) continue;
+    if (sc.units[i].side == side) {
+      actFr[actFrCnt++] = static_cast<uint8_t>(i);
+      friendlyOcc.set(sim.units[i].hex);
+    } else {
+      actEn[actEnCnt++] = static_cast<uint8_t>(i);
+      enemyOcc.set(sim.units[i].hex);
+    }
+  }
+
+  auto isRetreatTrapped = [&](int eHex, uint8_t eType) -> bool {
+    uint8_t flag = (eType == UTYPE_ARTILLERY) ? EFLAG_CROSS_ARTY : EFLAG_CROSS_INFCAV;
+    int n = sc.numNeighbors[eHex];
+    for (int k = 0; k < n; ++k) {
+      if (!(sc.edgeFlags[eHex][k] & flag)) continue;
+      int nb = sc.neighbors[eHex][k];
+      if (friendlyOcc.test(nb) || enemyOcc.test(nb) || friendlyZoc.test(nb)) continue;
+      return false;
+    }
+    return true;
+  };
+
+  auto scoreCombatPackage = [&](const uint8_t* attIds, int attCnt, const uint8_t* bombIds,
+                                int bombCnt, uint8_t defId, bool mandatory,
+                                bool& outBadOdds) -> double {
+    const UnitDef& defDef = sc.units[defId];
+    const ParentDef& defPDef = sc.parents[defDef.parentIdx];
+    const ParentState& defPSt = sim.parents[defDef.parentIdx];
+    int defHex = sim.units[defId].hex;
+
+    uint8_t dArr[1] = {defId};
+    AttackPreview prev = previewAttack(sc, sim, attIds, attCnt, bombIds, bombCnt, dArr, 1, 0);
+    int netColIdx = prev.finalColumn;
+    if (!prev.legal) {
+      int attCs = 0, maxAttElev = -1;
+      bool anyAttDemor = false;
+      for (int i = 0; i < attCnt; ++i) {
+        int aid = attIds[i];
+        attCs += sc.units[aid].combatStrength;
+        int el = sc.hexElev[sim.units[aid].hex];
+        if (el > maxAttElev) maxAttElev = el;
+        if (sim.parents[sc.units[aid].parentIdx].flags & PFLAG_DEMORALIZED) anyAttDemor = true;
+      }
+      for (int i = 0; i < bombCnt; ++i) attCs += sc.units[bombIds[i]].combatStrength;
+      int defCs = defDef.combatStrength * (isDefenseDoubled(sc, defHex) ? 2 : 1);
+      int idxCol = computeBaseOddsColumn(attCs, defCs > 1 ? defCs : 1);
+      if (attCnt > 0 && maxAttElev < sc.hexElev[defHex]) idxCol--;
+      if (anyAttDemor) idxCol--;
+      if (defPSt.flags & PFLAG_DEMORALIZED) idxCol++;
+      netColIdx = clampCol(idxCol);
+    }
+
+    bool trapped = isRetreatTrapped(defHex, defDef.type);
+    int defObj = objVpValue(sc, defHex);
+    bool defWouldBreak = !(defPSt.flags & PFLAG_DEMORALIZED) &&
+                         defPSt.strain + defDef.combatStrength >= defPDef.cohesionThreshold;
+    double defBreakVal = defWouldBreak ? defPDef.demoralizeVp * 0.75 : 0.0;
+
+    int totalAttCs = 0;
+    int minAttCs = 1000000;
+    double attBreakRisk = 0.0;
+    bool hasGuardOrNearBreak = false;
+    for (int i = 0; i < attCnt; ++i) {
+      const UnitDef& ad = sc.units[attIds[i]];
+      const ParentDef& ap = sc.parents[ad.parentIdx];
+      const ParentState& as = sim.parents[ad.parentIdx];
+      totalAttCs += ad.combatStrength;
+      if (ad.combatStrength < minAttCs) minAttCs = ad.combatStrength;
+      double tierMult = ap.isGuard ? 1.65 : 1.0;
+      if (!(as.flags & PFLAG_DEMORALIZED) && as.strain + ad.combatStrength >= ap.cohesionThreshold) {
+        attBreakRisk += ap.demoralizeVp * 0.85 * tierMult;
+        hasGuardOrNearBreak = true;
+      } else if (ap.isGuard) {
+        attBreakRisk += 2.2;
+        hasGuardOrNearBreak = true;
+      }
+    }
+    if (minAttCs == 1000000) minAttCs = 0;
+
+    double ev = 0.0;
+    bool isPureBombard = (attCnt == 0);
+    for (int d = 1; d <= 6; ++d) {
+      uint8_t code = crtLookup(netColIdx, d);
+      if (code == CR_DE) {
+        ev += (defDef.combatStrength * 1.25 + defObj * 0.9 + defBreakVal) / 6.0;
+      } else if (code == CR_DR) {
+        if (trapped && !isPureBombard) {
+          ev += (defDef.combatStrength * 1.25 + defObj * 0.9 + defBreakVal) / 6.0;
+        } else {
+          ev += (defDef.combatStrength * 0.35 + defObj * 0.65 + (defWouldBreak ? 1.2 : 0.0)) / 6.0;
+        }
+      } else if (code == CR_EE) {
+        if (isPureBombard) {
+          ev += (defDef.combatStrength * 0.15) / 6.0;
+        } else {
+          ev += (defDef.combatStrength * 1.0 - minAttCs * 1.2 + defBreakVal * 0.6 -
+                 attBreakRisk * 0.45) /
+                6.0;
+        }
+      } else if (code == CR_AR) {
+        if (!isPureBombard) {
+          ev -= (totalAttCs * 0.25 + (hasGuardOrNearBreak ? 0.9 : 0.2)) / 6.0;
+        }
+      } else if (code == CR_AE) {
+        if (!isPureBombard) {
+          ev -= (totalAttCs * 1.45 + attBreakRisk * 1.35) / 6.0;
+        }
+      }
+    }
+
+    if (mandatory && netColIdx <= 2) ev -= w.badOddsPenalty * 3.5;
+    else if (mandatory && netColIdx == 3) ev -= w.badOddsPenalty * 1.5;
+
+    outBadOdds = mandatory && !isPureBombard &&
+                 (netColIdx <= 3 || (netColIdx == 4 && (hasGuardOrNearBreak || ev < -0.8)));
+    return ev;
+  };
+
+  // Sort mandatory defenders by descending objective VP (stable sort matches JS Array.sort)
+  std::stable_sort(remDef, remDef + remDefCnt, [&](uint8_t a, uint8_t b) {
+    return objVpValue(sc, sim.units[a].hex) > objVpValue(sc, sim.units[b].hex);
+  });
+
+  int8_t mandDefRank[MAX_UNITS];
+  for (int i = 0; i < sc.numUnits; ++i) mandDefRank[i] = -1;
+  for (int i = 0; i < remDefCnt; ++i) mandDefRank[remDef[i]] = static_cast<int8_t>(i);
+
+  UnitMask usedAtt, usedBomb, flaggedMask;
+  usedAtt.clear();
+  usedBomb.clear();
+  flaggedMask.clear();
+  PostMoveEvalResult out{};
+  out.flaggedCount = 0;
+  double combatSwing = 0.0;
+
+  for (int mi = 0; mi < remDefCnt; ++mi) {
+    uint8_t eid = remDef[mi];
+    int eHex = sim.units[eid].hex;
+    uint8_t adjAtt[8];
+    int adjAttCnt = 0;
+
+    for (int fi = 0; fi < actFrCnt; ++fi) {
+      uint8_t fid = actFr[fi];
+      if (usedAtt.test(fid)) continue;
+      int fHex = sim.units[fid].hex;
+      if (!areInContact(sc, fHex, eHex)) continue;
+      // Check if sole cover for any later mandatory defender
+      bool isSoleElsewhere = false;
+      for (int mj = mi + 1; mj < remDefCnt; ++mj) {
+        uint8_t oe = remDef[mj];
+        int oeHex = sim.units[oe].hex;
+        if (!areInContact(sc, fHex, oeHex)) continue;
+        bool hasOther = false;
+        for (int fk = 0; fk < actFrCnt; ++fk) {
+          uint8_t ofid = actFr[fk];
+          if (ofid == fid || usedAtt.test(ofid)) continue;
+          if (areInContact(sc, sim.units[ofid].hex, oeHex)) {
+            hasOther = true;
+            break;
+          }
+        }
+        if (!hasOther) {
+          isSoleElsewhere = true;
+          break;
+        }
+      }
+      if (!isSoleElsewhere && adjAttCnt < 8) adjAtt[adjAttCnt++] = fid;
+    }
+
+    uint8_t freeBomb[8];
+    int freeBombCnt = 0;
+    for (int fi = 0; fi < actFrCnt; ++fi) {
+      uint8_t fid = actFr[fi];
+      if (usedAtt.test(fid) || usedBomb.test(fid)) continue;
+      if (sc.units[fid].type != UTYPE_ARTILLERY) continue;
+      if (canArtilleryBombardHex(sc, sim.units[fid].hex, eHex, enemyZoc) && freeBombCnt < 8) {
+        freeBomb[freeBombCnt++] = fid;
+      }
+    }
+
+    if (adjAttCnt == 0 && freeBombCnt == 0) continue;
+    for (int i = 0; i < adjAttCnt; ++i) usedAtt.set(adjAtt[i]);
+    for (int i = 0; i < freeBombCnt; ++i) usedBomb.set(freeBomb[i]);
+
+    bool badOdds = false;
+    combatSwing += scoreCombatPackage(adjAtt, adjAttCnt, freeBomb, freeBombCnt, eid, true, badOdds);
+    if (badOdds) {
+      for (int i = 0; i < adjAttCnt; ++i) {
+        if (!flaggedMask.test(adjAtt[i])) {
+          flaggedMask.set(adjAtt[i]);
+          out.flaggedIds[out.flaggedCount++] = adjAtt[i];
+        }
+      }
+    }
+  }
+
+  // Remaining unused free artillery pure bombardment
+  for (int fi = 0; fi < actFrCnt; ++fi) {
+    uint8_t fid = actFr[fi];
+    if (usedAtt.test(fid) || usedBomb.test(fid)) continue;
+    if (sc.units[fid].type != UTYPE_ARTILLERY) continue;
+    int fHex = sim.units[fid].hex;
+    if (enemyZoc.test(fHex)) continue;
+    double bestBombEv = 0.0;
+    for (int ei = 0; ei < actEnCnt; ++ei) {
+      uint8_t eid = actEn[ei];
+      if (mandDefRank[eid] >= 0) continue;
+      if (!canArtilleryBombardHex(sc, fHex, sim.units[eid].hex, enemyZoc)) continue;
+      bool dummy = false;
+      double ev = scoreCombatPackage(nullptr, 0, &fid, 1, eid, false, dummy);
+      if (ev > bestBombEv) bestBombEv = ev;
+    }
+    if (bestBombEv > 0.0) {
+      combatSwing += bestBombEv;
+      usedBomb.set(fid);
+    }
+  }
+
+  double exposurePen = 0.0;
+  if (threatW > 0.0 && threatMap) {
+    for (int fi = 0; fi < actFrCnt; ++fi) {
+      uint8_t fid = actFr[fi];
+      const UnitDef& fDef = sc.units[fid];
+      const ParentDef& pDef = sc.parents[fDef.parentIdx];
+      const ParentState& pSt = postMoveState.parents[fDef.parentIdx];
+      int fh = sim.units[fid].hex;
+      double topIn = threatMap->artyByHex[fh];
+      int cnt = threatMap->topManCount[fh] < 2 ? threatMap->topManCount[fh] : 2;
+      for (int k = 0; k < cnt; ++k) topIn += threatMap->topMan[fh][k];
+      if (topIn <= 0.0) continue;
+      double myDef = fDef.combatStrength * (isDefenseDoubled(sc, fh) ? 2.0 : 1.0);
+      double ratio = topIn / (myDef > 1.0 ? myDef : 1.0);
+      bool nearBreak = !(pSt.flags & PFLAG_DEMORALIZED) && pSt.strain >= pDef.cohesionThreshold - 2;
+      if (ratio >= 3.2 && (fDef.combatStrength <= 2 || pDef.isGuard || nearBreak)) {
+        double mult = pDef.isGuard ? 1.6 : (nearBreak ? 1.3 : 1.0);
+        exposurePen += (ratio - 2.4) * 0.65 * mult;
+        if (out.flaggedCount < 6 && ratio >= 3.8 && !flaggedMask.test(fid)) {
+          flaggedMask.set(fid);
+          out.flaggedIds[out.flaggedCount++] = fid;
+        }
+      }
+    }
+  }
+
+  out.totalScore = boardVal + combatSwing * 0.45 * jointW - exposurePen * 0.3 * threatW;
+  return out;
+}
+
+struct RolloutMoveCtx {
+  const Bitset1088* enemyZoc;
+  const uint8_t* actEn;
+  int actEnCnt;
+  const Bitset1088* enemyOcc;
+  const uint8_t* actFr;
+  int actFrCnt;
+  const Bitset1088* friendlyOcc;
+  const Bitset1088* friendlyZoc;
+  CordonSignal cordonBefore;
+  int16_t target;
+};
+
+inline bool isBridgeHex(const ScenarioData& sc, int h) {
+  return h == sc.bridgeHeads[0] || h == sc.bridgeHeads[1] || h == sc.bridgeHeads[2] ||
+         h == sc.bridgeHeads[3];
+}
+inline bool isCordonAnchorHex(const ScenarioData& sc, int h) {
+  return h == sc.cordonAnchors[0] || h == sc.cordonAnchors[1] || h == sc.cordonAnchors[2];
+}
+inline bool isCriticalObjHex(const ScenarioData& sc, int h) {
+  int slot = sc.hexObjSlot[h];
+  return slot >= 0 && slot <= 4; // PV, PS, Santon, Schlapanitz, Zuran
+}
+
+inline double scoreMoveStep(
+    const ScenarioData& sc, const GameState& st, int uid, int dstHex, uint8_t side,
+    const SearchEvalWeights& w, const EnemyThreatMap* threatMap,
+    const UnitMask& clusterTargets, bool avoidEzoc, const RolloutMoveCtx& ctx) {
+  const UnitState& u = st.units[uid];
+  if (u.hex < 0) return -1e9;
+  int curHex = u.hex;
+
+  if (avoidEzoc && ctx.enemyZoc->test(dstHex) && !ctx.enemyZoc->test(curHex)) return -1e6;
+
+  const UnitDef& uDef = sc.units[uid];
+  const ParentDef& pDef = sc.parents[uDef.parentIdx];
+  const ParentState& pSt = st.parents[uDef.parentIdx];
+
+  double score = static_cast<double>(hexDistance(sc, curHex, ctx.target) -
+                                     hexDistance(sc, dstHex, ctx.target)) *
+                 1.6 * w.objectiveWeight;
+  score += static_cast<double>(static_cast<int>(sc.hexElev[dstHex]) -
+                               static_cast<int>(sc.hexElev[curHex])) *
+           w.elevationWeight;
+  int defDelta = (isDefenseDoubled(sc, dstHex) ? 1 : 0) - (isDefenseDoubled(sc, curHex) ? 1 : 0);
+  score += static_cast<double>(defDelta) * w.terrainWeight;
+
+  if (dstHex == sc.objHex[OBJ_PRATZEN_VILLAGE] || dstHex == sc.objHex[OBJ_PRATZEN_SUMMIT]) {
+    score += 3.2 * w.objectiveWeight;
+  }
+  if (side == SIDE_ALLIED &&
+      (dstHex == sc.objHex[OBJ_SANTON] || dstHex == sc.objHex[OBJ_SCHLAPANITZ] ||
+       dstHex == sc.objHex[OBJ_ZURAN])) {
+    score += 3.5 * w.objectiveWeight;
+  }
+  if (side == SIDE_FRENCH &&
+      (dstHex == sc.objHex[OBJ_BLASOWITZ] || dstHex == sc.objHex[OBJ_HOLUBITZ])) {
+    score += 2.6 * w.objectiveWeight;
+  }
+  if (side == SIDE_ALLIED && uDef.type == UTYPE_INFANTRY &&
+      (sc.hexFlags[dstHex] & HFLAG_WEST_BANK) && !(sc.hexFlags[curHex] & HFLAG_WEST_BANK)) {
+    score += 3.0 * w.operationalThrustWeight;
+  }
+
+  if (w.objGuardWeight > 0.0) {
+    bool curCrit = isCriticalObjHex(sc, curHex);
+    bool dstCrit = isCriticalObjHex(sc, dstHex);
+    if (curCrit && !dstCrit) {
+      bool otherCovers = false;
+      for (int i = 0; i < ctx.actFrCnt; ++i) {
+        int fid = ctx.actFr[i];
+        if (fid == uid) continue;
+        int fh = st.units[fid].hex;
+        if (fh == curHex || areInContact(sc, fh, curHex)) {
+          otherCovers = true;
+          break;
+        }
+      }
+      if (!otherCovers) {
+        bool enemyThr = false;
+        for (int i = 0; i < ctx.actEnCnt; ++i) {
+          int eid = ctx.actEn[i];
+          if (sc.units[eid].type != UTYPE_ARTILLERY &&
+              hexDistance(sc, st.units[eid].hex, curHex) <= sc.units[eid].movementAllowance + 1) {
+            enemyThr = true;
+            break;
+          }
+        }
+        if (enemyThr) score -= 6.5 * w.objGuardWeight;
+      }
+    }
+    if (!curCrit && dstCrit && st.objControl[sc.hexObjSlot[dstHex]] == side) {
+      bool enemyThr = false;
+      for (int i = 0; i < ctx.actEnCnt; ++i) {
+        int eid = ctx.actEn[i];
+        if (sc.units[eid].type != UTYPE_ARTILLERY &&
+            hexDistance(sc, st.units[eid].hex, dstHex) <= sc.units[eid].movementAllowance) {
+          enemyThr = true;
+          break;
+        }
+      }
+      if (enemyThr) score += 3.2 * w.objGuardWeight;
+    }
+  }
+
+  if (side == SIDE_FRENCH && w.bridgeDefenseWeight > 0.0 && st.turn <= 7) {
+    bool curB = isBridgeHex(sc, curHex);
+    bool dstB = isBridgeHex(sc, dstHex);
+    if (curB && !dstB) {
+      bool near = false;
+      for (int i = 0; i < ctx.actEnCnt; ++i) {
+        int eid = ctx.actEn[i];
+        if (sc.units[eid].type == UTYPE_INFANTRY && hexDistance(sc, st.units[eid].hex, curHex) <= 4) {
+          near = true;
+          break;
+        }
+      }
+      if (near) score -= 4.2 * w.bridgeDefenseWeight;
+    }
+    if (!curB && dstB) {
+      bool near = false;
+      for (int i = 0; i < ctx.actEnCnt; ++i) {
+        int eid = ctx.actEn[i];
+        if (sc.units[eid].type == UTYPE_INFANTRY && hexDistance(sc, st.units[eid].hex, dstHex) <= 4) {
+          near = true;
+          break;
+        }
+      }
+      if (near) score += 2.6 * w.bridgeDefenseWeight;
+    }
+  }
+
+  if (side == SIDE_FRENCH && w.cordonWeight > 0.0 && st.turn >= 3 &&
+      ctx.cordonBefore.trappedSouthCs >= 8) {
+    bool curA = isCordonAnchorHex(sc, curHex);
+    bool dstA = isCordonAnchorHex(sc, dstHex);
+    if (dstA && !curA) score += 2.8 * w.cordonWeight;
+    else if (curA && !dstA && st.turn >= 5) score -= 2.4 * w.cordonWeight;
+    int dc = sc.hexCol[dstHex], dr = sc.hexRow[dstHex];
+    if (dc >= 13 && dc <= 16 && dr >= 20 && dr <= 27) {
+      int newly = 0, prevC = 0;
+      for (int i = 0; i < 8; ++i) {
+        int ch = sc.cordonHexes[i];
+        if (ch < 0) continue;
+        if (ch == dstHex || areInContact(sc, dstHex, ch)) newly++;
+        if (ch == curHex || areInContact(sc, curHex, ch)) prevC++;
+      }
+      score += static_cast<double>(newly - prevC) * 0.75 * w.cordonWeight;
+    }
+  }
+
+  if ((sc.hexFlags[curHex] & HFLAG_OBJECTIVE_TAG) && !(sc.hexFlags[dstHex] & HFLAG_OBJECTIVE_TAG)) {
+    score -= 2.8 * w.objectiveWeight;
+  }
+
+  bool nearBreak = !(pSt.flags & PFLAG_DEMORALIZED) && pSt.strain >= pDef.cohesionThreshold - 2;
+  if (w.cohesionProtectWeight > 0.0 && nearBreak && defDelta > 0) {
+    score += 0.9 * w.cohesionProtectWeight;
+  }
+
+  if (w.flankGuardWeight > 0.0 && uDef.type != UTYPE_ARTILLERY) {
+    int adjFr = 0;
+    for (int i = 0; i < ctx.actFrCnt; ++i) {
+      int fid = ctx.actFr[i];
+      if (fid != uid && areInContact(sc, dstHex, st.units[fid].hex)) adjFr++;
+    }
+    score += static_cast<double>(adjFr < 2 ? adjFr : 2) * 0.32 * w.flankGuardWeight;
+  }
+
+  bool launchingStrongAttack = false;
+
+  if (uDef.type == UTYPE_ARTILLERY) {
+    if (ctx.enemyZoc->test(dstHex)) {
+      score -= 6.5;
+    } else {
+      if (sc.hexElev[dstHex] == ELEV_CREST) score += 2.0 * w.elevationWeight;
+      int targetsInRange = 0, strongpoint = 0, clusterInRange = 0;
+      for (int i = 0; i < ctx.actEnCnt; ++i) {
+        int eid = ctx.actEn[i];
+        int eh = st.units[eid].hex;
+        if (!sc.artyCanBombard[dstHex].test(eh)) continue;
+        targetsInRange++;
+        if (isDefenseDoubled(sc, eh) || sc.hexElev[eh] != ELEV_LOW ||
+            (sc.hexFlags[eh] & HFLAG_OBJECTIVE_TAG)) {
+          strongpoint++;
+        }
+        if (clusterTargets.test(eid)) clusterInRange++;
+      }
+      double gateScale = w.combinedArmsGateWeight > 0.35 ? w.combinedArmsGateWeight : 0.35;
+      score += static_cast<double>(targetsInRange < 3 ? targetsInRange : 3) * 0.9 +
+               static_cast<double>(strongpoint < 2 ? strongpoint : 2) * 1.15 * gateScale +
+               static_cast<double>(clusterInRange) * 1.4;
+    }
+  } else {
+    if (ctx.enemyZoc->test(dstHex)) {
+      uint8_t adjEn[8];
+      int adjEnCnt = 0;
+      int localEnemyDefCs = 0;
+      int minEnemyElev = 2;
+      bool joiningCluster = false;
+      bool defDemor = false;
+      bool enemyNearBreak = false;
+
+      for (int i = 0; i < ctx.actEnCnt; ++i) {
+        int eid = ctx.actEn[i];
+        int eh = st.units[eid].hex;
+        if (!areInContact(sc, dstHex, eh)) continue;
+        if (adjEnCnt < 8) adjEn[adjEnCnt++] = static_cast<uint8_t>(eid);
+        const UnitDef& ed = sc.units[eid];
+        localEnemyDefCs += ed.combatStrength * (isDefenseDoubled(sc, eh) ? 2 : 1);
+        if (sc.hexElev[eh] < minEnemyElev) minEnemyElev = sc.hexElev[eh];
+        if (clusterTargets.test(eid)) joiningCluster = true;
+        const ParentState& es = st.parents[ed.parentIdx];
+        if (es.flags & PFLAG_DEMORALIZED) defDemor = true;
+        else if (es.strain >= sc.parents[ed.parentIdx].cohesionThreshold - 2) enemyNearBreak = true;
+      }
+
+      int alreadyAdjCs = 0, potentialFollowupCs = 0, bombardSupportCs = 0;
+      int maxAttElev = sc.hexElev[dstHex];
+
+      for (int i = 0; i < ctx.actFrCnt; ++i) {
+        int fid = ctx.actFr[i];
+        if (fid == uid) continue;
+        const UnitDef& fd = sc.units[fid];
+        const UnitState& fu = st.units[fid];
+        if (fd.type == UTYPE_ARTILLERY) {
+          if (!ctx.enemyZoc->test(fu.hex)) {
+            for (int j = 0; j < adjEnCnt; ++j) {
+              if (sc.artyCanBombard[fu.hex].test(st.units[adjEn[j]].hex)) {
+                bombardSupportCs += fd.combatStrength;
+                break;
+              }
+            }
+          }
+          continue;
+        }
+        bool isAdj = false;
+        for (int j = 0; j < adjEnCnt; ++j) {
+          if (areInContact(sc, fu.hex, st.units[adjEn[j]].hex)) {
+            isAdj = true;
+            break;
+          }
+        }
+        if (isAdj) {
+          alreadyAdjCs += fd.combatStrength;
+          if (sc.hexElev[fu.hex] > maxAttElev) maxAttElev = sc.hexElev[fu.hex];
+        } else if (!(fu.flags & UFLAG_HAS_MOVED) && !ctx.enemyZoc->test(fu.hex) &&
+                   !isUnitHeldByMorningFog(sc, st, fid)) {
+          for (int j = 0; j < adjEnCnt; ++j) {
+            if (hexDistance(sc, fu.hex, st.units[adjEn[j]].hex) <= 3) {
+              potentialFollowupCs += fd.combatStrength;
+              break;
+            }
+          }
+        }
+      }
+
+      double combinedAttCs = static_cast<double>(uDef.combatStrength + alreadyAdjCs) +
+                             static_cast<double>(potentialFollowupCs) * 0.55 +
+                             static_cast<double>(bombardSupportCs) * 0.95;
+      double effectiveRatio = combinedAttCs / static_cast<double>(localEnemyDefCs > 1 ? localEnemyDefCs : 1);
+      int uphillShift = (maxAttElev < minEnemyElev) ? -1 : 0;
+
+      if (w.combinedArmsGateWeight > 0.0 && minEnemyElev > 0 && sc.hexElev[dstHex] >= minEnemyElev) {
+        score += 2.3 * w.elevationWeight * w.combinedArmsGateWeight;
+      }
+      if (joiningCluster && effectiveRatio >= 1.1) {
+        score += 1.85 * w.concentrationWeight;
+      }
+
+      int baseColIdx = effectiveRatio >= 6.0 ? 9
+                     : effectiveRatio >= 5.0 ? 8
+                     : effectiveRatio >= 4.0 ? 7
+                     : effectiveRatio >= 3.0 ? 6
+                     : effectiveRatio >= 2.0 ? 5
+                     : effectiveRatio >= 1.0 ? 4
+                     : effectiveRatio >= 0.5 ? 3
+                     : effectiveRatio >= (1.0 / 3.0) ? 2
+                     : effectiveRatio >= 0.25 ? 1 : 0;
+      int netColIdx = clampCol(baseColIdx + uphillShift + (defDemor ? 1 : 0) +
+                               ((pSt.flags & PFLAG_DEMORALIZED) ? -1 : 0));
+      double adjRatio = uphillShift < 0 ? effectiveRatio * 0.62 : effectiveRatio;
+      if (netColIdx >= 5) launchingStrongAttack = true;
+
+      if (w.combinedArmsGateWeight > 0.0) {
+        double tierMult = pDef.isGuard ? 1.85 : (pDef.demoralizeVp / 6.0);
+        if (netColIdx <= 2) {
+          score -= 8.5 * w.badOddsPenalty * tierMult * w.combinedArmsGateWeight;
+        } else if (netColIdx == 3 &&
+                   (uDef.combatStrength >= 5 || tierMult > 1.2 || uphillShift < 0)) {
+          score -= 4.2 * w.badOddsPenalty * tierMult * w.combinedArmsGateWeight;
+        } else if (netColIdx == 4 && pDef.isGuard && uphillShift < 0) {
+          score -= 2.5 * w.badOddsPenalty * w.combinedArmsGateWeight;
+        }
+      }
+
+      if (w.cohesionProtectWeight > 0.0 && enemyNearBreak && adjRatio >= 1.2) {
+        score += 1.1 * w.cohesionProtectWeight;
+      }
+
+      if (w.retreatCutWeight > 0.0 && ctx.friendlyZoc && adjRatio >= 1.15) {
+        double bestCut = 0.0;
+        for (int j = 0; j < adjEnCnt; ++j) {
+          int eid = adjEn[j];
+          int eh = st.units[eid].hex;
+          uint8_t cFlag = (sc.units[eid].type == UTYPE_ARTILLERY) ? EFLAG_CROSS_ARTY : EFLAG_CROSS_INFCAV;
+          int safeBefore = 0, safeAfter = 0;
+          int n = sc.numNeighbors[eh];
+          for (int k = 0; k < n; ++k) {
+            if (!(sc.edgeFlags[eh][k] & cFlag)) continue;
+            int nb = sc.neighbors[eh][k];
+            if (ctx.friendlyOcc->test(nb) && nb != curHex) continue;
+            if (nb == dstHex) continue;
+            bool inOld = ctx.friendlyZoc->test(nb);
+            bool inNew = inOld || areInContact(sc, dstHex, nb);
+            if (!ctx.enemyOcc->test(nb)) {
+              if (!inOld) safeBefore++;
+              if (!inNew) safeAfter++;
+            }
+          }
+          int cut = safeBefore - safeAfter;
+          if (cut > 0) {
+            double b = (safeAfter == 0) ? 2.1 : static_cast<double>(cut) * 0.55;
+            if (b > bestCut) bestCut = b;
+          }
+        }
+        score += bestCut * w.retreatCutWeight;
+      }
+
+      if (pSt.flags & PFLAG_DEMORALIZED) {
+        score -= pDef.isGuard ? 4.5 : 3.2;
+      } else if (nearBreak && adjRatio < 1.5 && w.cohesionProtectWeight > 0.0) {
+        score -= 1.8 * w.cohesionProtectWeight;
+      } else if (adjRatio >= 1.8) {
+        score += w.concentrationWeight * (adjRatio < 2.5 ? adjRatio : 2.5);
+      } else if (adjRatio >= 1.0) {
+        score += w.concentrationWeight * 0.5;
+      } else {
+        score -= (1.0 - adjRatio) * 3.5 * w.concentrationWeight;
+      }
+    } else {
+      int nearFr = 0;
+      for (int i = 0; i < ctx.actFrCnt; ++i) {
+        int fid = ctx.actFr[i];
+        if (fid != uid && hexDistance(sc, dstHex, st.units[fid].hex) <= 2) nearFr++;
+      }
+      score += static_cast<double>(nearFr < 2 ? nearFr : 2) * 0.22 * w.concentrationWeight;
+    }
+  }
+
+  if (w.threatAvoidWeight > 0.0 && threatMap) {
+    auto evalRisk = [&](int hx) -> double {
+      int n = sc.numNeighbors[hx];
+      int openSides = 0;
+      bool higherThanOpen = true;
+      bool localAdjInf = false;
+      for (int k = 0; k < n; ++k) {
+        if (sc.edgeFlags[hx][k] & EFLAG_IMPASSABLE_STREAM) continue;
+        int nb = sc.neighbors[hx][k];
+        uint8_t nbTer = sc.hexTerrain[nb];
+        if (nbTer == TER_POND || nbTer == TER_WOODS) continue;
+        if (ctx.friendlyOcc->test(nb) && nb != curHex) {
+          for (int fi = 0; fi < ctx.actFrCnt; ++fi) {
+            if (st.units[ctx.actFr[fi]].hex == nb) {
+              if (sc.units[ctx.actFr[fi]].type == UTYPE_INFANTRY) localAdjInf = true;
+              break;
+            }
+          }
+          continue;
+        }
+        openSides++;
+        if (sc.hexElev[nb] >= sc.hexElev[hx]) higherThanOpen = false;
+      }
+      double incomingCs = threatMap->artyByHex[hx];
+      if (openSides > 0) {
+        int cap = openSides < 3 ? openSides : 3;
+        int cnt = threatMap->topManCount[hx] < cap ? threatMap->topManCount[hx] : cap;
+        for (int k = 0; k < cnt; ++k) incomingCs += threatMap->topMan[hx][k];
+      }
+      if (incomingCs <= 0.0) return 0.0;
+      double myDefCs = uDef.combatStrength * (isDefenseDoubled(sc, hx) ? 2.0 : 1.0);
+      double elevFactor = (higherThanOpen && openSides > 0) ? 0.72 : 1.0;
+      double exposure = (incomingCs * elevFactor) / (myDefCs > 1.0 ? myDefCs : 1.0);
+      double tierMult = pDef.isGuard ? 1.55 : (pDef.demoralizeVp / 6.0);
+      double breakMult = (nearBreak || (pSt.flags & PFLAG_DEMORALIZED)) ? 1.35 : 1.0;
+      double fragileMult =
+          (uDef.combatStrength <= 2 && !isDefenseDoubled(sc, hx) && !localAdjInf) ? 1.55 : 1.0;
+      if (exposure >= 3.4) {
+        return (exposure - 2.2) * 0.75 * tierMult * breakMult * fragileMult;
+      }
+      if (exposure >= 2.5 && (uDef.combatStrength <= 2 || tierMult > 1.2 || nearBreak)) {
+        return (exposure - 2.2) * 0.45 * tierMult * breakMult * fragileMult;
+      }
+      return 0.0;
+    };
+    double curRisk = evalRisk(curHex);
+    double dstRisk = evalRisk(dstHex);
+    double boldDamp = (launchingStrongAttack || (sc.hexFlags[dstHex] & HFLAG_OBJECTIVE_TAG)) ? 0.42 : 1.0;
+    score += (curRisk - dstRisk * boldDamp) * w.threatAvoidWeight;
+  }
+
+  return score;
+}
+
+inline bool isAlreadyMovedV5(const UnitState& u) {
+  return (u.flags & UFLAG_HAS_MOVED) && !(u.hex == u.phaseStartHex && u.mpSpent == 1);
+}
+
+enum PlanProfileKind { PROF_BALANCED = 0, PROF_ASSAULT = 1, PROF_CAUTION = 2, PROF_CORDON = 3 };
+
+struct MovePlan {
+  Action actions[MAX_UNITS];
+  int count;
+  GameState endState;
+};
+
+inline void rolloutMovementPlan(
+    const ScenarioData& sc, const GameState& startState, uint8_t side,
+    PlanProfileKind profile, const SearchEvalWeights& baseW,
+    const EnemyThreatMap* threatMap, const UnitMask* avoidEzocUnits, MovePlan& out) {
+  out.endState = startState;
+  out.count = 0;
+  GameState& sim = out.endState;
+  uint8_t enemy = otherSide(side);
+
+  SearchEvalWeights pw = baseW;
+  if (profile == PROF_ASSAULT) {
+    pw.concentrationWeight = baseW.concentrationWeight * 1.35;
+    pw.objectiveWeight = baseW.objectiveWeight * 1.25;
+    pw.threatAvoidWeight = (baseW.threatAvoidWeight > 0.0 ? baseW.threatAvoidWeight : 1.0) * 0.7;
+  } else if (profile == PROF_CAUTION) {
+    pw.threatAvoidWeight = (baseW.threatAvoidWeight > 0.0 ? baseW.threatAvoidWeight : 1.0) * 1.55;
+    pw.cohesionProtectWeight =
+        (baseW.cohesionProtectWeight > 0.0 ? baseW.cohesionProtectWeight : 1.0) * 1.5;
+    double g = (baseW.combinedArmsGateWeight > 0.0 ? baseW.combinedArmsGateWeight : 0.3) * 1.65;
+    pw.combinedArmsGateWeight = g > 0.45 ? g : 0.45;
+    pw.badOddsPenalty = baseW.badOddsPenalty * 1.35;
+  } else if (profile == PROF_CORDON) {
+    if (side == SIDE_FRENCH) {
+      pw.cordonWeight = (baseW.cordonWeight > 0.0 ? baseW.cordonWeight : 1.0) * 1.65;
+      pw.retreatCutWeight = (baseW.retreatCutWeight > 0.0 ? baseW.retreatCutWeight : 1.0) * 1.5;
+      pw.objGuardWeight = (baseW.objGuardWeight > 0.0 ? baseW.objGuardWeight : 1.0) * 1.5;
+    } else {
+      pw.operationalThrustWeight = baseW.operationalThrustWeight * 1.55;
+      pw.objectiveWeight = baseW.objectiveWeight * 1.35;
+      pw.retreatCutWeight = (baseW.retreatCutWeight > 0.0 ? baseW.retreatCutWeight : 1.0) * 1.4;
+    }
+  }
+
+  auto unitRoleRank = [&](int uid) -> int {
+    const UnitState& u = sim.units[uid];
+    if ((u.flags & UFLAG_HAS_MOVED) && u.hex == u.phaseStartHex && u.mpSpent == 1) return -1;
+    const UnitDef& d = sc.units[uid];
+    const ParentDef& p = sc.parents[d.parentIdx];
+    if (p.roleGroup == PG_FR_HOLD || p.roleGroup == PG_FR_FRIANT) return 0;
+    if (u.hex >= 0 && (u.hex == sc.objHex[OBJ_SANTON] || u.hex == sc.objHex[OBJ_SCHLAPANITZ] ||
+                       u.hex == sc.objHex[OBJ_PRATZEN_VILLAGE] ||
+                       u.hex == sc.objHex[OBJ_PRATZEN_SUMMIT])) {
+      return 0;
+    }
+    if (profile == PROF_CORDON && d.type == UTYPE_CAVALRY) return 1;
+    if (d.type == UTYPE_ARTILLERY) return profile == PROF_ASSAULT ? 3 : 1;
+    if (p.isGuard) return 5;
+    if (d.type == UTYPE_INFANTRY && d.combatStrength >= 5) return 2;
+    if (d.type == UTYPE_INFANTRY) return 3;
+    return 4;
+  };
+
+  uint8_t movableIds[MAX_UNITS];
+  int movableCnt = 0;
+  for (int i = 0; i < sc.numUnits; ++i) {
+    const UnitState& u = sim.units[i];
+    if (!isUnitOnMap(u) || isAlreadyMovedV5(u)) continue;
+    if (sc.units[i].side != side) continue;
+    if (isUnitHeldByMorningFog(sc, sim, i)) continue;
+    if (u.mpSpent < sc.units[i].movementAllowance) {
+      movableIds[movableCnt++] = static_cast<uint8_t>(i);
+    }
+  }
+
+  std::sort(movableIds, movableIds + movableCnt, [&](uint8_t a, uint8_t b) {
+    int ra = unitRoleRank(a), rb = unitRoleRank(b);
+    if (ra != rb) return ra < rb;
+    int ca = sc.units[a].combatStrength, cb = sc.units[b].combatStrength;
+    if (ca != cb) return ca > cb;
+    return sc.units[a].lexRank < sc.units[b].lexRank;
+  });
+
+  UnitMask clusterTargets;
+  clusterTargets.clear();
+  Bitset1088 enemyZoc, enemyOcc;
+  computeZocSet(sc, sim, enemy, enemyZoc);
+  enemyOcc.clear();
+  uint8_t actEn[MAX_UNITS];
+  int actEnCnt = 0;
+  for (int i = 0; i < sc.numUnits; ++i) {
+    if (isUnitOnMap(sim.units[i]) && sc.units[i].side == enemy) {
+      actEn[actEnCnt++] = static_cast<uint8_t>(i);
+      enemyOcc.set(sim.units[i].hex);
+    }
+  }
+
+  ReachableList rl;
+  for (int mi = 0; mi < movableCnt; ++mi) {
+    uint8_t uid = movableIds[mi];
+    if (!isUnitOnMap(sim.units[uid]) || isAlreadyMovedV5(sim.units[uid])) continue;
+    computeReachableHexes(sc, sim, uid, rl);
+    if (rl.count == 0) continue;
+
+    uint8_t actFr[MAX_UNITS];
+    int actFrCnt = 0;
+    Bitset1088 friendlyOcc, friendlyZoc;
+    friendlyOcc.clear();
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (isUnitOnMap(sim.units[i]) && sc.units[i].side == side) {
+        actFr[actFrCnt++] = static_cast<uint8_t>(i);
+        friendlyOcc.set(sim.units[i].hex);
+      }
+    }
+    if (pw.retreatCutWeight > 0.0) computeZocSet(sc, sim, side, friendlyZoc);
+    CordonSignal cordonBefore = computeCordonSignal(sc, sim);
+
+    RolloutMoveCtx ctx{};
+    ctx.enemyZoc = &enemyZoc;
+    ctx.actEn = actEn;
+    ctx.actEnCnt = actEnCnt;
+    ctx.enemyOcc = &enemyOcc;
+    ctx.actFr = actFr;
+    ctx.actFrCnt = actFrCnt;
+    ctx.friendlyOcc = &friendlyOcc;
+    ctx.friendlyZoc = (pw.retreatCutWeight > 0.0) ? &friendlyZoc : nullptr;
+    ctx.cordonBefore = cordonBefore;
+    ctx.target = sectorTarget(sc, sim, uid, side, cordonBefore.sealedRows, cordonBefore.trappedSouthCs);
+
+    bool avoid = avoidEzocUnits && avoidEzocUnits->test(uid);
+    int16_t bestHex = -1;
+    double bestScore = 0.1;
+    for (int i = 0; i < rl.count; ++i) {
+      double s = scoreMoveStep(sc, sim, uid, rl.hexes[i], side, pw, threatMap, clusterTargets, avoid, ctx);
+      if (s > bestScore) {
+        bestScore = s;
+        bestHex = rl.hexes[i];
+      }
+    }
+    if (bestHex >= 0) {
+      Action act{};
+      act.type = ACT_MOVE_UNIT;
+      act.unitId = uid;
+      act.toHex = bestHex;
+      applyActionMutating(sc, sim, act);
+      out.actions[out.count++] = act;
+      if (sc.units[uid].type != UTYPE_ARTILLERY) {
+        for (int ei = 0; ei < actEnCnt; ++ei) {
+          uint8_t eid = actEn[ei];
+          if (areInContact(sc, bestHex, sim.units[eid].hex)) clusterTargets.set(eid);
+        }
+      }
+    }
+  }
+}
+
+struct ExpectimaxPolicyState {
+  SearchEvalWeights w;
+  bool hasThreat = false;
+  uint64_t threatKey = 0;
+  EnemyThreatMap threatMap;
+
+  bool hasPlan = false;
+  uint64_t planKey = 0;
+  Action planActions[MAX_UNITS];
+  int planCount = 0;
+  int planCursor = 0;
+};
+
+inline void planMovementPhase(
+    const ScenarioData& sc, const GameState& st, uint8_t side,
+    const SearchEvalWeights& w, const EnemyThreatMap* threatMap,
+    Action outActions[MAX_UNITS], int& outCount) {
+  static constexpr PlanProfileKind PROFILES[4] = {
+      PROF_BALANCED, PROF_ASSAULT, PROF_CAUTION, PROF_CORDON};
+
+  double bestScore = -1e30;
+  PlanProfileKind bestProfile = PROF_BALANCED;
+  uint8_t bestFlagged[MAX_UNITS];
+  int bestFlaggedCnt = 0;
+  outCount = 0;
+
+  MovePlan plan;
+  for (int p = 0; p < 4; ++p) {
+    rolloutMovementPlan(sc, st, side, PROFILES[p], w, threatMap, nullptr, plan);
+    PostMoveEvalResult ev = evaluatePostMovementWithCombat(sc, plan.endState, side, w, threatMap);
+    if (ev.totalScore > bestScore) {
+      bestScore = ev.totalScore;
+      outCount = plan.count;
+      for (int i = 0; i < plan.count; ++i) outActions[i] = plan.actions[i];
+      bestProfile = PROFILES[p];
+      bestFlaggedCnt = ev.flaggedCount;
+      for (int i = 0; i < ev.flaggedCount; ++i) bestFlagged[i] = ev.flaggedIds[i];
+    }
+  }
+
+  UnitMask acceptedAvoid;
+  acceptedAvoid.clear();
+  int refineLimit = bestFlaggedCnt < 4 ? bestFlaggedCnt : 4;
+  for (int i = 0; i < refineLimit; ++i) {
+    UnitMask trialAvoid = acceptedAvoid;
+    trialAvoid.set(bestFlagged[i]);
+    rolloutMovementPlan(sc, st, side, bestProfile, w, threatMap, &trialAvoid, plan);
+    PostMoveEvalResult ev = evaluatePostMovementWithCombat(sc, plan.endState, side, w, threatMap);
+    if (ev.totalScore > bestScore + 0.05) {
+      bestScore = ev.totalScore;
+      outCount = plan.count;
+      for (int k = 0; k < plan.count; ++k) outActions[k] = plan.actions[k];
+      acceptedAvoid.set(bestFlagged[i]);
+    }
+  }
+}
+
+inline Action chooseExpectimaxAction(
+    const ScenarioData& sc, const GameState& st,
+    const Action* legal, int legalCount, uint8_t side, ExpectimaxPolicyState& pol) {
+  const SearchEvalWeights& w = pol.w;
+  uint8_t enemy = otherSide(side);
+
+  // 1. Pending combat sub-steps
+  if (st.pending.kind != PEND_NONE) {
+    if (st.pending.kind == PEND_RETREAT) {
+      int bestIdx = 0;
+      double bestVal = -1e30;
+      for (int i = 0; i < legalCount; ++i) {
+        if (legal[i].type != ACT_CHOOSE_RETREAT) continue;
+        GameState c = st;
+        applyActionMutating(sc, c, legal[i]);
+        double v = evaluateBoardState(sc, c, side, w);
+        if (v > bestVal) {
+          bestVal = v;
+          bestIdx = i;
+        }
+      }
+      return legal[bestIdx];
+    }
+    if (st.pending.kind == PEND_EXCHANGE) {
+      int bestIdx = 0;
+      double bestVal = -1e30;
+      for (int i = 0; i < legalCount; ++i) {
+        GameState c = st;
+        applyActionMutating(sc, c, legal[i]);
+        double v = evaluateBoardState(sc, c, side, w);
+        if (v > bestVal) {
+          bestVal = v;
+          bestIdx = i;
+        }
+      }
+      return legal[bestIdx];
+    }
+    if (st.pending.kind == PEND_ADVANCE) {
+      Action best{};
+      best.type = ACT_DECLINE_ADVANCE;
+      double bestVal = evaluateBoardState(sc, st, side, w);
+      for (int i = 0; i < legalCount; ++i) {
+        if (legal[i].type != ACT_ADVANCE_AFTER_COMBAT) continue;
+        GameState c = st;
+        applyActionMutating(sc, c, legal[i]);
+        double v = evaluateBoardState(sc, c, side, w);
+        if (v > bestVal) {
+          bestVal = v;
+          best = legal[i];
+        }
+      }
+      return best;
+    }
+    if (st.pending.kind == PEND_BOMBARD_RETREAT) {
+      Action best = legal[0];
+      for (int i = 0; i < legalCount; ++i) {
+        if (legal[i].type == ACT_BOMBARD_RETREAT && legal[i].toHex < 0) {
+          best = legal[i];
+          break;
+        }
+      }
+      double bestVal = evaluateBoardState(sc, st, side, w);
+      for (int i = 0; i < legalCount; ++i) {
+        if (legal[i].type != ACT_BOMBARD_RETREAT || legal[i].toHex < 0) continue;
+        GameState c = st;
+        applyActionMutating(sc, c, legal[i]);
+        double v = evaluateBoardState(sc, c, side, w);
+        if (v > bestVal) {
+          bestVal = v;
+          best = legal[i];
+        }
+      }
+      return best;
+    }
+  }
+
+  // 2. Movement Phase
+  if (st.phase == PHASE_FRENCH_MOVEMENT || st.phase == PHASE_ALLIED_MOVEMENT) {
+    for (int i = 0; i < legalCount; ++i) {
+      if (legal[i].type == ACT_ENTER_REINFORCEMENT) return legal[i];
+    }
+
+    const EnemyThreatMap* threatPtr = nullptr;
+    if (w.threatAvoidWeight > 0.0) {
+      uint64_t tKey = (static_cast<uint64_t>(st.turn) << 40) ^
+                      (static_cast<uint64_t>(st.phase) << 36) ^
+                      (static_cast<uint64_t>(st.seed) << 16) ^ static_cast<uint64_t>(st.rngState);
+      if (!pol.hasThreat || pol.threatKey != tKey) {
+        buildEnemyThreatMap(sc, st, enemy, pol.threatMap);
+        pol.threatKey = tKey;
+        pol.hasThreat = true;
+      }
+      threatPtr = &pol.threatMap;
+    }
+
+    // Phase 05 Joint Movement-to-Combat Beam Planning
+    if (w.jointPlanWeight > 0.0) {
+      int movedCount = 0, offMapCount = 0;
+      for (int i = 0; i < sc.numUnits; ++i) {
+        const UnitState& u = st.units[i];
+        if ((u.flags & UFLAG_OFF_MAP) && !(u.flags & UFLAG_ELIMINATED)) offMapCount++;
+        if (isUnitOnMap(u) && sc.units[i].side == side && (u.flags & UFLAG_HAS_MOVED)) movedCount++;
+      }
+      uint64_t pKey = (static_cast<uint64_t>(st.turn) << 48) ^
+                      (static_cast<uint64_t>(st.phase) << 44) ^
+                      (static_cast<uint64_t>(offMapCount) << 36) ^
+                      (static_cast<uint64_t>(st.seed) << 16) ^ static_cast<uint64_t>(st.rngState);
+      if (!pol.hasPlan || pol.planKey != pKey || (movedCount == 0 && pol.planCursor > 0)) {
+        planMovementPhase(sc, st, side, w, threatPtr, pol.planActions, pol.planCount);
+        pol.planKey = pKey;
+        pol.hasPlan = true;
+        pol.planCursor = 0;
+      }
+      while (pol.planCursor < pol.planCount) {
+        const Action& nextAct = pol.planActions[pol.planCursor++];
+        if (nextAct.type == ACT_MOVE_UNIT) {
+          for (int i = 0; i < legalCount; ++i) {
+            if (legal[i].type == ACT_MOVE_UNIT && legal[i].unitId == nextAct.unitId &&
+                legal[i].toHex == nextAct.toHex) {
+              return nextAct;
+            }
+          }
+        }
+      }
+      Action endM{};
+      endM.type = ACT_END_MOVEMENT;
+      return endM;
+    }
+
+    // Legacy v1..v4 Movement Phase (exact match to lines 1907-2355 of expectimax-search.ts)
+    Bitset1088 enemyZoc, enemyOcc, friendlyOcc, friendlyZoc;
+    computeZocSet(sc, st, enemy, enemyZoc);
+    enemyOcc.clear();
+    friendlyOcc.clear();
+    uint8_t actEn[MAX_UNITS], actFr[MAX_UNITS];
+    int actEnCnt = 0, actFrCnt = 0;
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (!isUnitOnMap(st.units[i])) continue;
+      if (sc.units[i].side == enemy) {
+        actEn[actEnCnt++] = static_cast<uint8_t>(i);
+        enemyOcc.set(st.units[i].hex);
+      } else {
+        actFr[actFrCnt++] = static_cast<uint8_t>(i);
+        friendlyOcc.set(st.units[i].hex);
+      }
+    }
+    if (w.retreatCutWeight > 0.0) computeZocSet(sc, st, side, friendlyZoc);
+    CordonSignal cordonBefore = computeCordonSignal(sc, st);
+
+    struct ScoredMove {
+      Action act;
+      double score;
+    };
+    std::vector<ScoredMove> scoredMoves;
+    int bestIdx = -1;
+    double bestGain = 0.1;
+    UnitMask emptyCluster;
+    emptyCluster.clear();
+
+    for (int i = 0; i < legalCount; ++i) {
+      if (legal[i].type != ACT_MOVE_UNIT) continue;
+      int uid = legal[i].unitId;
+      const UnitState& u = st.units[uid];
+      if (u.hex < 0) continue;
+      if ((u.flags & UFLAG_HAS_MOVED) && u.mpSpent > 1) continue;
+
+      RolloutMoveCtx ctx{};
+      ctx.enemyZoc = &enemyZoc;
+      ctx.actEn = actEn;
+      ctx.actEnCnt = actEnCnt;
+      ctx.enemyOcc = &enemyOcc;
+      ctx.actFr = actFr;
+      ctx.actFrCnt = actFrCnt;
+      ctx.friendlyOcc = &friendlyOcc;
+      ctx.friendlyZoc = (w.retreatCutWeight > 0.0) ? &friendlyZoc : nullptr;
+      ctx.cordonBefore = cordonBefore;
+      ctx.target = sectorTarget(sc, st, uid, side, cordonBefore.sealedRows, cordonBefore.trappedSouthCs);
+
+      double s = scoreMoveStep(sc, st, uid, legal[i].toHex, side, w, threatPtr, emptyCluster, false, ctx);
+      if (s > 0.1) {
+        if (w.moveEvalWeight > 0.0) scoredMoves.push_back({legal[i], s});
+        if (s > bestGain) {
+          bestGain = s;
+          bestIdx = i;
+        }
+      }
+    }
+
+    if (w.moveEvalWeight > 0.0 && !scoredMoves.empty()) {
+      std::stable_sort(scoredMoves.begin(), scoredMoves.end(),
+                       [](const ScoredMove& a, const ScoredMove& b) { return a.score > b.score; });
+      double baseVal = evaluateBoardState(sc, st, side, w);
+      int lim = static_cast<int>(scoredMoves.size()) < 5 ? static_cast<int>(scoredMoves.size()) : 5;
+      int bestVIdx = -1;
+      double bestVScore = 0.1;
+      for (int i = 0; i < lim; ++i) {
+        GameState c = st;
+        applyActionMutating(sc, c, scoredMoves[i].act);
+        double delta = evaluateBoardState(sc, c, side, w) - baseVal;
+        double tot = scoredMoves[i].score + delta * w.moveEvalWeight;
+        if (tot > bestVScore) {
+          bestVScore = tot;
+          bestVIdx = i;
+        }
+      }
+      if (bestVIdx >= 0) return scoredMoves[bestVIdx].act;
+      Action endM{};
+      endM.type = ACT_END_MOVEMENT;
+      return endM;
+    }
+
+    if (bestIdx >= 0) return legal[bestIdx];
+    Action endM{};
+    endM.type = ACT_END_MOVEMENT;
+    return endM;
+  }
+
+  // 3. Combat Phase: pre-rank + Top-K exact CRT chance-node expectimax
+  bool canEnd = false;
+  for (int i = 0; i < legalCount; ++i) {
+    if (legal[i].type == ACT_END_COMBAT) {
+      canEnd = true;
+      break;
+    }
+  }
+  double baseValue = evaluateBoardState(sc, st, side, w);
+
+  Bitset1088 friendlyZocCombat, occAllCombat;
+  if (w.combatOrderWeight > 0.0) {
+    computeZocSet(sc, st, side, friendlyZocCombat);
+    occAllCombat.clear();
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (isUnitOnMap(st.units[i])) occAllCombat.set(st.units[i].hex);
+    }
+  }
+
+  struct AttCand {
+    int legalIdx;
+    double quickEv;
+    double orderSynergy;
+  };
+  std::vector<AttCand> cands;
+  cands.reserve(64);
+
+  for (int i = 0; i < legalCount; ++i) {
+    const Action& a = legal[i];
+    if (a.type != ACT_DECLARE_ATTACK) continue;
+    AttackPreview p = previewAttack(sc, st, a.attIds, a.attCount, a.bombIds, a.bombCount,
+                                    a.defIds, a.defCount, a.reduceOddsSteps);
+    if (!p.legal) continue;
+    double quickEv =
+        p.expectedDefenderLoss - p.expectedAttackerLoss * 1.1 + (a.attCount == 0 ? 0.5 : 0.0);
+    double orderSynergy = 0.0;
+
+    if (w.combatOrderWeight > 0.0) {
+      double deDrProb = 0.0;
+      for (int d = 1; d <= 6; ++d) {
+        uint8_t code = crtLookup(p.finalColumn, d);
+        if (code == CR_DE || code == CR_DR) deDrProb += 1.0 / 6.0;
+      }
+      for (int di = 0; di < a.defCount; ++di) {
+        uint8_t did = a.defIds[di];
+        int dh = st.units[did].hex;
+        if (dh < 0) continue;
+        const UnitDef& dDef = sc.units[did];
+        const ParentDef& dpDef = sc.parents[dDef.parentIdx];
+        const ParentState& dpSt = st.parents[dDef.parentIdx];
+
+        int slot = sc.hexObjSlot[dh];
+        if (slot == OBJ_PRATZEN_VILLAGE || slot == OBJ_PRATZEN_SUMMIT) quickEv += 2.2 * deDrProb;
+        else if (slot >= 2 && slot <= 6) quickEv += 1.4 * deDrProb;
+
+        if (a.attCount > 0) {
+          uint8_t cFlag = (dDef.type == UTYPE_ARTILLERY) ? EFLAG_CROSS_ARTY : EFLAG_CROSS_INFCAV;
+          bool hasSafe = false;
+          int n = sc.numNeighbors[dh];
+          for (int k = 0; k < n; ++k) {
+            if (!(sc.edgeFlags[dh][k] & cFlag)) continue;
+            int nb = sc.neighbors[dh][k];
+            if (!occAllCombat.test(nb) && !friendlyZocCombat.test(nb)) {
+              hasSafe = true;
+              break;
+            }
+          }
+          if (!hasSafe) quickEv += 1.25 * deDrProb;
+        }
+
+        if (!(dpSt.flags & PFLAG_DEMORALIZED) &&
+            dpSt.strain + dDef.combatStrength >= dpDef.cohesionThreshold) {
+          quickEv += 1.35 * deDrProb;
+          int otherInContact = 0;
+          for (int ou = 0; ou < sc.numUnits; ++ou) {
+            if (ou == did || !isUnitOnMap(st.units[ou]) || st.attackedDefMask.test(ou)) continue;
+            bool inDefs = false;
+            for (int x = 0; x < a.defCount; ++x)
+              if (a.defIds[x] == ou) inDefs = true;
+            if (inDefs) continue;
+            if (sc.units[ou].parentIdx != dDef.parentIdx) continue;
+            for (int f = 0; f < sc.numUnits; ++f) {
+              if (!isUnitOnMap(st.units[f]) || (st.units[f].flags & UFLAG_HAS_ATTACKED)) continue;
+              if (sc.units[f].side != side) continue;
+              bool inAtt = false;
+              for (int x = 0; x < a.attCount; ++x)
+                if (a.attIds[x] == f) inAtt = true;
+              if (inAtt) continue;
+              if (areInContact(sc, st.units[f].hex, st.units[ou].hex)) {
+                otherInContact++;
+                break;
+              }
+            }
+          }
+          if (otherInContact > 0) {
+            orderSynergy += static_cast<double>(otherInContact) * 0.9 * deDrProb * w.combatOrderWeight;
+          }
+        }
+      }
+    }
+    cands.push_back({i, quickEv, orderSynergy});
+  }
+
+  if (cands.empty()) {
+    Action endC{};
+    endC.type = ACT_END_COMBAT;
+    return endC;
+  }
+
+  std::stable_sort(cands.begin(), cands.end(),
+                   [](const AttCand& a, const AttCand& b) { return a.quickEv > b.quickEv; });
+  int minK = (w.combatOrderWeight > 0.0) ? 8 : 4;
+  int topK = static_cast<int>(std::llround(w.topKCombat));
+  if (topK < minK) topK = minK;
+  if (topK > static_cast<int>(cands.size())) topK = static_cast<int>(cands.size());
+
+  int bestLegalIdx = cands[0].legalIdx;
+  double bestVal = -1e30;
+  double bestRawVal = -1e30;
+  for (int i = 0; i < topK; ++i) {
+    double rawEv = expectimaxAttackValue(sc, st, legal[cands[i].legalIdx], side, w);
+    double totEv = rawEv + cands[i].orderSynergy;
+    if (totEv > bestVal) {
+      bestVal = totEv;
+      bestRawVal = rawEv;
+      bestLegalIdx = cands[i].legalIdx;
+    }
+  }
+
+  if (!canEnd || bestRawVal >= baseValue + w.optionalCombatThreshold) {
+    return legal[bestLegalIdx];
+  }
+  Action endC{};
+  endC.type = ACT_END_COMBAT;
+  return endC;
+}
+
+} // namespace nap

@@ -33,6 +33,7 @@ import {
   SimWorkerPool,
   type ParallelGameJob,
   type PolicySpec,
+  type SimRunnerPool,
 } from "@napoleonic/sim/parallel";
 
 export interface LineageArtifact {
@@ -447,7 +448,7 @@ function scoreArchiveResults(
 export async function runParallelArchiveEvolutionAsync(
   index: ScenarioIndex,
   config: ParallelArchiveAsyncConfig,
-  existingPool?: SimWorkerPool
+  existingPool?: SimRunnerPool
 ): Promise<{
   frenchChampion: LineageArtifact;
   alliedChampion: LineageArtifact;

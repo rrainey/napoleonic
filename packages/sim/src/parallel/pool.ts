@@ -9,8 +9,22 @@ import type {
   WorkerRequest,
   WorkerResponse,
 } from "./types";
+import {
+  NativeSimPool,
+  isNativeCpuAvailable,
+  isNativeCudaAvailable,
+  runCudaBatchJobs,
+  type SimRunnerPool,
+} from "./native-pool";
 
 export type { ParallelGameJob, PolicySpec } from "./types";
+export {
+  NativeSimPool,
+  isNativeCpuAvailable,
+  isNativeCudaAvailable,
+  runCudaBatchJobs,
+  type SimRunnerPool,
+} from "./native-pool";
 
 interface PendingJob {
   jobId: number;
@@ -26,8 +40,9 @@ interface PendingJob {
  * referee, and results are returned in exact input order so batch summaries and
  * paired-seed statistics are bit-for-bit identical to single-threaded execution.
  */
-export class SimWorkerPool {
+export class SimWorkerPool implements SimRunnerPool {
   readonly size: number;
+  readonly backend = "js" as const;
   private readonly workers: Worker[] = [];
   private readonly idle: Worker[] = [];
   private readonly queue: PendingJob[] = [];
@@ -123,14 +138,28 @@ export class SimWorkerPool {
   }
 }
 
+export function createBestSimPool(
+  workerCount?: number,
+  engine: "auto" | "native" | "js" = "auto"
+): SimRunnerPool {
+  if (engine === "native") {
+    return new NativeSimPool(workerCount);
+  }
+  if (engine === "auto" && isNativeCpuAvailable()) {
+    return new NativeSimPool(workerCount);
+  }
+  return new SimWorkerPool(workerCount);
+}
+
 export async function runBatchParallel(
   french: PolicySpec,
   allied: PolicySpec,
   seeds: readonly number[],
   index: ScenarioIndex,
-  workerCount?: number
+  workerCount?: number,
+  engine: "auto" | "native" | "js" = "auto"
 ): Promise<BatchSummary> {
-  const pool = new SimWorkerPool(workerCount);
+  const pool = createBestSimPool(workerCount, engine);
   try {
     return await pool.runBatch(french, allied, seeds, index);
   } finally {

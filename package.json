@@ -22,6 +22,9 @@
     "sim:baseline": "npm --workspace @napoleonic/sim run baseline",
     "sim:audit": "npm --workspace @napoleonic/sim run audit",
     "rsi:run": "npm --workspace @napoleonic/rsi run evolve",
+    "build:native": "npm --workspace @napoleonic/native-sim run build",
+    "build:cuda": "npm --workspace @napoleonic/native-sim run build:cuda",
+    "build:accelerators": "npm --workspace @napoleonic/native-sim run build:all",
     "map:austerlitz": "python3 scripts/generate-austerlitz-map.py && python3 scripts/generate-austerlitz-setup.py && python3 scripts/generate-austerlitz-counters.py && python3 scripts/generate-austerlitz-print-map.py",
     "map:austerlitz:pdf": "python3 scripts/generate-austerlitz-print-map.py",
     "counters:austerlitz:pdf": "python3 scripts/generate-austerlitz-counters.py"
