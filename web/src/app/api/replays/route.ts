@@ -17,6 +17,7 @@ export interface CuratedReplayMeta {
 }
 
 const ALLOWED_PHASES: ReadonlyArray<{ dir: string; label: string }> = [
+  { dir: "phase-07-neural-value-v7-rsi", label: "Phase 07 (v1.3 · Expectimax v7 Neural)" },
   { dir: "phase-06-counter-reply-v6-rsi", label: "Phase 06 (v1.3 · Expectimax v6)" },
   { dir: "phase-05b-v1.3-telnitz-rsi", label: "Phase 05b (v1.3 · Expectimax v5)" },
   { dir: "phase-05-joint-planning-rsi", label: "Phase 05 (v1.2 · Expectimax v5)" },

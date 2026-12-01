@@ -24,7 +24,7 @@ import { AUSTERLITZ_PACK } from "@napoleonic/engine";
 type PlayMode = "human_human" | "human_french" | "human_allied" | "ai_ai";
 
 const AI_POLICIES = [
-  { value: "promoted-champion", label: "Phase 06 RSI Champion (Expectimax v6)" },
+  { value: "promoted-champion", label: "Phase 07 RSI Champion (Expectimax v7 Neural)" },
   { value: "expectimax-v5", label: "Expectimax v5 (Default Joint-Planning Search)" },
   { value: "tactical-v0", label: "Tactical v0 (Phase 00 Baseline)" },
   { value: "greedy-ev", label: "Greedy EV (1-ply Combat)" },
@@ -33,36 +33,36 @@ const AI_POLICIES = [
 
 const CURATED_REPLAYS = [
   {
-    phase: "phase-06-counter-reply-v6-rsi",
+    phase: "phase-07-neural-value-v7-rsi",
     file: "replay-french-decisive.json",
     title: "French Decisive Victory",
-    badge: "+45 VP",
+    badge: "+64 VP",
     color: "blue",
-    desc: "Seed 91602 · Phase 06 Champions (v1.3)",
+    desc: "Seed 220516 · Phase 07 Neural Champions (v1.3)",
   },
   {
-    phase: "phase-06-counter-reply-v6-rsi",
+    phase: "phase-07-neural-value-v7-rsi",
     file: "replay-allied-strategic.json",
     title: "Allied Strategic Victory",
-    badge: "−33 VP",
+    badge: "−25 VP",
     color: "red",
-    desc: "Seed 91129 · Phase 06 Champions (v1.3)",
+    desc: "Seed 220903 · Phase 07 Neural Champions (v1.3)",
   },
   {
-    phase: "phase-06-counter-reply-v6-rsi",
+    phase: "phase-07-neural-value-v7-rsi",
     file: "replay-french-tactical.json",
     title: "French Tactical Duel",
-    badge: "+43 VP",
+    badge: "+18 VP",
     color: "indigo",
-    desc: "Seed 91086 · Phase 06 Champions (v1.3)",
+    desc: "Seed 220559 · Phase 07 Neural Champions (v1.3)",
   },
   {
-    phase: "phase-06-counter-reply-v6-rsi",
+    phase: "phase-07-neural-value-v7-rsi",
     file: "replay-draw.json",
     title: "Knife-Edge Draw",
-    badge: "+1 VP Draw",
+    badge: "+8 VP Draw",
     color: "yellow",
-    desc: "Seed 91516 · Phase 06 Champions (v1.3)",
+    desc: "Seed 221505 · Phase 07 Neural Champions (v1.3)",
   },
 ];
 

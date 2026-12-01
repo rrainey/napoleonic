@@ -183,33 +183,35 @@ describe("Native C++20 & CUDA Parity vs Canonical TypeScript Engine", () => {
           assertMatchExact(champNative[i]!, ts, `expectimax-v5-promoted seed=${champJobs[i]!.seed}`);
         }
 
-        // Phase 06 expectimax-v6 (all 3 new v6 weights enabled: counterReply, voluntaryOdds, endgameTempo)
-        const v6FrW = {
+        // Phase 07 expectimax-v7 (learned 48->64->32->1 neural value net enabled!)
+        const v7FrW = {
           ...promoted.french.weights,
           counterReplyWeight: 1.0,
-          voluntaryOddsWeight: 1.0,
-          endgameTempoWeight: 1.0,
+          voluntaryOddsWeight: 0.45,
+          endgameTempoWeight: 0.8,
+          valueNetWeight: 1.0,
         };
-        const v6AlW = {
+        const v7AlW = {
           ...promoted.allied.weights,
-          counterReplyWeight: 1.0,
-          voluntaryOddsWeight: 1.0,
-          endgameTempoWeight: 1.0,
+          counterReplyWeight: 0.85,
+          voluntaryOddsWeight: 0.45,
+          endgameTempoWeight: 0.8,
+          valueNetWeight: 1.0,
         };
-        const v6Jobs: ParallelGameJob[] = [1000, 1034, 1068, 1102].map((seed) => ({
+        const v7Jobs: ParallelGameJob[] = [1000, 1034, 1068, 1102].map((seed) => ({
           seed,
-          french: { kind: "expectimax", id: "v6-fr", name: "v6-fr", weights: v6FrW },
-          allied: { kind: "expectimax", id: "v6-al", name: "v6-al", weights: v6AlW },
+          french: { kind: "expectimax", id: "v7-fr", name: "v7-fr", weights: v7FrW },
+          allied: { kind: "expectimax", id: "v7-al", name: "v7-al", weights: v7AlW },
         }));
-        const v6Native = await pool.runJobs(v6Jobs);
-        for (let i = 0; i < v6Jobs.length; i++) {
+        const v7Native = await pool.runJobs(v7Jobs);
+        for (let i = 0; i < v7Jobs.length; i++) {
           const ts = playGame(
-            createExpectimaxPolicy("v6-fr", "v6-fr", v6FrW),
-            createExpectimaxPolicy("v6-al", "v6-al", v6AlW),
-            v6Jobs[i]!.seed,
+            createExpectimaxPolicy("v7-fr", "v7-fr", v7FrW),
+            createExpectimaxPolicy("v7-al", "v7-al", v7AlW),
+            v7Jobs[i]!.seed,
             index
           );
-          assertMatchExact(v6Native[i]!, ts, `expectimax-v6 seed=${v6Jobs[i]!.seed}`);
+          assertMatchExact(v7Native[i]!, ts, `expectimax-v7-nn seed=${v7Jobs[i]!.seed}`);
         }
       } finally {
         await pool.close();

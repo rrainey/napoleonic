@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 
 const ALLOWED_PHASES = new Set([
+  "phase-07-neural-value-v7-rsi",
   "phase-06-counter-reply-v6-rsi",
   "phase-05b-v1.3-telnitz-rsi",
   "phase-05-joint-planning-rsi",

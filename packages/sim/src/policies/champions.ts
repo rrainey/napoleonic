@@ -265,6 +265,63 @@ export function createPhase05bAlliedChampion(): SimPolicy {
   );
 }
 
+/** Frozen Phase 06 Champions (evolved on austerlitz-v1.3) preserved as permanent archive benchmarks. */
+export const PHASE06_FRENCH_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 2.5977,
+  csBalanceWeight: 0.8981,
+  strainWeight: 0.8662,
+  objectiveWeight: 1.1769,
+  concentrationWeight: 2.7545,
+  elevationWeight: 1.1648,
+  terrainWeight: 0.6203,
+  operationalThrustWeight: 1.2799,
+  badOddsPenalty: 0.8284,
+  optionalCombatThreshold: 0.0803,
+  topKCombat: 8,
+  cordonWeight: 1.7729,
+  bridgeDefenseWeight: 1.3038,
+  cohesionProtectWeight: 1.566,
+  threatAvoidWeight: 1.5528,
+  retreatCutWeight: 0.6918,
+  flankGuardWeight: 0.6268,
+  combinedArmsGateWeight: 0.3648,
+  moveEvalWeight: 0.3423,
+  jointPlanWeight: 1.0759,
+  combatOrderWeight: 0.9323,
+  objGuardWeight: 1.6186,
+  counterReplyWeight: 0.9931,
+  voluntaryOddsWeight: 0.4243,
+  endgameTempoWeight: 0.8,
+};
+
+export const PHASE06_ALLIED_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 1.5895,
+  csBalanceWeight: 0.6402,
+  strainWeight: 0.8786,
+  objectiveWeight: 0.9521,
+  concentrationWeight: 1.4111,
+  elevationWeight: 1.1013,
+  terrainWeight: 0.5598,
+  operationalThrustWeight: 1.6172,
+  badOddsPenalty: 1.0729,
+  optionalCombatThreshold: 0.1443,
+  topKCombat: 8,
+  cordonWeight: 1.3068,
+  bridgeDefenseWeight: 1.3806,
+  cohesionProtectWeight: 0.6044,
+  threatAvoidWeight: 1.0475,
+  retreatCutWeight: 2.0563,
+  flankGuardWeight: 1.1691,
+  combinedArmsGateWeight: 0.1253,
+  moveEvalWeight: 0.3323,
+  jointPlanWeight: 1.1447,
+  combatOrderWeight: 1.009,
+  objGuardWeight: 1.1118,
+  counterReplyWeight: 0.8549,
+  voluntaryOddsWeight: 0.4322,
+  endgameTempoWeight: 0.7774,
+};
+
 export function createPromotedFrenchChampion(): SimPolicy {
   return createExpectimaxPolicy(
     PROMOTED_CHAMPIONS.french.id,

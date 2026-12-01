@@ -39,6 +39,7 @@ import type {
   Side,
 } from "@napoleonic/engine";
 import type { SimPolicy } from "../types";
+import { evalValueNet, extractValueNetFeatures } from "./value-net";
 
 export interface SearchEvalWeights {
   /** Weight on live engine Net VP (from side's perspective) */
@@ -91,6 +92,8 @@ export interface SearchEvalWeights {
   voluntaryOddsWeight?: number;
   /** Phase 06: Weight on dynamic turn-horizon / VP-margin tempo adaptation & 6-profile movement beam */
   endgameTempoWeight?: number;
+  /** Phase 07: Weight on learned 48->64->32->1 neural value network (trained on RTX 5090 CUDA) */
+  valueNetWeight?: number;
 }
 
 export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
@@ -648,6 +651,14 @@ export function evaluateBoardState(
       }
       score += (myGuardSafe - myDemor * 0.9) * lateFactor * 0.65 * endgameW;
     }
+  }
+
+  // Phase 07: Learned Residual Neural Value Network (48->64->32->1 MLP trained on RTX 5090 CUDA)
+  const valueNetW = w.valueNetWeight ?? 0;
+  if (valueNetW > 0) {
+    const feats = extractValueNetFeatures(state, index);
+    const nnVal = evalValueNet(feats);
+    score += nnVal * sign * 22.0 * valueNetW;
   }
 
   return score;

@@ -1,0 +1,63 @@
+{
+  "id": "al-p7b-g7-c23",
+  "weights": {
+    "vpWeight": 1.779,
+    "csBalanceWeight": 0.6483,
+    "strainWeight": 0.8344,
+    "objectiveWeight": 0.8348,
+    "concentrationWeight": 1.2955,
+    "elevationWeight": 1.2315,
+    "terrainWeight": 0.6202,
+    "operationalThrustWeight": 1.6172,
+    "badOddsPenalty": 1.0518,
+    "optionalCombatThreshold": 0.1491,
+    "topKCombat": 8,
+    "cordonWeight": 1.6051,
+    "bridgeDefenseWeight": 1.8444,
+    "cohesionProtectWeight": 0.6137,
+    "threatAvoidWeight": 0.9491,
+    "retreatCutWeight": 2.0563,
+    "flankGuardWeight": 1.2539,
+    "combinedArmsGateWeight": 0.1216,
+    "moveEvalWeight": 0.2546,
+    "jointPlanWeight": 1.1589,
+    "combatOrderWeight": 0.9846,
+    "objGuardWeight": 1.0525,
+    "counterReplyWeight": 0.6408,
+    "voluntaryOddsWeight": 0.4497,
+    "endgameTempoWeight": 0.7128,
+    "valueNetWeight": 0.6795
+  },
+  "unseen800": {
+    "vsP6Fr": {
+      "alWin": 0.42125,
+      "frWin": 0.5325,
+      "netVp": 5.7825,
+      "b": 177,
+      "c": 189,
+      "p": 0.5653053093708615
+    },
+    "vsP7Fr": {
+      "alWin": 0.43375,
+      "frWin": 0.51125,
+      "netVp": 3.14875
+    },
+    "vsP6Base": {
+      "alWin": 0.43625,
+      "frWin": 0.5275,
+      "netVp": 3.52625
+    },
+    "p7FrVsP6Al": {
+      "frWin": 0.64625,
+      "alWin": 0.3225,
+      "netVp": 20.90625,
+      "b": 246,
+      "c": 151,
+      "p": 0.0000023849685230526595
+    },
+    "vsTac": {
+      "alWin": 0.7675,
+      "netVp": -52.79
+    }
+  }
+}

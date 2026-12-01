@@ -25,6 +25,14 @@ const DEFAULT_DATA_PATH = path.join(
 );
 const DEFAULT_CPU_BIN = path.join(REPO_ROOT, "packages", "native-sim", "build", "austerlitz_sim");
 const DEFAULT_CUDA_BIN = path.join(REPO_ROOT, "packages", "native-sim", "build", "austerlitz_cuda");
+const DEFAULT_VALUE_NET_PATH = path.join(
+  REPO_ROOT,
+  "packages",
+  "sim",
+  "src",
+  "policies",
+  "value-net-v7.json"
+);
 
 export interface SimRunnerPool {
   readonly size: number;
@@ -70,10 +78,11 @@ export class NativeSimPool implements SimRunnerPool {
 
   constructor(
     threadCount?: number,
-    options?: { binaryPath?: string; dataPath?: string }
+    options?: { binaryPath?: string; dataPath?: string; valueNetPath?: string }
   ) {
     const binPath = options?.binaryPath ?? DEFAULT_CPU_BIN;
     const dataPath = options?.dataPath ?? DEFAULT_DATA_PATH;
+    const valueNetPath = options?.valueNetPath ?? DEFAULT_VALUE_NET_PATH;
     if (!existsSync(binPath)) {
       throw new Error(
         `Native C++ simulator binary not found at ${binPath}. Build it with: npm run build:native`
@@ -83,6 +92,8 @@ export class NativeSimPool implements SimRunnerPool {
     this.child = spawn(binPath, [
       "--data",
       dataPath,
+      "--value-net",
+      valueNetPath,
       "--threads",
       String(this.size),
       "--server",

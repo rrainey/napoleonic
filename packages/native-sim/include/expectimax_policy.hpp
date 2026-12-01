@@ -5,8 +5,12 @@
 #include <vector>
 
 #include "austerlitz_engine.hpp"
+#include "value_net.hpp"
 
 namespace nap {
+
+// Immutable read-only neural value network loaded once at startup (thread-safe across all workers)
+inline const ValueNetWeights* g_valueNet = nullptr;
 
 struct SearchEvalWeights {
   double vpWeight = 1.8784;
@@ -34,6 +38,7 @@ struct SearchEvalWeights {
   double counterReplyWeight = 0.0;
   double voluntaryOddsWeight = 0.0;
   double endgameTempoWeight = 0.0;
+  double valueNetWeight = 0.0;
 };
 
 struct CordonSignal {
@@ -514,6 +519,14 @@ inline double evaluateBoardState(
       score += (myGuardSafe - static_cast<double>(myDemor) * 0.9) * lateFactor * 0.65 *
                w.endgameTempoWeight;
     }
+  }
+
+  // Phase 07: Learned Residual Neural Value Network (48->64->32->1 MLP trained on RTX 5090!)
+  if (w.valueNetWeight > 0.0 && g_valueNet && g_valueNet->loaded) {
+    double feats[VN_IN];
+    extractValueNetFeatures(sc, st, feats);
+    double nnVal = evalValueNet(*g_valueNet, feats);
+    score += nnVal * sign * 22.0 * w.valueNetWeight;
   }
 
   return score;
