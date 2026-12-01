@@ -17,8 +17,9 @@ export interface CuratedReplayMeta {
 }
 
 const ALLOWED_PHASES: ReadonlyArray<{ dir: string; label: string }> = [
-  { dir: "phase-05-joint-planning-rsi", label: "Phase 05 (Expectimax v5)" },
-  { dir: "phase-04-v1.2-balanced-rsi", label: "Phase 04 (Expectimax v4)" },
+  { dir: "phase-05b-v1.3-telnitz-rsi", label: "Phase 05b (v1.3 · Expectimax v5)" },
+  { dir: "phase-05-joint-planning-rsi", label: "Phase 05 (v1.2 · Expectimax v5)" },
+  { dir: "phase-04-v1.2-balanced-rsi", label: "Phase 04 (v1.2 · Expectimax v4)" },
 ];
 
 const FRIENDLY_TITLES: Record<string, string> = {

@@ -33,36 +33,36 @@ const AI_POLICIES = [
 
 const CURATED_REPLAYS = [
   {
-    phase: "phase-05-joint-planning-rsi",
+    phase: "phase-05b-v1.3-telnitz-rsi",
     file: "best-french-decisive.json",
     title: "Best French Decisive",
-    badge: "+92 VP",
+    badge: "+98 VP",
     color: "blue",
-    desc: "Seed 70574 · Phase 05 Champions",
+    desc: "Seed 74592 · Phase 05b Champions (v1.3)",
   },
   {
-    phase: "phase-05-joint-planning-rsi",
+    phase: "phase-05b-v1.3-telnitz-rsi",
     file: "best-allied-strategic.json",
     title: "Best Allied Strategic",
-    badge: "−114 VP",
+    badge: "−107 VP",
     color: "red",
-    desc: "Seed 74592 · Phase 05 Champions",
+    desc: "Seed 76601 · Phase 05b Champions (v1.3)",
   },
   {
-    phase: "phase-05-joint-planning-rsi",
+    phase: "phase-05b-v1.3-telnitz-rsi",
     file: "strongest-southern-pocket.json",
-    title: "Southern Pocket Encirclement",
-    badge: "+62 VP · 6 CS",
+    title: "Southern Isolation & Decisive",
+    badge: "+60 VP · 2 Iso",
     color: "indigo",
-    desc: "Seed 73690 · Augezd LoC Cutoff",
+    desc: "Seed 73362 · Augezd LoC Pressure (v1.3)",
   },
   {
-    phase: "phase-05-joint-planning-rsi",
+    phase: "phase-05b-v1.3-telnitz-rsi",
     file: "closest-tactical-duel.json",
     title: "Closest Tactical Duel",
-    badge: "+6 VP Draw",
+    badge: "+5 VP Draw",
     color: "yellow",
-    desc: "Seed 70287 · Knife-Edge Contest",
+    desc: "Seed 70779 · Knife-Edge Contest (v1.3)",
   },
 ];
 
@@ -189,7 +189,7 @@ export default function HomePage() {
             <Group justify="space-between" align="center">
               <div>
                 <Text size="xs" tt="uppercase" fw={700} c="orange.8">
-                  Curated Battle Replays (Phase 05 · Expectimax v5)
+                  Curated Battle Replays (Phase 05b · austerlitz-v1.3)
                 </Text>
                 <Text size="xs" c="dimmed">
                   One-click launch into the turn-by-turn Replay &amp; Game Inspector with VP trajectory, ZOC, and LoC overlays.

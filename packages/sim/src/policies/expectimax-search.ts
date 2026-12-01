@@ -1562,10 +1562,15 @@ function rolloutMovementPlan(
     }
   }
 
-  // Order movable friendly units by role tier so artillery, anchors, heavy assault clusters,
-  // cavalry flankers, and Guard Reserve coordinate cleanly instead of blocking each other.
+  const isAlreadyMoved = (u: GameState["units"][number]): boolean =>
+    u.hasMoved && !(u.hex === u.phaseStartHex && u.mpSpent === 1);
+
+  // Order movable friendly units by role tier so freshly-entered reinforcements vacate
+  // entry hexes first (unblocking subsequent Turn 2/3 reinforcements), then artillery,
+  // anchors, heavy assault clusters, cavalry flankers, and Guard Reserve last.
   const unitRoleRank = (uid: string): number => {
     const u = sim.units.find((x) => x.id === uid)!;
+    if (u.hasMoved && u.hex === u.phaseStartHex && u.mpSpent === 1) return -1;
     const d = index.unitDefById.get(uid)!;
     const p = index.parentDefById.get(d.parentId)!;
     if (d.parentId === "fr_hold" || d.parentId === "fr_friant") return 0;
@@ -1588,7 +1593,7 @@ function rolloutMovementPlan(
 
   const movableIds = sim.units
     .filter((u) => {
-      if (u.eliminated || u.offMap || u.hex === null || u.hasMoved) return false;
+      if (u.eliminated || u.offMap || u.hex === null || isAlreadyMoved(u)) return false;
       const d = index.unitDefById.get(u.id)!;
       if (d.side !== side) return false;
       if (isUnitHeldByMorningFog(sim, u.id)) return false;
@@ -1619,7 +1624,7 @@ function rolloutMovementPlan(
 
   for (const uid of movableIds) {
     const u = sim.units.find((x) => x.id === uid);
-    if (!u || u.eliminated || u.offMap || u.hex === null || u.hasMoved) continue;
+    if (!u || u.eliminated || u.offMap || u.hex === null || isAlreadyMoved(u)) continue;
     const { costs } = computeReachableHexes(sim, u, index);
     if (costs.size === 0) continue;
 

@@ -638,9 +638,9 @@ function PlayContent() {
                     <Menu.Dropdown>
                       {curatedReplays.length > 0 && (
                         <>
-                          <Menu.Label>Phase 05 Curated Replays</Menu.Label>
+                          <Menu.Label>Phase 05b Replays (austerlitz-v1.3)</Menu.Label>
                           {curatedReplays
-                            .filter((r) => r.phase === "phase-05-joint-planning-rsi")
+                            .filter((r) => r.phase === "phase-05b-v1.3-telnitz-rsi")
                             .map((r) => (
                               <Menu.Item
                                 key={`${r.phase}/${r.file}`}
@@ -665,38 +665,6 @@ function PlayContent() {
                                 </Text>
                               </Menu.Item>
                             ))}
-                          {curatedReplays.some((r) => r.phase === "phase-04-v1.2-balanced-rsi") && (
-                            <>
-                              <Menu.Divider />
-                              <Menu.Label>Phase 04 Curated Replays</Menu.Label>
-                              {curatedReplays
-                                .filter((r) => r.phase === "phase-04-v1.2-balanced-rsi")
-                                .map((r) => (
-                                  <Menu.Item
-                                    key={`${r.phase}/${r.file}`}
-                                    onClick={() => void loadCuratedReplay(r.phase, r.file, r.title)}
-                                  >
-                                    <Group justify="space-between" gap={6} wrap="nowrap">
-                                      <Text size="xs" fw={600} truncate>
-                                        {r.title}
-                                      </Text>
-                                      {r.netVp !== null && (
-                                        <Badge
-                                          size="xs"
-                                          color={r.netVp >= 10 ? "blue" : r.netVp >= 1 ? "yellow" : "red"}
-                                          variant="light"
-                                        >
-                                          {r.netVp >= 0 ? `+${r.netVp}` : r.netVp} VP
-                                        </Badge>
-                                      )}
-                                    </Group>
-                                    <Text size="10px" c="dimmed">
-                                      Seed {r.seed} · {r.actionCount} actions
-                                    </Text>
-                                  </Menu.Item>
-                                ))}
-                            </>
-                          )}
                           <Menu.Divider />
                         </>
                       )}
