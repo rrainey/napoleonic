@@ -182,6 +182,35 @@ describe("Native C++20 & CUDA Parity vs Canonical TypeScript Engine", () => {
           );
           assertMatchExact(champNative[i]!, ts, `expectimax-v5-promoted seed=${champJobs[i]!.seed}`);
         }
+
+        // Phase 06 expectimax-v6 (all 3 new v6 weights enabled: counterReply, voluntaryOdds, endgameTempo)
+        const v6FrW = {
+          ...promoted.french.weights,
+          counterReplyWeight: 1.0,
+          voluntaryOddsWeight: 1.0,
+          endgameTempoWeight: 1.0,
+        };
+        const v6AlW = {
+          ...promoted.allied.weights,
+          counterReplyWeight: 1.0,
+          voluntaryOddsWeight: 1.0,
+          endgameTempoWeight: 1.0,
+        };
+        const v6Jobs: ParallelGameJob[] = [1000, 1034, 1068, 1102].map((seed) => ({
+          seed,
+          french: { kind: "expectimax", id: "v6-fr", name: "v6-fr", weights: v6FrW },
+          allied: { kind: "expectimax", id: "v6-al", name: "v6-al", weights: v6AlW },
+        }));
+        const v6Native = await pool.runJobs(v6Jobs);
+        for (let i = 0; i < v6Jobs.length; i++) {
+          const ts = playGame(
+            createExpectimaxPolicy("v6-fr", "v6-fr", v6FrW),
+            createExpectimaxPolicy("v6-al", "v6-al", v6AlW),
+            v6Jobs[i]!.seed,
+            index
+          );
+          assertMatchExact(v6Native[i]!, ts, `expectimax-v6 seed=${v6Jobs[i]!.seed}`);
+        }
       } finally {
         await pool.close();
       }

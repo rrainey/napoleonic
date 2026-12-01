@@ -198,6 +198,73 @@ export function createPhase04AlliedChampion(): SimPolicy {
   );
 }
 
+/** Frozen Phase 05b Champions (evolved on austerlitz-v1.3) preserved as permanent archive benchmarks. */
+export const PHASE05B_FRENCH_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 2.2243,
+  csBalanceWeight: 0.766,
+  strainWeight: 0.743,
+  objectiveWeight: 1.0841,
+  concentrationWeight: 1.8817,
+  elevationWeight: 1.081,
+  terrainWeight: 0.6453,
+  operationalThrustWeight: 1.3307,
+  badOddsPenalty: 1.144,
+  optionalCombatThreshold: 0.125,
+  topKCombat: 8,
+  cordonWeight: 1.5518,
+  bridgeDefenseWeight: 1.4803,
+  cohesionProtectWeight: 1.1194,
+  threatAvoidWeight: 1.6183,
+  retreatCutWeight: 0.9022,
+  flankGuardWeight: 0.8526,
+  combinedArmsGateWeight: 0.3287,
+  moveEvalWeight: 0.4217,
+  jointPlanWeight: 0.7536,
+  combatOrderWeight: 0.9323,
+  objGuardWeight: 1.365,
+};
+
+export const PHASE05B_ALLIED_WEIGHTS: SearchEvalWeights = {
+  vpWeight: 1.5105,
+  csBalanceWeight: 0.6928,
+  strainWeight: 0.7552,
+  objectiveWeight: 0.9521,
+  concentrationWeight: 1.3345,
+  elevationWeight: 1.1013,
+  terrainWeight: 0.6407,
+  operationalThrustWeight: 1.9539,
+  badOddsPenalty: 1.7315,
+  optionalCombatThreshold: 0.1258,
+  topKCombat: 8,
+  cordonWeight: 1.7213,
+  bridgeDefenseWeight: 1.0725,
+  cohesionProtectWeight: 0.6743,
+  threatAvoidWeight: 1.0475,
+  retreatCutWeight: 2.3275,
+  flankGuardWeight: 0.906,
+  combinedArmsGateWeight: 0.1377,
+  moveEvalWeight: 0.355,
+  jointPlanWeight: 1.0431,
+  combatOrderWeight: 1.1259,
+  objGuardWeight: 1.0973,
+};
+
+export function createPhase05bFrenchChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    "fr-p5b-g5-c13",
+    "Phase 05b FR Champion (fr-p5b-g5-c13)",
+    PHASE05B_FRENCH_WEIGHTS
+  );
+}
+
+export function createPhase05bAlliedChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    "al-p5b-g6-c2",
+    "Phase 05b AL Champion (al-p5b-g6-c2)",
+    PHASE05B_ALLIED_WEIGHTS
+  );
+}
+
 export function createPromotedFrenchChampion(): SimPolicy {
   return createExpectimaxPolicy(
     PROMOTED_CHAMPIONS.french.id,

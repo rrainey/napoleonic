@@ -17,12 +17,18 @@ export interface CuratedReplayMeta {
 }
 
 const ALLOWED_PHASES: ReadonlyArray<{ dir: string; label: string }> = [
+  { dir: "phase-06-counter-reply-v6-rsi", label: "Phase 06 (v1.3 · Expectimax v6)" },
   { dir: "phase-05b-v1.3-telnitz-rsi", label: "Phase 05b (v1.3 · Expectimax v5)" },
   { dir: "phase-05-joint-planning-rsi", label: "Phase 05 (v1.2 · Expectimax v5)" },
   { dir: "phase-04-v1.2-balanced-rsi", label: "Phase 04 (v1.2 · Expectimax v4)" },
 ];
 
 const FRIENDLY_TITLES: Record<string, string> = {
+  "replay-french-decisive.json": "French Decisive Victory",
+  "replay-french-tactical.json": "French Tactical Victory",
+  "replay-allied-strategic.json": "Allied Strategic Victory",
+  "replay-draw.json": "Hard-Fought Draw",
+  "replay-close-finish.json": "Close Finish Duel",
   "best-french-decisive.json": "Best French Decisive",
   "best-allied-strategic.json": "Best Allied Strategic",
   "strongest-southern-pocket.json": "Strongest Southern Pocket",

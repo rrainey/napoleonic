@@ -20,6 +20,8 @@ import {
   PHASE03_FRENCH_WEIGHTS,
   PHASE04_ALLIED_WEIGHTS,
   PHASE04_FRENCH_WEIGHTS,
+  PHASE05B_ALLIED_WEIGHTS,
+  PHASE05B_FRENCH_WEIGHTS,
   createExpectimaxPolicy,
   createGreedyEvPolicy,
   createTacticalPolicy,
@@ -87,6 +89,9 @@ const MUTABLE_KEYS: ReadonlyArray<keyof SearchEvalWeights> = [
   "jointPlanWeight",
   "combatOrderWeight",
   "objGuardWeight",
+  "counterReplyWeight",
+  "voluntaryOddsWeight",
+  "endgameTempoWeight",
 ];
 
 /** Blend crossover between two elite SearchEvalWeights vectors. */
@@ -554,6 +559,12 @@ export async function runParallelArchiveEvolutionAsync(
             id: side === "french" ? "al-p4-g1-c12" : "fr-p4-gen0-expectimax-v4",
             name: side === "french" ? "Phase 04 AL Champion" : "Phase 04 FR Champion",
             weights: side === "french" ? PHASE04_ALLIED_WEIGHTS : PHASE04_FRENCH_WEIGHTS,
+          },
+          {
+            kind: "expectimax",
+            id: side === "french" ? "al-p5b-g6-c2" : "fr-p5b-g5-c13",
+            name: side === "french" ? "Phase 05b AL Champion" : "Phase 05b FR Champion",
+            weights: side === "french" ? PHASE05B_ALLIED_WEIGHTS : PHASE05B_FRENCH_WEIGHTS,
           },
           ...extraOpp,
           ...oppArchive.map(

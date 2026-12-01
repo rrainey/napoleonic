@@ -24,7 +24,7 @@ import { AUSTERLITZ_PACK } from "@napoleonic/engine";
 type PlayMode = "human_human" | "human_french" | "human_allied" | "ai_ai";
 
 const AI_POLICIES = [
-  { value: "promoted-champion", label: "Phase 05 RSI Champion (Expectimax v5)" },
+  { value: "promoted-champion", label: "Phase 06 RSI Champion (Expectimax v6)" },
   { value: "expectimax-v5", label: "Expectimax v5 (Default Joint-Planning Search)" },
   { value: "tactical-v0", label: "Tactical v0 (Phase 00 Baseline)" },
   { value: "greedy-ev", label: "Greedy EV (1-ply Combat)" },
@@ -33,36 +33,36 @@ const AI_POLICIES = [
 
 const CURATED_REPLAYS = [
   {
-    phase: "phase-05b-v1.3-telnitz-rsi",
-    file: "best-french-decisive.json",
-    title: "Best French Decisive",
-    badge: "+98 VP",
+    phase: "phase-06-counter-reply-v6-rsi",
+    file: "replay-french-decisive.json",
+    title: "French Decisive Victory",
+    badge: "+45 VP",
     color: "blue",
-    desc: "Seed 74592 · Phase 05b Champions (v1.3)",
+    desc: "Seed 91602 · Phase 06 Champions (v1.3)",
   },
   {
-    phase: "phase-05b-v1.3-telnitz-rsi",
-    file: "best-allied-strategic.json",
-    title: "Best Allied Strategic",
-    badge: "−107 VP",
+    phase: "phase-06-counter-reply-v6-rsi",
+    file: "replay-allied-strategic.json",
+    title: "Allied Strategic Victory",
+    badge: "−33 VP",
     color: "red",
-    desc: "Seed 76601 · Phase 05b Champions (v1.3)",
+    desc: "Seed 91129 · Phase 06 Champions (v1.3)",
   },
   {
-    phase: "phase-05b-v1.3-telnitz-rsi",
-    file: "strongest-southern-pocket.json",
-    title: "Southern Isolation & Decisive",
-    badge: "+60 VP · 2 Iso",
+    phase: "phase-06-counter-reply-v6-rsi",
+    file: "replay-french-tactical.json",
+    title: "French Tactical Duel",
+    badge: "+43 VP",
     color: "indigo",
-    desc: "Seed 73362 · Augezd LoC Pressure (v1.3)",
+    desc: "Seed 91086 · Phase 06 Champions (v1.3)",
   },
   {
-    phase: "phase-05b-v1.3-telnitz-rsi",
-    file: "closest-tactical-duel.json",
-    title: "Closest Tactical Duel",
-    badge: "+5 VP Draw",
+    phase: "phase-06-counter-reply-v6-rsi",
+    file: "replay-draw.json",
+    title: "Knife-Edge Draw",
+    badge: "+1 VP Draw",
     color: "yellow",
-    desc: "Seed 70779 · Knife-Edge Contest (v1.3)",
+    desc: "Seed 91516 · Phase 06 Champions (v1.3)",
   },
 ];
 

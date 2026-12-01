@@ -112,6 +112,9 @@ static SearchEvalWeights parseSearchWeights(const JsonValue& w) {
   out.jointPlanWeight = w.getNum("jointPlanWeight", 0.0);
   out.combatOrderWeight = w.getNum("combatOrderWeight", 0.0);
   out.objGuardWeight = w.getNum("objGuardWeight", 0.0);
+  out.counterReplyWeight = w.getNum("counterReplyWeight", 0.0);
+  out.voluntaryOddsWeight = w.getNum("voluntaryOddsWeight", 0.0);
+  out.endgameTempoWeight = w.getNum("endgameTempoWeight", 0.0);
   return out;
 }
 

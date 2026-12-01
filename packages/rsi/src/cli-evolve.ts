@@ -100,6 +100,7 @@ async function main(): Promise<void> {
   const warmStartPath = parseStrArg("--warm-start", "");
   const outSubfile = parseStrArg("--results-file", "results.json");
   const engineArg = parseStrArg("--engine", "auto") as "auto" | "native" | "js";
+  const initV6 = process.argv.includes("--init-v6");
   const skipPromote = process.argv.includes("--no-promote");
 
   const index = getAusterlitzIndex();
@@ -131,13 +132,16 @@ async function main(): Promise<void> {
     };
     const frGate = prev.frenchChampion.weights.combinedArmsGateWeight ?? 0;
     const alGate = prev.alliedChampion.weights.combinedArmsGateWeight ?? 0;
+    const v6Init = initV6
+      ? { counterReplyWeight: 0.9, voluntaryOddsWeight: 0.5, endgameTempoWeight: 0.8 }
+      : {};
     initialFrenchChampion = {
       ...prev.frenchChampion,
-      weights: { ...prev.frenchChampion.weights, combinedArmsGateWeight: frGate },
+      weights: { ...prev.frenchChampion.weights, combinedArmsGateWeight: frGate, ...v6Init },
     };
     initialAlliedChampion = {
       ...prev.alliedChampion,
-      weights: { ...prev.alliedChampion.weights, combinedArmsGateWeight: alGate },
+      weights: { ...prev.alliedChampion.weights, combinedArmsGateWeight: alGate, ...v6Init },
     };
     extraFrozenFrench.push({
       kind: "expectimax",

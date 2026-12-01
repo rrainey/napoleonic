@@ -1,0 +1,52 @@
+{
+  "id": "al-p6b-g4-c7",
+  "weights": {
+    "vpWeight": 1.5895,
+    "csBalanceWeight": 0.6402,
+    "strainWeight": 0.8786,
+    "objectiveWeight": 0.9521,
+    "concentrationWeight": 1.4111,
+    "elevationWeight": 1.1013,
+    "terrainWeight": 0.5598,
+    "operationalThrustWeight": 1.6172,
+    "badOddsPenalty": 1.0729,
+    "optionalCombatThreshold": 0.1443,
+    "topKCombat": 8,
+    "cordonWeight": 1.3068,
+    "bridgeDefenseWeight": 1.3806,
+    "cohesionProtectWeight": 0.6044,
+    "threatAvoidWeight": 1.0475,
+    "retreatCutWeight": 2.0563,
+    "flankGuardWeight": 1.1691,
+    "combinedArmsGateWeight": 0.1253,
+    "moveEvalWeight": 0.3323,
+    "jointPlanWeight": 1.1447,
+    "combatOrderWeight": 1.009,
+    "objGuardWeight": 1.1118,
+    "counterReplyWeight": 0.8549,
+    "voluntaryOddsWeight": 0.4322,
+    "endgameTempoWeight": 0.7774
+  },
+  "holdoutWinRate": 0.5390625,
+  "holdoutMeanNetVp": -12.38671875,
+  "unseen400": {
+    "vsP5bFr": {
+      "alliedWinRate": 0.505,
+      "frenchWinRate": 0.45,
+      "meanNetVp": -7.345
+    },
+    "vsP6Fr": {
+      "alliedWinRate": 0.4875,
+      "frenchWinRate": 0.48,
+      "meanNetVp": 0.9275
+    },
+    "vsGreedy": {
+      "alliedWinRate": 0.99,
+      "meanNetVp": -51.0825
+    },
+    "vsTactical": {
+      "alliedWinRate": 0.8,
+      "meanNetVp": -53.795
+    }
+  }
+}

@@ -31,6 +31,9 @@ struct SearchEvalWeights {
   double jointPlanWeight = 0.0;
   double combatOrderWeight = 0.0;
   double objGuardWeight = 0.0;
+  double counterReplyWeight = 0.0;
+  double voluntaryOddsWeight = 0.0;
+  double endgameTempoWeight = 0.0;
 };
 
 struct CordonSignal {
@@ -391,6 +394,128 @@ inline double evaluateBoardState(
     }
   }
 
+  // Phase 06: 2-ply Opponent Counterattack & No-Retreat-Trap Exposure
+  if (w.counterReplyWeight > 0.0) {
+    auto computeSideCounterPenalty = [&](uint8_t defSide) -> double {
+      uint8_t attSide = otherSide(defSide);
+      Bitset1088 attZoc, defZoc, occAll;
+      computeZocSet(sc, st, attSide, attZoc);
+      computeZocSet(sc, st, defSide, defZoc);
+      occAll.clear();
+      uint8_t attUnits[MAX_UNITS], defUnits[MAX_UNITS];
+      int attCnt = 0, defCnt = 0;
+      for (int i = 0; i < sc.numUnits; ++i) {
+        if (!isUnitOnMap(st.units[i])) continue;
+        occAll.set(st.units[i].hex);
+        if (sc.units[i].side == attSide) attUnits[attCnt++] = static_cast<uint8_t>(i);
+        else defUnits[defCnt++] = static_cast<uint8_t>(i);
+      }
+
+      double totalPen = 0.0;
+      for (int fi = 0; fi < defCnt; ++fi) {
+        int fid = defUnits[fi];
+        int fh = st.units[fid].hex;
+        const UnitDef& fDef = sc.units[fid];
+        const ParentDef& pDef = sc.parents[fDef.parentIdx];
+        const ParentState& pSt = st.parents[fDef.parentIdx];
+
+        double top1 = 0.0, top2 = 0.0, top3 = 0.0, artyIn = 0.0;
+        for (int ei = 0; ei < attCnt; ++ei) {
+          int eid = attUnits[ei];
+          int eh = st.units[eid].hex;
+          const UnitDef& eDef = sc.units[eid];
+          if (eDef.type == UTYPE_ARTILLERY) {
+            if (!defZoc.test(eh) && sc.artyCanBombard[eh].test(fh)) {
+              artyIn += eDef.combatStrength;
+            }
+            continue;
+          }
+          double eff = 0.0;
+          if (areInContact(sc, eh, fh)) {
+            eff = eDef.combatStrength;
+          } else if (!defZoc.test(eh)) {
+            int d = hexDistance(sc, eh, fh);
+            if (d == 2) eff = eDef.combatStrength * 0.72;
+            else if (d == 3 && eDef.movementAllowance >= 4) eff = eDef.combatStrength * 0.45;
+          }
+          if (eff > top1) {
+            top3 = top2;
+            top2 = top1;
+            top1 = eff;
+          } else if (eff > top2) {
+            top3 = top2;
+            top2 = eff;
+          } else if (eff > top3) {
+            top3 = eff;
+          }
+        }
+
+        double incoming = top1 + top2 + top3 + artyIn;
+        if (incoming <= 0.0) continue;
+
+        double myDef = fDef.combatStrength * (isDefenseDoubled(sc, fh) ? 2.0 : 1.0);
+        double ratio = incoming / (myDef > 1.0 ? myDef : 1.0);
+        if (ratio < 2.0) continue;
+
+        uint8_t cFlag = (fDef.type == UTYPE_ARTILLERY) ? EFLAG_CROSS_ARTY : EFLAG_CROSS_INFCAV;
+        int safeRetreats = 0;
+        int n = sc.numNeighbors[fh];
+        for (int k = 0; k < n; ++k) {
+          if (!(sc.edgeFlags[fh][k] & cFlag)) continue;
+          int nb = sc.neighbors[fh][k];
+          if (occAll.test(nb) || attZoc.test(nb)) continue;
+          safeRetreats++;
+        }
+
+        double baseRisk = (ratio >= 4.0) ? 2.4 : (ratio >= 3.0 ? 1.65 : 0.75);
+        if (safeRetreats == 0) baseRisk += 1.15;
+        if (pSt.flags & PFLAG_DEMORALIZED) baseRisk *= 1.3;
+
+        double tierMult = pDef.isGuard ? 2.15 : (pDef.demoralizeVp / 6.0);
+        double nearBreakMult =
+            (!(pSt.flags & PFLAG_DEMORALIZED) &&
+             pSt.strain + fDef.combatStrength >= pDef.cohesionThreshold)
+                ? 1.7
+                : 1.0;
+        double fragileMult = (fDef.combatStrength <= 2) ? 1.25 : 1.0;
+        double objDamp = (sc.hexFlags[fh] & HFLAG_OBJECTIVE_TAG) ? 0.55 : 1.0;
+
+        totalPen += baseRisk * tierMult * nearBreakMult * fragileMult * objDamp;
+      }
+      return totalPen;
+    };
+
+    double frCounterPen = computeSideCounterPenalty(SIDE_FRENCH);
+    double alCounterPen = computeSideCounterPenalty(SIDE_ALLIED);
+    score += (alCounterPen - frCounterPen) * sign * 0.16 * w.counterReplyWeight;
+  }
+
+  // Phase 06: Dynamic Turn-Horizon & VP-Margin Endgame Tempo
+  if (w.endgameTempoWeight > 0.0 && st.turn >= 6) {
+    double lateFactor = static_cast<double>(st.turn - 5) / 5.0;
+    double tacGrad = std::tanh(static_cast<double>(vc.netVp - 10) / 8.0) * 3.2;
+    double decGrad = std::tanh(static_cast<double>(vc.netVp - 20) / 8.0) * 2.4;
+    double drawGrad = std::tanh(static_cast<double>(vc.netVp - 1) / 6.0) * 2.0;
+    score += (tacGrad + decGrad + drawGrad) * sign * lateFactor * w.endgameTempoWeight;
+
+    double myLead = static_cast<double>(vc.netVp) * sign;
+    if (myLead >= 10.0) {
+      double myGuardSafe = 0.0;
+      int myDemor = 0;
+      for (int pid = 0; pid < sc.numParents; ++pid) {
+        const ParentDef& pd = sc.parents[pid];
+        if (pd.side != side) continue;
+        const ParentState& ps = st.parents[pid];
+        if (ps.flags & PFLAG_DEMORALIZED) myDemor++;
+        if (pd.isGuard && !(ps.flags & PFLAG_SHATTERED)) {
+          myGuardSafe += (ps.flags & PFLAG_DEMORALIZED) ? 1.0 : 3.5;
+        }
+      }
+      score += (myGuardSafe - static_cast<double>(myDemor) * 0.9) * lateFactor * 0.65 *
+               w.endgameTempoWeight;
+    }
+  }
+
   return score;
 }
 
@@ -517,9 +642,54 @@ inline void settlePendingCombatInClone(
   }
 }
 
+inline double bestFollowUpCombatSwing(
+    const ScenarioData& sc, const GameState& st, uint8_t side) {
+  uint8_t enemy = otherSide(side);
+  uint8_t availAtt[MAX_UNITS], availDef[MAX_UNITS];
+  int attCnt = 0, defCnt = 0;
+  for (int i = 0; i < sc.numUnits; ++i) {
+    if (!isUnitOnMap(st.units[i])) continue;
+    if (sc.units[i].side == side) {
+      if (!(st.units[i].flags & UFLAG_HAS_ATTACKED)) availAtt[attCnt++] = static_cast<uint8_t>(i);
+    } else {
+      if (!st.attackedDefMask.test(i)) availDef[defCnt++] = static_cast<uint8_t>(i);
+    }
+  }
+  if (attCnt == 0 || defCnt == 0) return 0.0;
+
+  Bitset1088 enemyZoc;
+  computeZocSet(sc, st, enemy, enemyZoc);
+  double bestSwing = 0.0;
+
+  for (int di = 0; di < defCnt; ++di) {
+    uint8_t did = availDef[di];
+    int dh = st.units[did].hex;
+    uint8_t adjIds[8], bombIds[8];
+    int adjCnt = 0, bombCnt = 0;
+    for (int ai = 0; ai < attCnt; ++ai) {
+      uint8_t aid = availAtt[ai];
+      int ah = st.units[aid].hex;
+      if (areInContact(sc, ah, dh)) {
+        if (adjCnt < 8) adjIds[adjCnt++] = aid;
+      } else if (sc.units[aid].type == UTYPE_ARTILLERY &&
+                 canArtilleryBombardHex(sc, ah, dh, enemyZoc)) {
+        if (bombCnt < 8) bombIds[bombCnt++] = aid;
+      }
+    }
+    if (adjCnt == 0 && bombCnt == 0) continue;
+    uint8_t dArr[1] = {did};
+    AttackPreview p = previewAttack(sc, st, adjIds, adjCnt, bombIds, bombCnt, dArr, 1, 0);
+    if (!p.legal) continue;
+    double sw = p.expectedDefenderLoss - p.expectedAttackerLoss * 1.15;
+    if (adjCnt == 0) sw += 0.35;
+    if (sw > bestSwing) bestSwing = sw;
+  }
+  return bestSwing;
+}
+
 inline double expectimaxAttackValue(
     const ScenarioData& sc, const GameState& st, const Action& act,
-    uint8_t side, const SearchEvalWeights& w) {
+    uint8_t side, const SearchEvalWeights& w, bool includeFollowUp = false) {
   AttackPreview prev = previewAttack(sc, st, act.attIds, act.attCount,
                                      act.bombIds, act.bombCount,
                                      act.defIds, act.defCount, act.reduceOddsSteps);
@@ -555,7 +725,11 @@ inline double expectimaxAttackValue(
     clone.rngState = fixedSeeds[sampleDie[u]];
     applyActionMutating(sc, clone, act);
     settlePendingCombatInClone(sc, clone, w);
-    ev += (static_cast<double>(counts[u]) / 6.0) * evaluateBoardState(sc, clone, side, w);
+    double val = evaluateBoardState(sc, clone, side, w);
+    if (includeFollowUp && w.voluntaryOddsWeight > 0.0) {
+      val += bestFollowUpCombatSwing(sc, clone, side) * 0.22 * w.voluntaryOddsWeight;
+    }
+    ev += (static_cast<double>(counts[u]) / 6.0) * val;
   }
 
   if (prev.finalColumn <= 2) ev -= w.badOddsPenalty * 2.0;
@@ -1365,7 +1539,14 @@ inline bool isAlreadyMovedV5(const UnitState& u) {
   return (u.flags & UFLAG_HAS_MOVED) && !(u.hex == u.phaseStartHex && u.mpSpent == 1);
 }
 
-enum PlanProfileKind { PROF_BALANCED = 0, PROF_ASSAULT = 1, PROF_CAUTION = 2, PROF_CORDON = 3 };
+enum PlanProfileKind {
+  PROF_BALANCED = 0,
+  PROF_ASSAULT = 1,
+  PROF_CAUTION = 2,
+  PROF_CORDON = 3,
+  PROF_PRESERVE = 4,
+  PROF_FLANK = 5
+};
 
 struct MovePlan {
   Action actions[MAX_UNITS];
@@ -1404,6 +1585,20 @@ inline void rolloutMovementPlan(
       pw.objectiveWeight = baseW.objectiveWeight * 1.35;
       pw.retreatCutWeight = (baseW.retreatCutWeight > 0.0 ? baseW.retreatCutWeight : 1.0) * 1.4;
     }
+  } else if (profile == PROF_PRESERVE) {
+    pw.threatAvoidWeight = (baseW.threatAvoidWeight > 0.0 ? baseW.threatAvoidWeight : 1.0) * 1.85;
+    pw.cohesionProtectWeight =
+        (baseW.cohesionProtectWeight > 0.0 ? baseW.cohesionProtectWeight : 1.0) * 1.75;
+    pw.objGuardWeight = (baseW.objGuardWeight > 0.0 ? baseW.objGuardWeight : 1.0) * 1.65;
+    double g = (baseW.combinedArmsGateWeight > 0.0 ? baseW.combinedArmsGateWeight : 0.35) * 1.8;
+    pw.combinedArmsGateWeight = g > 0.55 ? g : 0.55;
+    pw.badOddsPenalty = baseW.badOddsPenalty * 1.5;
+    pw.concentrationWeight = baseW.concentrationWeight * 0.85;
+  } else if (profile == PROF_FLANK) {
+    pw.retreatCutWeight = (baseW.retreatCutWeight > 0.0 ? baseW.retreatCutWeight : 1.0) * 1.7;
+    pw.concentrationWeight = baseW.concentrationWeight * 1.45;
+    pw.operationalThrustWeight = baseW.operationalThrustWeight * 1.4;
+    pw.elevationWeight = baseW.elevationWeight * 1.25;
   }
 
   auto unitRoleRank = [&](int uid) -> int {
@@ -1417,7 +1612,7 @@ inline void rolloutMovementPlan(
                        u.hex == sc.objHex[OBJ_PRATZEN_SUMMIT])) {
       return 0;
     }
-    if (profile == PROF_CORDON && d.type == UTYPE_CAVALRY) return 1;
+    if ((profile == PROF_CORDON || profile == PROF_FLANK) && d.type == UTYPE_CAVALRY) return 1;
     if (d.type == UTYPE_ARTILLERY) return profile == PROF_ASSAULT ? 3 : 1;
     if (p.isGuard) return 5;
     if (d.type == UTYPE_INFANTRY && d.combatStrength >= 5) return 2;
@@ -1535,8 +1730,10 @@ inline void planMovementPhase(
     const ScenarioData& sc, const GameState& st, uint8_t side,
     const SearchEvalWeights& w, const EnemyThreatMap* threatMap,
     Action outActions[MAX_UNITS], int& outCount) {
-  static constexpr PlanProfileKind PROFILES[4] = {
-      PROF_BALANCED, PROF_ASSAULT, PROF_CAUTION, PROF_CORDON};
+  static constexpr PlanProfileKind PROFILES[6] = {
+      PROF_BALANCED, PROF_ASSAULT, PROF_CAUTION, PROF_CORDON, PROF_PRESERVE, PROF_FLANK};
+  bool useV6Beam = (w.endgameTempoWeight > 0.0);
+  int numProfiles = useV6Beam ? 6 : 4;
 
   double bestScore = -1e30;
   PlanProfileKind bestProfile = PROF_BALANCED;
@@ -1545,7 +1742,7 @@ inline void planMovementPhase(
   outCount = 0;
 
   MovePlan plan;
-  for (int p = 0; p < 4; ++p) {
+  for (int p = 0; p < numProfiles; ++p) {
     rolloutMovementPlan(sc, st, side, PROFILES[p], w, threatMap, nullptr, plan);
     PostMoveEvalResult ev = evaluatePostMovementWithCombat(sc, plan.endState, side, w, threatMap);
     if (ev.totalScore > bestScore) {
@@ -1560,7 +1757,8 @@ inline void planMovementPhase(
 
   UnitMask acceptedAvoid;
   acceptedAvoid.clear();
-  int refineLimit = bestFlaggedCnt < 4 ? bestFlaggedCnt : 4;
+  int maxRef = useV6Beam ? 6 : 4;
+  int refineLimit = bestFlaggedCnt < maxRef ? bestFlaggedCnt : maxRef;
   for (int i = 0; i < refineLimit; ++i) {
     UnitMask trialAvoid = acceptedAvoid;
     trialAvoid.set(bestFlagged[i]);
@@ -1903,26 +2101,46 @@ inline Action chooseExpectimaxAction(
 
   std::stable_sort(cands.begin(), cands.end(),
                    [](const AttCand& a, const AttCand& b) { return a.quickEv > b.quickEv; });
-  int minK = (w.combatOrderWeight > 0.0) ? 8 : 4;
+  int minK = (w.voluntaryOddsWeight > 0.0) ? 10 : ((w.combatOrderWeight > 0.0) ? 8 : 4);
   int topK = static_cast<int>(std::llround(w.topKCombat));
   if (topK < minK) topK = minK;
   if (topK > static_cast<int>(cands.size())) topK = static_cast<int>(cands.size());
 
-  int bestLegalIdx = cands[0].legalIdx;
+  Action bestAct = legal[cands[0].legalIdx];
   double bestVal = -1e30;
   double bestRawVal = -1e30;
   for (int i = 0; i < topK; ++i) {
-    double rawEv = expectimaxAttackValue(sc, st, legal[cands[i].legalIdx], side, w);
+    const Action& candAct = legal[cands[i].legalIdx];
+    bool useFollowUp = (w.voluntaryOddsWeight > 0.0 && i < 4);
+    double rawEv = expectimaxAttackValue(sc, st, candAct, side, w, useFollowUp);
     double totEv = rawEv + cands[i].orderSynergy;
     if (totEv > bestVal) {
       bestVal = totEv;
       bestRawVal = rawEv;
-      bestLegalIdx = cands[i].legalIdx;
+      bestAct = candAct;
+    }
+
+    // Phase 06: SPI Voluntary Odds Reduction (3-1 -> 2-1 Exchange Avoidance)
+    if (w.voluntaryOddsWeight > 0.0 && candAct.attCount > 0 && i < 6) {
+      AttackPreview pCheck = previewAttack(sc, st, candAct.attIds, candAct.attCount,
+                                           candAct.bombIds, candAct.bombCount,
+                                           candAct.defIds, candAct.defCount, 0);
+      if (pCheck.legal && pCheck.finalColumn == 6 && pCheck.baseColumn != 0) {
+        Action reducedAct = candAct;
+        reducedAct.reduceOddsSteps = 1;
+        double redRawEv = expectimaxAttackValue(sc, st, reducedAct, side, w, useFollowUp);
+        double redTotEv = redRawEv + cands[i].orderSynergy;
+        if (redTotEv > bestVal) {
+          bestVal = redTotEv;
+          bestRawVal = redRawEv;
+          bestAct = reducedAct;
+        }
+      }
     }
   }
 
   if (!canEnd || bestRawVal >= baseValue + w.optionalCombatThreshold) {
-    return legal[bestLegalIdx];
+    return bestAct;
   }
   Action endC{};
   endC.type = ACT_END_COMBAT;

@@ -1,0 +1,427 @@
+{
+  "phase": "phase-06-counter-reply-v6-rsi",
+  "rulesPackVersion": "austerlitz-v1.3",
+  "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+  "updatedAt": "2026-12-01T02:10:19.364Z",
+  "frenchChampion": {
+    "id": "fr-p6-g10-c10",
+    "side": "french",
+    "generation": 10,
+    "parentId": "fr-p6-g9-c22",
+    "rulesPackVersion": "austerlitz-v1.3",
+    "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+    "weights": {
+      "vpWeight": 2.5977,
+      "csBalanceWeight": 0.8981,
+      "strainWeight": 0.8662,
+      "objectiveWeight": 1.1769,
+      "concentrationWeight": 2.7545,
+      "elevationWeight": 1.1648,
+      "terrainWeight": 0.6203,
+      "operationalThrustWeight": 1.2799,
+      "badOddsPenalty": 0.8284,
+      "optionalCombatThreshold": 0.0803,
+      "topKCombat": 8,
+      "cordonWeight": 1.7729,
+      "bridgeDefenseWeight": 1.3038,
+      "cohesionProtectWeight": 1.566,
+      "threatAvoidWeight": 1.5528,
+      "retreatCutWeight": 0.6918,
+      "flankGuardWeight": 0.6268,
+      "combinedArmsGateWeight": 0.3648,
+      "moveEvalWeight": 0.3423,
+      "jointPlanWeight": 1.0759,
+      "combatOrderWeight": 0.9323,
+      "objGuardWeight": 1.6186,
+      "counterReplyWeight": 0.9931,
+      "voluntaryOddsWeight": 0.4243,
+      "endgameTempoWeight": 0.8
+    },
+    "archiveScore": 0.8062082142330699,
+    "meanNetVp": 30.15625,
+    "winRate": 0.6875
+  },
+  "alliedChampion": {
+    "id": "al-p6b-g4-c7",
+    "side": "allied",
+    "generation": 4,
+    "parentId": "al-p6b-g2-c2",
+    "rulesPackVersion": "austerlitz-v1.3",
+    "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+    "weights": {
+      "vpWeight": 1.5895,
+      "csBalanceWeight": 0.6402,
+      "strainWeight": 0.8786,
+      "objectiveWeight": 0.9521,
+      "concentrationWeight": 1.4111,
+      "elevationWeight": 1.1013,
+      "terrainWeight": 0.5598,
+      "operationalThrustWeight": 1.6172,
+      "badOddsPenalty": 1.0729,
+      "optionalCombatThreshold": 0.1443,
+      "topKCombat": 8,
+      "cordonWeight": 1.3068,
+      "bridgeDefenseWeight": 1.3806,
+      "cohesionProtectWeight": 0.6044,
+      "threatAvoidWeight": 1.0475,
+      "retreatCutWeight": 2.0563,
+      "flankGuardWeight": 1.1691,
+      "combinedArmsGateWeight": 0.1253,
+      "moveEvalWeight": 0.3323,
+      "jointPlanWeight": 1.1447,
+      "combatOrderWeight": 1.009,
+      "objGuardWeight": 1.1118,
+      "counterReplyWeight": 0.8549,
+      "voluntaryOddsWeight": 0.4322,
+      "endgameTempoWeight": 0.7774
+    },
+    "archiveScore": 0.5390625,
+    "meanNetVp": -12.38671875,
+    "winRate": 0.5390625
+  },
+  "validation800": {
+    "p5bMirror": {
+      "frenchPolicyId": "fr-p5b-g5-c13",
+      "alliedPolicyId": "al-p5b-g6-c2",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 800,
+      "frenchWins": 406,
+      "alliedWins": 363,
+      "draws": 31,
+      "frenchDecisive": 326,
+      "frenchTactical": 80,
+      "alliedStrategic": 363,
+      "frenchWinRate": {
+        "rate": 0.5075,
+        "low": 0.4729033204141573,
+        "high": 0.5420249964427575
+      },
+      "alliedWinRate": {
+        "rate": 0.45375,
+        "low": 0.4195537949590121,
+        "high": 0.48838825109001294
+      },
+      "meanNetVp": 1.6425,
+      "stdNetVp": 53.352176091983324,
+      "meanFrenchDemorParents": 5.0875,
+      "meanAlliedDemorParents": 5.0175,
+      "meanPocketedAlliedCs": 0.0075,
+      "meanWestBankAlliedInfCs": 20.67375,
+      "meanWallMs": 37.752025
+    },
+    "p6FrVsP5bAl": {
+      "frenchPolicyId": "fr-p6-g10-c10",
+      "alliedPolicyId": "al-p5b-g6-c2",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 800,
+      "frenchWins": 461,
+      "alliedWins": 307,
+      "draws": 32,
+      "frenchDecisive": 364,
+      "frenchTactical": 97,
+      "alliedStrategic": 307,
+      "frenchWinRate": {
+        "rate": 0.57625,
+        "low": 0.5417232462212482,
+        "high": 0.6100479751573862
+      },
+      "alliedWinRate": {
+        "rate": 0.38375,
+        "low": 0.3506834437518619,
+        "high": 0.4179276449659578
+      },
+      "meanNetVp": 11.8325,
+      "stdNetVp": 51.51331812017161,
+      "meanFrenchDemorParents": 5.06875,
+      "meanAlliedDemorParents": 5.14125,
+      "meanPocketedAlliedCs": 0.0225,
+      "meanWestBankAlliedInfCs": 19.87875,
+      "meanWallMs": 55.83876250000002
+    },
+    "p5bFrVsP6bAl": {
+      "frenchPolicyId": "fr-p5b-g5-c13",
+      "alliedPolicyId": "al-p6b-g4-c7",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 800,
+      "frenchWins": 357,
+      "alliedWins": 397,
+      "draws": 46,
+      "frenchDecisive": 252,
+      "frenchTactical": 105,
+      "alliedStrategic": 397,
+      "frenchWinRate": {
+        "rate": 0.44625,
+        "low": 0.41214149599914124,
+        "high": 0.48087223319296896
+      },
+      "alliedWinRate": {
+        "rate": 0.49625,
+        "low": 0.46170418010819236,
+        "high": 0.5308316614633504
+      },
+      "meanNetVp": -6.80375,
+      "stdNetVp": 54.575477422900285,
+      "meanFrenchDemorParents": 5.35125,
+      "meanAlliedDemorParents": 5.01625,
+      "meanPocketedAlliedCs": 0.015,
+      "meanWestBankAlliedInfCs": 21.06625,
+      "meanWallMs": 52.744373750000065
+    },
+    "p6Mirror": {
+      "frenchPolicyId": "fr-p6-g10-c10",
+      "alliedPolicyId": "al-p6b-g4-c7",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 800,
+      "frenchWins": 392,
+      "alliedWins": 367,
+      "draws": 41,
+      "frenchDecisive": 318,
+      "frenchTactical": 74,
+      "alliedStrategic": 367,
+      "frenchWinRate": {
+        "rate": 0.49,
+        "low": 0.45548996117460244,
+        "high": 0.5246056163495111
+      },
+      "alliedWinRate": {
+        "rate": 0.45875,
+        "low": 0.42449968527569026,
+        "high": 0.4933945720112781
+      },
+      "meanNetVp": 1.74,
+      "stdNetVp": 53.6537733994544,
+      "meanFrenchDemorParents": 5.2375,
+      "meanAlliedDemorParents": 4.78,
+      "meanPocketedAlliedCs": 0.01375,
+      "meanWestBankAlliedInfCs": 21.77,
+      "meanWallMs": 66.97631624999985
+    },
+    "mcnemarVsPhase05b": {
+      "french": {
+        "b": 237,
+        "c": 182,
+        "p": 0.008337871900460956,
+        "deltaWinPp": 6.875
+      },
+      "allied": {
+        "b": 211,
+        "c": 177,
+        "p": 0.09387123002637272,
+        "deltaWinPp": 4.25
+      }
+    }
+  },
+  "benchmarks400": [
+    {
+      "frenchPolicyId": "fr-p6-g10-c10",
+      "alliedPolicyId": "greedy-ev",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 400,
+      "frenchWins": 336,
+      "alliedWins": 43,
+      "draws": 21,
+      "frenchDecisive": 216,
+      "frenchTactical": 120,
+      "alliedStrategic": 43,
+      "frenchWinRate": {
+        "rate": 0.84,
+        "low": 0.8008643954521164,
+        "high": 0.8726672444005619
+      },
+      "alliedWinRate": {
+        "rate": 0.1075,
+        "low": 0.08079372047159449,
+        "high": 0.14167343058082826
+      },
+      "meanNetVp": 51.1175,
+      "stdNetVp": 42.09630261376885,
+      "meanFrenchDemorParents": 3.4725,
+      "meanAlliedDemorParents": 5.5,
+      "meanPocketedAlliedCs": 0.1225,
+      "meanWestBankAlliedInfCs": 0,
+      "meanWallMs": 41.83441250000001
+    },
+    {
+      "frenchPolicyId": "fr-p6-g10-c10",
+      "alliedPolicyId": "tactical-v0-al",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 400,
+      "frenchWins": 304,
+      "alliedWins": 73,
+      "draws": 23,
+      "frenchDecisive": 260,
+      "frenchTactical": 44,
+      "alliedStrategic": 73,
+      "frenchWinRate": {
+        "rate": 0.76,
+        "low": 0.715799603858965,
+        "high": 0.7992540030872007
+      },
+      "alliedWinRate": {
+        "rate": 0.1825,
+        "low": 0.14772734739355886,
+        "high": 0.22331295950871943
+      },
+      "meanNetVp": 38.1225,
+      "stdNetVp": 44.94210157246765,
+      "meanFrenchDemorParents": 4.525,
+      "meanAlliedDemorParents": 5.2375,
+      "meanPocketedAlliedCs": 0.02,
+      "meanWestBankAlliedInfCs": 21.5675,
+      "meanWallMs": 41.599304999999994
+    },
+    {
+      "frenchPolicyId": "fr-p6-g10-c10",
+      "alliedPolicyId": "al-p2-al-gen1-c1",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 400,
+      "frenchWins": 271,
+      "alliedWins": 108,
+      "draws": 21,
+      "frenchDecisive": 219,
+      "frenchTactical": 52,
+      "alliedStrategic": 108,
+      "frenchWinRate": {
+        "rate": 0.6775,
+        "low": 0.6301910935839934,
+        "high": 0.7214320419273312
+      },
+      "alliedWinRate": {
+        "rate": 0.27,
+        "low": 0.22883278412268437,
+        "high": 0.31554287127109204
+      },
+      "meanNetVp": 25.6325,
+      "stdNetVp": 50.00902362324225,
+      "meanFrenchDemorParents": 4.905,
+      "meanAlliedDemorParents": 5.42,
+      "meanPocketedAlliedCs": 0.0475,
+      "meanWestBankAlliedInfCs": 19.1275,
+      "meanWallMs": 55.6468725
+    },
+    {
+      "frenchPolicyId": "greedy-ev",
+      "alliedPolicyId": "al-p6b-g4-c7",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 400,
+      "frenchWins": 0,
+      "alliedWins": 399,
+      "draws": 1,
+      "frenchDecisive": 0,
+      "frenchTactical": 0,
+      "alliedStrategic": 399,
+      "frenchWinRate": {
+        "rate": 0,
+        "low": 8.673617379884035e-19,
+        "high": 0.009512294334296508
+      },
+      "alliedWinRate": {
+        "rate": 0.9975,
+        "low": 0.9859767149241766,
+        "high": 0.9995585522131983
+      },
+      "meanNetVp": -51.605,
+      "stdNetVp": 16.887983153710213,
+      "meanFrenchDemorParents": 4.03,
+      "meanAlliedDemorParents": 2.2025,
+      "meanPocketedAlliedCs": 0,
+      "meanWestBankAlliedInfCs": 26.3425,
+      "meanWallMs": 28.193025000000013
+    },
+    {
+      "frenchPolicyId": "tactical-v0-fr",
+      "alliedPolicyId": "al-p6b-g4-c7",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 400,
+      "frenchWins": 72,
+      "alliedWins": 316,
+      "draws": 12,
+      "frenchDecisive": 41,
+      "frenchTactical": 31,
+      "alliedStrategic": 316,
+      "frenchWinRate": {
+        "rate": 0.18,
+        "low": 0.14545031532583302,
+        "high": 0.22063755304811672
+      },
+      "alliedWinRate": {
+        "rate": 0.79,
+        "low": 0.7474205944599498,
+        "high": 0.8270622748261584
+      },
+      "meanNetVp": -50.52,
+      "stdNetVp": 58.01818335659952,
+      "meanFrenchDemorParents": 6.0775,
+      "meanAlliedDemorParents": 4.0975,
+      "meanPocketedAlliedCs": 0,
+      "meanWestBankAlliedInfCs": 25.0325,
+      "meanWallMs": 35.26725249999999
+    },
+    {
+      "frenchPolicyId": "fr-p2-expectimax-v2",
+      "alliedPolicyId": "al-p6b-g4-c7",
+      "rulesPackVersion": "austerlitz-v1.3",
+      "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20",
+      "games": 400,
+      "frenchWins": 114,
+      "alliedWins": 261,
+      "draws": 25,
+      "frenchDecisive": 68,
+      "frenchTactical": 46,
+      "alliedStrategic": 261,
+      "frenchWinRate": {
+        "rate": 0.285,
+        "low": 0.24297076989988833,
+        "high": 0.33111951666385914
+      },
+      "alliedWinRate": {
+        "rate": 0.6525,
+        "low": 0.6045847907403059,
+        "high": 0.6975139594877335
+      },
+      "meanNetVp": -30.3525,
+      "stdNetVp": 54.5314427073959,
+      "meanFrenchDemorParents": 5.6625,
+      "meanAlliedDemorParents": 4.46,
+      "meanPocketedAlliedCs": 0,
+      "meanWestBankAlliedInfCs": 22.525,
+      "meanWallMs": 41.539037500000006
+    }
+  ],
+  "curatedReplays": [
+    {
+      "file": "replay-french-decisive.json",
+      "seed": 91602,
+      "label": "French Decisive"
+    },
+    {
+      "file": "replay-french-tactical.json",
+      "seed": 91086,
+      "label": "French Tactical"
+    },
+    {
+      "file": "replay-draw.json",
+      "seed": 91516,
+      "label": "Hard-Fought Draw"
+    },
+    {
+      "file": "replay-allied-strategic.json",
+      "seed": 91129,
+      "label": "Allied Strategic"
+    },
+    {
+      "file": "replay-close-finish.json",
+      "seed": 92333,
+      "label": "Close Finish"
+    }
+  ]
+}
