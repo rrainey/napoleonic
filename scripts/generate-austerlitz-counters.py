@@ -643,7 +643,7 @@ def main() -> None:
     # Header block
     top_y = 14.0
     heading("THE BATTLE OF AUSTERLITZ (2 DECEMBER 1805) — COUNTER SHEET", GRID_X, top_y, 3.6)
-    heading("austerlitz-v1.3  ·  U.S. Letter (8.5 x 11 in)  ·  12.5 mm side-by-side PnP cutting grid", GRID_X, top_y + 4.4, 2.15, "#475569")
+    heading("austerlitz-v1.4  ·  U.S. Letter (8.5 x 11 in)  ·  12.5 mm side-by-side PnP cutting grid", GRID_X, top_y + 4.4, 2.15, "#475569")
 
     key_lines = [
         "MIL-STD-2525: Saltire = Infantry · Slash = Cavalry · Disc = Artillery. Echelon above frame: XX Div, X Bde, III Regt.",

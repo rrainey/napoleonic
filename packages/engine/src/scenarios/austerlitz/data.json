@@ -1,7 +1,7 @@
 {
   "scenarioId": "austerlitz",
   "title": "The Battle of Austerlitz (2 December 1805)",
-  "rulesPackVersion": "austerlitz-v1.3",
+  "rulesPackVersion": "austerlitz-v1.4",
   "hexScaleMeters": 400,
   "cols": 31,
   "rows": 34,
@@ -10470,6 +10470,12 @@
     },
     {
       "from": 1029,
+      "to": 1030,
+      "stream": "litava",
+      "crossing": "none"
+    },
+    {
+      "from": 1029,
       "to": 1130,
       "stream": "litava",
       "crossing": "none"
@@ -10859,7 +10865,19 @@
       "to": 3020,
       "stream": "litava",
       "crossing": "none"
+    },
+    {
+      "from": 3019,
+      "to": 3120,
+      "stream": "litava",
+      "crossing": "none"
+    },
+    {
+      "from": 3119,
+      "to": 3120,
+      "stream": "litava",
+      "crossing": "none"
     }
   ],
-  "rulesHash": "8e2dc95016f6586b9cbeaed4d587b988465b466be65185dafe68a18cb79f0a20"
+  "rulesHash": "2b2e38827b103adbd5b40ece0cc0506a0a47bf330bd94c8202d1252a748f506c"
 }

@@ -510,7 +510,7 @@ def export_engine_json(module, model, elev: dict[int, float], crest: set[int], s
     payload = {
         "scenarioId": "austerlitz",
         "title": "The Battle of Austerlitz (2 December 1805)",
-        "rulesPackVersion": "austerlitz-v1.3",
+        "rulesPackVersion": "austerlitz-v1.4",
         "hexScaleMeters": int(module.HEX_M),
         "cols": cols,
         "rows": rows,

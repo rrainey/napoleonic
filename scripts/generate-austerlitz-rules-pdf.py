@@ -412,13 +412,13 @@ def build_html(data: dict, setup_svg_text: str) -> str:
     <tr><td>Closed Woods, Pond (Satschan / Menitz)</td><td class="c"><strong>Impassable</strong></td><td>Never entered by any unit. Blocks artillery bombardment LOS if intermediate between gun and target.</td></tr>
     <tr><td>Impassable Stream Hexside (Goldbach / Litava)</td><td class="c"><strong>Impassable</strong></td><td>Blocks movement, retreat, advance, <strong>ZOC, and melee contact</strong>. Artillery may bombard across stream hexsides (even at Range 1). Litava has no crossings.</td></tr>
     <tr><td><strong>Bridge</strong> (white circle on map)</td><td class="c"><strong>1 MP</strong> (all arms)</td><td>Full crossing for movement, retreat, advance, ZOC, melee, and LoC: Girzikowitz (<code>1209–1309</code>), Puntowitz (<code>1113–1213</code>), Sokolnitz (<code>0723–0823</code>), Telnitz (<code>0527–0627</code>).</td></tr>
-    <tr><td><strong>Ford / Causeway</strong> (amber <code>F</code> on map)</td><td class="c"><strong>2 MP</strong> (Inf/Cav)<br/><em>No Artillery</em></td><td>Kobelnitz pond-dike (<code>0917–1017</code>). Infantry &amp; cavalry may move, retreat, and advance (2 MP); <strong>impassable to artillery</strong>. Transmits ZOC, melee, and LoC.</td></tr>
+    <tr><td><strong>Ford / Causeway</strong> (amber <code>F</code> on map)</td><td class="c"><strong>2 MP</strong> (Inf/Cav)<br/><em>No Artillery</em></td><td>Kobelnitz pond-dike (<code>0917–1017</code>). Infantry &amp; cavalry may move, retreat, advance, and exert ZOC (2 MP); <strong>impassable to artillery</strong> (no movement, retreat, advance, or ZOC across ford). Transmits LoC.</td></tr>
   </tbody>
 </table>
 
 <h3>4.1 Zones of Control (ZOC)</h3>
 <ul>
-  <li>Every unit exerts a ZOC into all 6 adjacent hexes <strong>except across impassable stream hexsides</strong> (bridges and fords transmit ZOCs).</li>
+  <li>Every unit exerts a ZOC into all adjacent passable hexes (not ponds or woods) <strong>except across impassable stream hexsides</strong> — and <strong>artillery does not exert ZOC across a ford</strong> (bridges transmit ZOC for all arms; fords transmit ZOC for infantry and cavalry only).</li>
   <li>Entering an enemy ZOC <strong>immediately ends</strong> a unit's movement for that phase. A unit starting its Movement Phase in an enemy ZOC <strong>cannot move</strong> during the Movement Phase (it may only leave via combat retreat or advance).</li>
 </ul>
 

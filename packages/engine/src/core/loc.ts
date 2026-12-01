@@ -30,7 +30,8 @@ export function buildOccupancy(
 
 /**
  * Computes every hex in the Zone of Control of `side`.
- * An impassable stream edge blocks ZOC; bridges transmit ZOC.
+ * Impassable streams block ZOC for all arms; fords transmit ZOC for infantry/cavalry
+ * only (blocked for artillery); bridges transmit ZOC for all arms; ponds/woods receive no ZOC.
  */
 export function computeZocSet(
   state: GameState,
@@ -45,7 +46,7 @@ export function computeZocSet(
     const nbs = index.neighborsById.get(u.hex);
     if (!nbs) continue;
     for (const nb of nbs) {
-      if (!index.isImpassableStreamEdge(u.hex, nb)) {
+      if (index.projectsZocAcrossEdge(u.hex, nb, def.type)) {
         zoc.add(nb);
       }
     }

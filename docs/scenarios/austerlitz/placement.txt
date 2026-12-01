@@ -49,7 +49,7 @@ edges 49, breaks 0, mean angle 30.5°, max angle 70.0°, cover 0.97, horizontal 
 edges 48, breaks 0, mean angle 30.3°, max angle 70.5°, cover 0.97, horizontal sides 20
 
 pond hexes: 21
-brook edges: 97
+brook edges: 100
 crest hexes: 86
 slope hexes: 203
 woods hexes: 4

@@ -289,7 +289,7 @@ inline bool loadScenarioFromJson(const std::string& path, ScenarioData& sc, Scen
       int dist = hexDistance(sc, g, t);
       if (dist == 1) {
         int slot = findNeighborSlot(sc, g, t);
-        if (slot >= 0 && (sc.edgeFlags[g][slot] & EFLAG_IMPASSABLE_STREAM)) {
+        if (slot >= 0 && (sc.edgeFlags[g][slot] & (EFLAG_IMPASSABLE_STREAM | EFLAG_FORD))) {
           sc.artyCanBombard[g].set(t);
         }
         continue;

@@ -487,15 +487,34 @@ HD inline void buildOccupancy(const ScenarioData& sc, const GameState& st, int8_
   }
 }
 
+HD inline bool projectsZocAcrossEdgeSlot(
+    const ScenarioData& sc, int a, int slot, uint8_t unitType) {
+  int nb = sc.neighbors[a][slot];
+  uint8_t ter = sc.hexTerrain[nb];
+  if (ter == TER_POND || ter == TER_WOODS) return false;
+  uint8_t ef = sc.edgeFlags[a][slot];
+  if (ef & EFLAG_IMPASSABLE_STREAM) return false;
+  if ((ef & EFLAG_FORD) && unitType == UTYPE_ARTILLERY) return false;
+  return true;
+}
+
+HD inline bool projectsZocAcrossEdge(
+    const ScenarioData& sc, int a, int b, uint8_t unitType) {
+  int slot = findNeighborSlot(sc, a, b);
+  if (slot < 0) return false;
+  return projectsZocAcrossEdgeSlot(sc, a, slot, unitType);
+}
+
 HD inline void computeZocSet(const ScenarioData& sc, const GameState& st, uint8_t side, Bitset1088& zoc) {
   zoc.clear();
   for (int i = 0; i < sc.numUnits; ++i) {
     if (!isUnitOnMap(st.units[i])) continue;
     if (sc.units[i].side != side) continue;
     int h = st.units[i].hex;
+    uint8_t uType = sc.units[i].type;
     int n = sc.numNeighbors[h];
     for (int k = 0; k < n; ++k) {
-      if (!(sc.edgeFlags[h][k] & EFLAG_IMPASSABLE_STREAM)) {
+      if (projectsZocAcrossEdgeSlot(sc, h, k, uType)) {
         zoc.set(sc.neighbors[h][k]);
       }
     }
@@ -990,13 +1009,18 @@ HD inline void computeCombatMandatory(const ScenarioData& sc, GameState& st, uin
   uint8_t enemy = otherSide(side);
   for (int pu = 0; pu < sc.numUnits; ++pu) {
     if (!isUnitOnMap(st.units[pu]) || sc.units[pu].side != side) continue;
+    uint8_t puType = sc.units[pu].type;
     for (int eu = 0; eu < sc.numUnits; ++eu) {
       if (!isUnitOnMap(st.units[eu]) || sc.units[eu].side != enemy) continue;
-      if (areInContact(sc, st.units[pu].hex, st.units[eu].hex)) {
+      if (!areInContact(sc, st.units[pu].hex, st.units[eu].hex)) continue;
+      uint8_t euType = sc.units[eu].type;
+      if (projectsZocAcrossEdge(sc, st.units[eu].hex, st.units[pu].hex, euType)) {
         if (!attSeen.test(pu)) {
           attSeen.set(pu);
           st.mustAttackList[st.mustAttackCount++] = static_cast<uint8_t>(pu);
         }
+      }
+      if (projectsZocAcrossEdge(sc, st.units[pu].hex, st.units[eu].hex, puType)) {
         if (!st.mustDefendMask.test(eu)) {
           st.mustDefendMask.set(eu);
           st.mustDefendList[st.mustDefendCount++] = static_cast<uint8_t>(eu);

@@ -3,7 +3,7 @@
 <rect x="11.00" y="8.0" width="435.20" height="10.4" rx="1.2" fill="#162338"/>
 <rect x="11.00" y="17.6" width="435.20" height="0.8" fill="#d4a72c"/>
 <text x="15.00" y="14.7" font-size="5.2" font-weight="800" letter-spacing="0.6" fill="#ffffff">THE BATTLE OF AUSTERLITZ · 2 DECEMBER 1805</text>
-<text x="442.20" y="12.8" text-anchor="end" font-size="2.6" font-weight="700" fill="#f8fafc">Rules Pack austerlitz-v1.3 · 10 Hourly Turns (07:00–16:00) · 400 m/hex</text>
+<text x="442.20" y="12.8" text-anchor="end" font-size="2.6" font-weight="700" fill="#f8fafc">Rules Pack austerlitz-v1.4 · 10 Hourly Turns (07:00–16:00) · 400 m/hex</text>
 <text x="442.20" y="16.2" text-anchor="end" font-size="2.25" fill="#cbd5e1">Arch C Printable Sheet (18&quot; × 24&quot;) · Exact 14.0 mm Hexes · Print at 100% (Actual Size)</text>
 <rect x="11.00" y="20.20" width="248.00" height="89.20" rx="1.2" fill="#fffdf8" stroke="#475569" stroke-width="0.35"/>
 <rect x="11.00" y="20.20" width="248.00" height="5.60" rx="1.0" fill="#1e293b"/>
@@ -94,8 +94,8 @@
 <text x="16.20" y="96.75" text-anchor="middle" font-size="2.0" font-weight="800" fill="#78350f">F</text>
 <text x="21.20" y="96.95" font-size="2.25" font-weight="700" fill="#1e293b">Ford / Causeway (F)</text>
 <text x="66.00" y="96.95" font-size="2.18" font-weight="600" fill="#334155">2 MP Inf/Cav · No Arty</text>
-<text x="107.00" y="96.95" font-size="2.15" fill="#1e293b">Melee &amp; ZOC cross normally</text>
-<text x="169.00" y="96.95" font-size="2.1" fill="#475569">Kobelnitz (0917–1017); artillery cannot move/retreat/advance.</text>
+<text x="107.00" y="96.95" font-size="2.15" fill="#1e293b">Inf/Cav ZOC &amp; melee (no Arty ZOC)</text>
+<text x="169.00" y="96.95" font-size="2.1" fill="#475569">Kobelnitz (0917–1017); impassable to artillery (no ZOC/move/retreat).</text>
 <line x1="11.30" y1="99.15" x2="258.70" y2="99.15" stroke="#e2dacb" stroke-width="0.18"/>
 <line x1="64.00" y1="25.80" x2="64.00" y2="99.15" stroke="#d6cebe" stroke-width="0.2"/>
 <line x1="105.00" y1="25.80" x2="105.00" y2="99.15" stroke="#d6cebe" stroke-width="0.2"/>
@@ -2569,6 +2569,7 @@
 <line x1="341.0" y1="609.7" x2="352.0" y2="628.7"/>
 <line x1="341.0" y1="647.8" x2="319.0" y2="647.8"/>
 <line x1="352.0" y1="628.7" x2="341.0" y2="647.8"/>
+<line x1="341.0" y1="1143.2" x2="319.0" y2="1143.2"/>
 <line x1="352.0" y1="1124.1" x2="341.0" y2="1143.2"/>
 <line x1="374.0" y1="323.9" x2="385.0" y2="342.9"/>
 <line x1="385.0" y1="419.2" x2="374.0" y2="438.2"/>
@@ -2634,6 +2635,8 @@
 <line x1="968.0" y1="743.0" x2="946.0" y2="743.0"/>
 <line x1="968.0" y1="743.0" x2="979.0" y2="762.1"/>
 <line x1="1001.0" y1="762.1" x2="979.0" y2="762.1"/>
+<line x1="1012.0" y1="743.0" x2="1001.0" y2="762.1"/>
+<line x1="1034.0" y1="743.0" x2="1012.0" y2="743.0"/>
 </g>
 <g id="bridges">
 <circle cx="412.5" cy="352.5" r="3.6" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.2"/>

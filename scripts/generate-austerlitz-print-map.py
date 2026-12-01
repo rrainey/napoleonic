@@ -169,7 +169,7 @@ def render_legend_panel(x: float, y: float, w: float, h: float) -> list[str]:
         ("impassable", "Woods / Pond", "Impassable", "Blocks Artillery LOS", "Never entered, retreated, or advanced into."),
         ("stream", "Stream (Goldbach/Litava)", "Impassable", "No melee · Arty bombards (rng 1+)", "Blocks ZOC &amp; contact. Litava has zero crossings."),
         ("bridge", "Bridge (White Dot)", "1 MP (all arms)", "Melee &amp; ZOC cross normally", "4 Goldbach bridges: Telnitz, Sok. Castle, Puntowitz, Girzikowitz."),
-        ("ford", "Ford / Causeway (F)", "2 MP Inf/Cav · No Arty", "Melee &amp; ZOC cross normally", "Kobelnitz (0917–1017); artillery cannot move/retreat/advance."),
+        ("ford", "Ford / Causeway (F)", "2 MP Inf/Cav · No Arty", "Inf/Cav ZOC &amp; melee (no Arty ZOC)", "Kobelnitz (0917–1017); impassable to artillery (no ZOC/move/retreat)."),
     ]
 
     row_h = 6.25

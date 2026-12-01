@@ -62,9 +62,14 @@ export function computeCombatMandatory(
   );
 
   for (const pu of phasingUnits) {
+    const puType = index.unitDefById.get(pu.id)!.type;
     for (const eu of enemyUnits) {
-      if (areInContact(pu.hex!, eu.hex!, index)) {
+      if (!areInContact(pu.hex!, eu.hex!, index)) continue;
+      const euType = index.unitDefById.get(eu.id)!.type;
+      if (index.projectsZocAcrossEdge(eu.hex!, pu.hex!, euType)) {
         mustAttack.add(pu.id);
+      }
+      if (index.projectsZocAcrossEdge(pu.hex!, eu.hex!, puType)) {
         mustDefend.add(eu.id);
       }
     }
@@ -94,7 +99,8 @@ export function canArtilleryBombardHex(
   const gunHexDef = index.hexById.get(gunHex);
   if (!gunHexDef) return false;
   if (dist === 1) {
-    return index.isImpassableStreamEdge(gunHex, targetHex);
+    const cr = index.getStreamCrossing(gunHex, targetHex);
+    return cr === "none" || cr === "ford";
   }
   const maxRange = gunHexDef.elevation === "crest" ? 3 : 2;
   if (dist < 2 || dist > maxRange) return false;

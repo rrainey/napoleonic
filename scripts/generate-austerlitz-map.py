@@ -661,6 +661,13 @@ def build_model() -> dict:
 
     brook_chain, brook_stats = trace_brook(STREAM, (shift_c, shift_r), cols, rows, pond)
     litava_chain, litava_stats = trace_brook(LITAVA, (shift_c, shift_r), cols, rows, pond)
+    # Seal both Litava river endpoints cleanly (austerlitz-v1.4):
+    # - East edge: extend from 3019-3020 across 3019-3120 & 3119-3120 to the east border (col 31)
+    # - West mouth: extend from 1029-1130 across 1029-1030 flush into Satschan Pond (0930)
+    if litava_chain and litava_chain[0] == (30, 19, "S"):
+        litava_chain = [(31, 19, "S"), (30, 19, "SE")] + litava_chain
+    if litava_chain and litava_chain[-1] == (10, 29, "SE"):
+        litava_chain = litava_chain + [(10, 29, "S")]
     # Crossings are searched on the Goldbach only. The Litava has none.
     brook = set(brook_chain) | set(litava_chain)
 

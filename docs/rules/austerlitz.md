@@ -1,6 +1,6 @@
-# The Battle of Austerlitz — Canonical Rules (`austerlitz-v1.3`)
+# The Battle of Austerlitz — Canonical Rules (`austerlitz-v1.4`)
 
-**Rules Pack:** `austerlitz-v1.3`  
+**Rules Pack:** `austerlitz-v1.4`  
 **Battle:** 2 December 1805 · 10 hourly turns (07:00–16:00)  
 **Map:** 31 × 34 flat-top even-q hex grid · **400 m/hex isotropic scale** · one unit per hex (no stacking)  
 **Companion files:** [`../scenarios/austerlitz/map.svg`](../scenarios/austerlitz/map.svg) · [`../scenarios/austerlitz/setup.svg`](../scenarios/austerlitz/setup.svg) · [`../scenarios/austerlitz/oob-counters.md`](../scenarios/austerlitz/oob-counters.md) · [`../../packages/engine/src/scenarios/austerlitz/data.json`](../../packages/engine/src/scenarios/austerlitz/data.json)
@@ -57,10 +57,10 @@ The game ends after the Allied Combat Phase of Turn 10 (`16:00`), when final Vic
 | Closed woods (`woods`), Pond (`pond`) | **Impassable** | Never entered. Blocks artillery bombardment LOS if adjacent to both gun and target. |
 | Stream hexside (Goldbach / Litava) | **Impassable** | May only be crossed at a marked **Bridge** or **Ford / Causeway**. The Litava has no crossings. |
 | **Bridge** (white dot on map) | **1 MP** (all arms) | Full crossing for infantry, cavalry, artillery, retreat, advance, ZOC, and LoC (`1209–1309` Girzikowitz, `1113–1213` Puntowitz, `0723–0823` Sokolnitz castle, `0527–0627` Telnitz). |
-| **Ford / Causeway** (amber `F` on map) | **2 MP** (Inf/Cav); **Impassable to Artillery** | Constricted pond-dike crossing (`0917–1017` Kobelnitz). Infantry and cavalry may move (`2 MP`), retreat, and advance across it; artillery cannot move, retreat, or advance across it. Transmits ZOC, melee contact, and LoC. |
+| **Ford / Causeway** (amber `F` on map) | **2 MP** (Inf/Cav); **Impassable to Artillery** | Constricted pond-dike crossing (`0917–1017` Kobelnitz). Infantry and cavalry may move (`2 MP`), retreat, advance, exert ZOC, and fight melee across it; artillery cannot move, retreat, advance, or exert ZOC across it (artillery not in enemy ZOC may bombard at range 1 across it). Transmits LoC. |
 
 ### 4.2 Zones of Control (ZOC)
-- Every unit exerts a ZOC into all adjacent hexes **except** across an impassable stream hexside (bridges and fords transmit ZOCs; impassable stream edges do not).
+- Every unit exerts a ZOC into all adjacent passable hexes (not `pond` or `woods`) **except** across an impassable stream hexside — and **artillery does not exert ZOC across a ford** (bridges transmit ZOC for all arms; fords transmit ZOC for infantry and cavalry only; impassable stream edges block ZOC for all arms).
 - Entering an enemy ZOC **immediately ends** the unit's movement for that phase.
 - A unit starting its Movement Phase in an enemy ZOC **cannot move** during the Movement Phase (it can only leave via combat retreat or advance).
 
@@ -86,9 +86,9 @@ Compute Base Defense Strength per defending unit:
 ### 5.3 Artillery Bombardment
 - Artillery **not in an enemy ZOC** may bombard alone (single target hex) or join a combined attack (adjacent attackers + bombarding artillery; in multi-defender combined attacks, artillery need only reach one defending hex).
 - **Range:**
-  - From **Low** or **Shoulder** ground: **distance 2** (or **distance 1** directly across an impassable stream hexside).
-  - From a **Crest** hex: **distance 2 or 3** (commanding elevated fire; also **distance 1** directly across an impassable stream hexside).
-  - *(Across bridges, fords, or open land hexsides, adjacent units are in contact/ZOC and fight as melee rather than bombardment.)*
+  - From **Low** or **Shoulder** ground: **distance 2** (or **distance 1** directly across an impassable stream hexside, or across a ford when not in enemy ZOC).
+  - From a **Crest** hex: **distance 2 or 3** (commanding elevated fire; also **distance 1** directly across an impassable stream hexside, or across a ford when not in enemy ZOC).
+  - *(Across bridges, open land hexsides, or a ford occupied by enemy infantry/cavalry, adjacent units are in enemy ZOC and fight as melee rather than bombardment.)*
 - **Line of Sight:** Blocked if any hex along the shortest path between gun and target (for range 2: any hex adjacent to both; for range 3: any intermediate hex on a shortest path) is a `woods`, `woods-road`, or `pond` hex. Units, buildings, streams, and elevation do not block bombardment.
 - Bombarding artillery is immune to `Ae`, `Ar`, and `Ee` losses, may not advance, and may voluntarily retreat 1 hex after `Ae`, `Ar`, or `Ee`.
 

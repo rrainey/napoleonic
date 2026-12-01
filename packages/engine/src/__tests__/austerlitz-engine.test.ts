@@ -6,9 +6,11 @@ import {
   areInContact,
   canArtilleryBombardHex,
   cloneState,
+  computeCombatMandatory,
   computeReachableHexes,
   computeSuppliedHexes,
   computeVictoryBreakdown,
+  computeZocSet,
   createInitialState,
   getAusterlitzIndex,
   hexDistance,
@@ -21,11 +23,11 @@ import {
   stepMpCost,
 } from "../index";
 
-describe("Austerlitz v1.3 Engine", () => {
+describe("Austerlitz v1.4 Engine", () => {
   const index = getAusterlitzIndex();
 
-  it("loads canonical Austerlitz v1.3 pack with east-bank Telnitz (0627), deep west bank (cols 1-4), Grande Armée cohesion thresholds, and updated VPs", () => {
-    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.3");
+  it("loads canonical Austerlitz v1.4 pack with east-bank Telnitz (0627), sealed Litava endpoints, deep west bank (cols 1-4), Grande Armée cohesion thresholds, and updated VPs", () => {
+    expect(AUSTERLITZ_PACK.rulesPackVersion).toBe("austerlitz-v1.4");
     expect(AUSTERLITZ_PACK.hexScaleMeters).toBe(400);
     expect(AUSTERLITZ_PACK.cols).toBe(31);
     expect(AUSTERLITZ_PACK.rows).toBe(34);
@@ -108,6 +110,54 @@ describe("Austerlitz v1.3 Engine", () => {
     expect(stepMpCost(1017, 917, index, "cavalry")).toBe(2);
     expect(index.canCrossEdge(917, 1017, "artillery")).toBe(false);
     expect(stepMpCost(917, 1017, index, "artillery")).toBeNull();
+
+    // v1.4: Sealed Litava river endpoints (west mouth 1029-1030 into Satschan Pond; east border 3019-3120 & 3119-3120)
+    expect(index.isImpassableStreamEdge(1029, 1030)).toBe(true);
+    expect(index.isImpassableStreamEdge(3019, 3120)).toBe(true);
+    expect(index.isImpassableStreamEdge(3119, 3120)).toBe(true);
+    expect(stepMpCost(1029, 1030, index, "infantry")).toBeNull();
+    expect(stepMpCost(3119, 3120, index, "cavalry")).toBeNull();
+
+    // v1.4: Arm-accurate ZOC across ford & impassable terrain (ponds/woods receive no ZOC)
+    expect(index.projectsZocAcrossEdge(917, 1017, "infantry")).toBe(true);
+    expect(index.projectsZocAcrossEdge(917, 1017, "cavalry")).toBe(true);
+    expect(index.projectsZocAcrossEdge(917, 1017, "artillery")).toBe(false);
+    expect(index.projectsZocAcrossEdge(627, 628, "infantry")).toBe(false); // Satschan pond
+
+    const fordState = createInitialState(index, { seed: 42, recordEvents: false });
+    for (const u of fordState.units) {
+      u.offMap = true;
+      u.hex = null;
+    }
+    const frArty = fordState.units.find((u) => u.id === "au-fr-arty-iv")!;
+    const alArty = fordState.units.find((u) => u.id === "au-ru-arty-2")!;
+    const alInf = fordState.units.find((u) => u.id === "au-ru-olsufiev")!;
+    frArty.offMap = false;
+    frArty.hex = 917;
+    alArty.offMap = false;
+    alArty.hex = 1017;
+
+    // Artillery vs artillery across Kobelnitz ford: neither projects ZOC, no mandatory melee, range-1 bombardment allowed
+    const frZoc1 = computeZocSet(fordState, index, "french");
+    const alZoc1 = computeZocSet(fordState, index, "allied");
+    expect(frZoc1.has(1017)).toBe(false);
+    expect(alZoc1.has(917)).toBe(false);
+    expect(canArtilleryBombardHex(917, 1017, alZoc1, index)).toBe(true);
+    const mandArtyVsArty = computeCombatMandatory(fordState, "french", index);
+    expect(mandArtyVsArty.mustAttackIds).toEqual([]);
+    expect(mandArtyVsArty.mustDefendIds).toEqual([]);
+
+    // Allied infantry at 1017 DOES project ZOC onto French artillery at 0917 (pins artillery, blocks bombardment)
+    alArty.offMap = true;
+    alArty.hex = null;
+    alInf.offMap = false;
+    alInf.hex = 1017;
+    const alZoc2 = computeZocSet(fordState, index, "allied");
+    expect(alZoc2.has(917)).toBe(true);
+    expect(canArtilleryBombardHex(917, 1017, alZoc2, index)).toBe(false);
+    const mandArtyVsInf = computeCombatMandatory(fordState, "french", index);
+    expect(mandArtyVsInf.mustAttackIds).toContain("au-fr-arty-iv");
+    expect(mandArtyVsInf.mustDefendIds).not.toContain("au-ru-olsufiev");
 
     // Uphill Low -> Shoulder off-road costs 2 MP; on-road costs 1 MP
     const pratzen = index.pack.objectives.pratzenVillageHex; // 1617 (shoulder)

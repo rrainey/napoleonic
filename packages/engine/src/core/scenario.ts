@@ -37,6 +37,7 @@ export interface ScenarioIndex {
   objectiveHexIds: Set<HexId>;
   getStreamCrossing(a: HexId, b: HexId): "none" | "bridge" | "ford" | null;
   isImpassableStreamEdge(a: HexId, b: HexId): boolean;
+  projectsZocAcrossEdge(a: HexId, b: HexId, unitType?: UnitType): boolean;
   isRoadConnected(a: HexId, b: HexId): boolean;
   canCrossEdge(a: HexId, b: HexId, unitType?: UnitType): boolean;
   isHexOnEdge(hex: HexId, edge: EdgeSide): boolean;
@@ -107,6 +108,27 @@ export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
     return se !== undefined && se.crossing === "none";
   };
 
+  /**
+   * Returns true if a unit of `unitType` at adjacent hex `a` exerts ZOC into hex `b`.
+   * - Impassable terrain (`pond`, `woods`) never receives ZOC.
+   * - Impassable stream edges (`crossing === "none"`) block ZOC for all arms.
+   * - Fords (`crossing === "ford"`) transmit ZOC for infantry/cavalry only (blocked for artillery).
+   * - Bridges transmit ZOC for all arms.
+   */
+  const projectsZocAcrossEdge = (
+    a: HexId,
+    b: HexId,
+    unitType?: UnitType
+  ): boolean => {
+    const hb = hexById.get(b);
+    if (!hb || hb.terrain === "pond" || hb.terrain === "woods") return false;
+    const se = streamByEdge.get(edgeKey(a, b));
+    if (!se) return true;
+    if (se.crossing === "none") return false;
+    if (se.crossing === "ford" && unitType === "artillery") return false;
+    return true;
+  };
+
   const isRoadConnected = (a: HexId, b: HexId): boolean =>
     roadEdges.has(edgeKey(a, b));
 
@@ -153,6 +175,7 @@ export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
     objectiveHexIds,
     getStreamCrossing,
     isImpassableStreamEdge,
+    projectsZocAcrossEdge,
     isRoadConnected,
     canCrossEdge,
     isHexOnEdge,
