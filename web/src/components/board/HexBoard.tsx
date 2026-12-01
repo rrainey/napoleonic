@@ -22,6 +22,7 @@ import type {
   ReplayCombatSummary,
   ReplayMovePath,
 } from "./replayVisuals";
+import { buildScenarioRoadPaths } from "./roadCurves";
 
 const HEX_R = 24;
 const SQRT3 = Math.sqrt(3);
@@ -98,8 +99,8 @@ export interface HexBoardProps {
   replayMovePath?: ReplayMovePath | null;
   /** Replay combat engagement overlay (bombardment lines + eliminated unit markers). */
   replayCombat?: ReplayCombatSummary | null;
-  /** Docked lower-left viewport overlay (e.g. CrtFloatingWindow or ReplayCombatPopup). */
-  bottomLeftOverlay?: ReactNode;
+  /** Docked lower-right viewport overlay (e.g. CrtFloatingWindow or ReplayCombatPopup). */
+  bottomRightOverlay?: ReactNode;
   showVcOverlays: boolean;
   showWestBank: boolean;
   showHexIds: boolean;
@@ -126,7 +127,7 @@ export function HexBoard({
   highlightedParentId = null,
   replayMovePath = null,
   replayCombat = null,
-  bottomLeftOverlay,
+  bottomRightOverlay,
   showVcOverlays,
   showWestBank,
   showHexIds,
@@ -149,23 +150,9 @@ export function HexBoard({
     return map;
   }, [state.units]);
 
-  // Precompute road segments and stream edge coordinates once per scenario
-  const { roadSegments, streamSegments, bridgeDots } = useMemo(() => {
-    const rSegs: Array<[number, number, number, number]> = [];
-    const seenRoads = new Set<string>();
-    for (const h of index.pack.hexes) {
-      if (!h.roadNeighbors) continue;
-      const [x1, y1] = hexCenter(h.col, h.row);
-      for (const nb of h.roadNeighbors) {
-        const key = h.id < nb ? `${h.id}:${nb}` : `${nb}:${h.id}`;
-        if (seenRoads.has(key)) continue;
-        seenRoads.add(key);
-        const nbDef = index.hexById.get(nb);
-        if (!nbDef) continue;
-        const [x2, y2] = hexCenter(nbDef.col, nbDef.row);
-        rSegs.push([x1, y1, x2, y2]);
-      }
-    }
+  // Precompute curved road paths and stream edge coordinates once per scenario
+  const { roadPaths, streamSegments, bridgeDots } = useMemo(() => {
+    const rPaths = buildScenarioRoadPaths(index, hexCenter, HEX_R);
 
     const sSegs: Array<{ x1: number; y1: number; x2: number; y2: number; stream: string }> = [];
     const bDots: Array<{ mx: number; my: number; kind: "bridge" | "ford"; name?: string }> = [];
@@ -197,7 +184,7 @@ export function HexBoard({
       }
     }
 
-    return { roadSegments: rSegs, streamSegments: sSegs, bridgeDots: bDots };
+    return { roadPaths: rPaths, streamSegments: sSegs, bridgeDots: bDots };
   }, [index, cols, rows]);
 
   const attSet = useMemo(() => new Set(selectedAttackerIds), [selectedAttackerIds]);
@@ -617,10 +604,19 @@ export function HexBoard({
           </g>
         )}
 
-        {/* Roads */}
-        <g id="roads" stroke="#8a5a2b" strokeWidth={2.8} strokeLinecap="round" opacity={0.85} pointerEvents="none">
-          {roadSegments.map(([x1, y1, x2, y2], i) => (
-            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />
+        {/* Roads (smooth cubic-Bezier curves matching the standalone cartographic maps) */}
+        <g
+          id="roads"
+          fill="none"
+          stroke="#8a5a2b"
+          strokeWidth={2.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity={0.85}
+          pointerEvents="none"
+        >
+          {roadPaths.map((d, i) => (
+            <path key={i} d={d} />
           ))}
         </g>
 
@@ -1413,18 +1409,18 @@ export function HexBoard({
       </svg>
       </div>
 
-      {/* Docked lower-left viewport overlay (1979 CRT inset with odds-column selector) */}
-      {bottomLeftOverlay && (
+      {/* Docked lower-right viewport overlay (1979 CRT inset with odds-column selector) */}
+      {bottomRightOverlay && (
         <div
           style={{
             position: "absolute",
-            left: 12,
-            bottom: 12,
+            right: 20,
+            bottom: 16,
             zIndex: 35,
             pointerEvents: "auto",
           }}
         >
-          {bottomLeftOverlay}
+          {bottomRightOverlay}
         </div>
       )}
     </div>

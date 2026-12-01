@@ -60,7 +60,7 @@ export interface CrtFloatingWindowProps {
 }
 
 /**
- * Combat Results Table inset — docked in the lower-left corner of the map viewport.
+ * Combat Results Table inset — docked in the lower-right corner of the map viewport.
  * During combat selection, displays a pulsing live index marker (▼) at the active odds
  * column that can be dragged left/right or clicked to voluntarily drop odds without
  * leaving the map, plus a direct Resolve button.
@@ -191,7 +191,7 @@ export function CrtFloatingWindow({
       p={0}
       style={{
         position: docked ? "relative" : "fixed",
-        left: docked ? undefined : 24,
+        right: docked ? undefined : 24,
         bottom: docked ? undefined : 24,
         zIndex: docked ? 30 : 400,
         width: collapsed ? 245 : "min(410px, calc(100vw - 460px))",

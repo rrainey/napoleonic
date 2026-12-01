@@ -56,7 +56,7 @@ export interface ReplayCombatPopupProps {
 }
 
 /**
- * Floating replay combat summary pop-up — docked cleanly in the lower-left map overlay slot
+ * Floating replay combat summary pop-up — docked cleanly in the lower-right map overlay slot
  * during combat replay steps. Summarizes engaged forces, odds calculation, active modifiers,
  * actual die roll, and highlights both the active CRT column and the exact rolled cell.
  */

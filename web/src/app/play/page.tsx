@@ -1159,7 +1159,7 @@ function PlayContent() {
           highlightedParentId={highlightedParentId}
           replayMovePath={replayMode ? replayVisual.movePath : null}
           replayCombat={replayMode ? replayVisual.combat : null}
-          bottomLeftOverlay={
+          bottomRightOverlay={
             replayMode && replayVisual.combat ? (
               <ReplayCombatPopup combat={replayVisual.combat} />
             ) : (
