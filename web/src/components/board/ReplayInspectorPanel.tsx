@@ -136,6 +136,37 @@ export function seekReplayTimeline(
   return s;
 }
 
+export interface ReplayStepSnapshot {
+  prevState: GameState | null;
+  state: GameState;
+  action: Action | undefined;
+}
+
+/**
+ * Seeks to `cursor` and also returns the immediately preceding `prevState` (at `cursor - 1`)
+ * in a single pass so client-side replay overlays (movement paths, combat summaries) can be
+ * derived purely from existing actions without any log enrichment.
+ */
+export function seekReplayStep(
+  timeline: ReplayTimeline,
+  cursor: number,
+  index: ScenarioIndex
+): ReplayStepSnapshot {
+  const clamped = Math.max(0, Math.min(timeline.actions.length, cursor));
+  if (clamped === 0) {
+    return {
+      prevState: null,
+      state: seekReplayTimeline(timeline, 0, index),
+      action: undefined,
+    };
+  }
+  const prevState = seekReplayTimeline(timeline, clamped - 1, index);
+  const action = timeline.actions[clamped - 1]!;
+  const state = cloneState(prevState, false);
+  applyActionMutating(state, action, index);
+  return { prevState, state, action };
+}
+
 export function formatActionSummary(action: Action | undefined, index: ScenarioIndex): string {
   if (!action) return "Initial 07:00 deployment";
   const uName = (id: string) => index.unitDefById.get(id)?.designation ?? id;

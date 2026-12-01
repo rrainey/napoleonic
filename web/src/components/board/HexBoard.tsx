@@ -18,6 +18,11 @@ import {
   type UnitState,
 } from "@napoleonic/engine";
 
+import type {
+  ReplayCombatSummary,
+  ReplayMovePath,
+} from "./replayVisuals";
+
 const HEX_R = 24;
 const SQRT3 = Math.sqrt(3);
 const PAD_X = 34;
@@ -87,7 +92,11 @@ export interface HexBoardProps {
   onRetreatChoice?: (unitId: string, toHex: HexId | null) => void;
   /** Direct on-map advance choice (arrow click -> unitId + destHex, HOLD -> null). */
   onAdvanceChoice?: (unitId: string, toHex: HexId | null) => void;
-  /** Docked lower-left viewport overlay (e.g. CrtFloatingWindow). */
+  /** Replay hex-to-hex movement / retreat / advance arrow overlay. */
+  replayMovePath?: ReplayMovePath | null;
+  /** Replay combat engagement overlay (bombardment lines + eliminated unit markers). */
+  replayCombat?: ReplayCombatSummary | null;
+  /** Docked lower-left viewport overlay (e.g. CrtFloatingWindow or ReplayCombatPopup). */
   bottomLeftOverlay?: ReactNode;
   showVcOverlays: boolean;
   showWestBank: boolean;
@@ -112,6 +121,8 @@ export function HexBoard({
   pendingCanAct,
   onRetreatChoice,
   onAdvanceChoice,
+  replayMovePath = null,
+  replayCombat = null,
   bottomLeftOverlay,
   showVcOverlays,
   showWestBank,
@@ -196,6 +207,14 @@ export function HexBoard({
     [state.attackedDefenderIds]
   );
   const isCombatPhase = state.phase === "french_combat" || state.phase === "allied_combat";
+  const replayCombatHexRoles = useMemo(() => {
+    if (!replayCombat) return null;
+    const map = new Map<HexId, "attacker" | "bombard" | "defender">();
+    for (const u of replayCombat.attackers) map.set(u.hex, "attacker");
+    for (const u of replayCombat.bombarders) map.set(u.hex, "bombard");
+    for (const u of replayCombat.defenders) map.set(u.hex, "defender");
+    return map;
+  }, [replayCombat]);
 
   // Engine-derived ZOC & LoC inspector overlays (only computed when toggled ON)
   const zocSets = useMemo(() => {
@@ -479,6 +498,26 @@ export function HexBoard({
                   }
                   return null;
                 })()}
+                {replayCombatHexRoles?.has(h.id) &&
+                  (() => {
+                    const role = replayCombatHexRoles.get(h.id)!;
+                    const color =
+                      role === "attacker"
+                        ? "#38bdf8"
+                        : role === "bombard"
+                          ? "#c084fc"
+                          : "#ef4444";
+                    return (
+                      <polygon
+                        points={pts}
+                        fill={color}
+                        fillOpacity={0.22}
+                        stroke={color}
+                        strokeWidth={2.0}
+                        pointerEvents="none"
+                      />
+                    );
+                  })()}
                 {isAdv && (
                   <polygon
                     points={pts}
@@ -729,10 +768,21 @@ export function HexBoard({
               const isAtt = attSet.has(u.id);
               const isBomb = bombSet.has(u.id);
               const isDef = defSet.has(u.id);
+              const isReplayMoved =
+                replayMovePath !== null && replayMovePath.unitId === u.id;
+              const replayMoveRingColor = isReplayMoved
+                ? replayMovePath.kind === "retreat"
+                  ? "#ff9800"
+                  : replayMovePath.kind === "advance"
+                    ? "#26c6da"
+                    : "#facc15"
+                : null;
               const isMustAttack = mustAttackSet.has(u.id);
               const isMustDefend = mustDefendSet.has(u.id);
               const isSpentInCombat =
-                isCombatPhase && (u.hasAttacked || attackedDefenderSet.has(u.id));
+                isCombatPhase &&
+                !(isAtt || isBomb || isDef) &&
+                (u.hasAttacked || attackedDefenderSet.has(u.id));
               const ring = isSelected
                 ? "#facc15"
                 : isAtt
@@ -741,7 +791,7 @@ export function HexBoard({
                     ? "#c084fc"
                     : isDef
                       ? "#ef4444"
-                      : null;
+                      : replayMoveRingColor;
               const obligationRing =
                 !ring && isMustDefend
                   ? "#ef4444"
@@ -896,6 +946,215 @@ export function HexBoard({
               );
             })}
         </g>
+
+        {/* Replay Visualization Overlays (Movement Path Arrow & Combat Engagement Details) */}
+        {replayMovePath &&
+          replayMovePath.hexes.length >= 2 &&
+          (() => {
+            const pts = replayMovePath.hexes.map((hid) =>
+              hexCenter(hexCol(hid), hexRow(hid))
+            );
+            const first = pts[0]!;
+            const prev = pts[pts.length - 2]!;
+            const last = pts[pts.length - 1]!;
+            const dx = last[0] - prev[0];
+            const dy = last[1] - prev[1];
+            const segLen = Math.hypot(dx, dy) || 1;
+            const ux = dx / segLen;
+            const uy = dy / segLen;
+
+            // Stop arrowhead cleanly at the edge of the destination counter so its numbers stay readable
+            const tipBack = Math.min(segLen * 0.42, counterSide * 0.56);
+            const shaftBack = Math.min(segLen * 0.62, tipBack + 6.5);
+            const tipX = last[0] - ux * tipBack;
+            const tipY = last[1] - uy * tipBack;
+            const shaftEndX = last[0] - ux * shaftBack;
+            const shaftEndY = last[1] - uy * shaftBack;
+            const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+            const shaftPts: Array<[number, number]> = [
+              ...pts.slice(0, -1),
+              [shaftEndX, shaftEndY],
+            ];
+            const polylineStr = shaftPts
+              .map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`)
+              .join(" ");
+
+            const accent =
+              replayMovePath.kind === "retreat"
+                ? "#ff9800"
+                : replayMovePath.kind === "advance"
+                  ? "#26c6da"
+                  : "#facc15";
+            const isDashed = replayMovePath.kind === "retreat";
+
+            return (
+              <g id="replay-move-path" data-testid="replay-move-path" pointerEvents="none">
+                {/* Origin hex dashed footprint */}
+                <polygon
+                  points={hexPointsStr(first[0], first[1])}
+                  fill={accent}
+                  fillOpacity={0.14}
+                  stroke={accent}
+                  strokeWidth={1.8}
+                  strokeDasharray="4 2.5"
+                />
+
+                {/* Dark outer casing for contrast over any terrain/counter */}
+                <polyline
+                  points={polylineStr}
+                  fill="none"
+                  stroke="rgba(20, 17, 15, 0.88)"
+                  strokeWidth={5.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeDasharray={isDashed ? "7 5" : undefined}
+                />
+                {/* Vivid inner movement shaft */}
+                <polyline
+                  points={polylineStr}
+                  fill="none"
+                  stroke={accent}
+                  strokeWidth={3.1}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeDasharray={isDashed ? "7 5" : undefined}
+                />
+
+                {/* Intermediate hex center waypoints */}
+                {pts.slice(1, -1).map(([wx, wy], i) => (
+                  <circle
+                    key={`wp-${i}`}
+                    cx={wx}
+                    cy={wy}
+                    r={3.2}
+                    fill={accent}
+                    stroke="#14110f"
+                    strokeWidth={1.3}
+                  />
+                ))}
+
+                {/* Origin dot */}
+                <circle
+                  cx={first[0]}
+                  cy={first[1]}
+                  r={5.4}
+                  fill="#14110f"
+                  stroke={accent}
+                  strokeWidth={2.2}
+                />
+                <circle cx={first[0]} cy={first[1]} r={2.1} fill="#ffffff" />
+
+                {/* Directional arrowhead pointing into destination counter */}
+                <g transform={`translate(${tipX.toFixed(1)}, ${tipY.toFixed(1)}) rotate(${deg.toFixed(1)})`}>
+                  <polygon
+                    points="-11,-6.2 1.8,0 -11,6.2 -7.8,0"
+                    fill={accent}
+                    stroke="#14110f"
+                    strokeWidth={1.5}
+                    strokeLinejoin="round"
+                  />
+                </g>
+              </g>
+            );
+          })()}
+
+        {replayCombat && (
+          <g id="replay-combat-overlay" data-testid="replay-combat-overlay" pointerEvents="none">
+            {/* Bombardment sightlines from artillery batteries to target hexes */}
+            {replayCombat.bombarders.flatMap((b) => {
+              const [bx, by] = hexCenter(hexCol(b.hex), hexRow(b.hex));
+              return replayCombat.defenders.map((d) => {
+                const [dx, dy] = hexCenter(hexCol(d.hex), hexRow(d.hex));
+                return (
+                  <g key={`bomb-line-${b.id}-${d.id}`}>
+                    <line
+                      x1={bx}
+                      y1={by}
+                      x2={dx}
+                      y2={dy}
+                      stroke="rgba(20, 17, 15, 0.72)"
+                      strokeWidth={3.6}
+                      strokeDasharray="6 4"
+                      strokeLinecap="round"
+                    />
+                    <line
+                      x1={bx}
+                      y1={by}
+                      x2={dx}
+                      y2={dy}
+                      stroke="#c084fc"
+                      strokeWidth={1.9}
+                      strokeDasharray="6 4"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                );
+              });
+            })}
+
+            {/* Ghost counter badges for units eliminated in this combat step */}
+            {[
+              ...replayCombat.attackers.map((u) => ({ u, role: "attacker" as const })),
+              ...replayCombat.defenders.map((u) => ({ u, role: "defender" as const })),
+            ]
+              .filter(({ u }) => u.eliminatedInCombat && !unitByHex.has(u.hex))
+              .map(({ u, role }) => {
+                const [cx, cy] = hexCenter(hexCol(u.hex), hexRow(u.hex));
+                const ringColor = role === "defender" ? "#ef4444" : "#38bdf8";
+                const gx = cx - counterSide / 2;
+                const gy = cy - counterSide / 2;
+                return (
+                  <g key={`elim-${u.id}`} data-testid={`replay-elim-marker-${u.id}`}>
+                    <rect
+                      x={gx - 2.5}
+                      y={gy - 2.5}
+                      width={counterSide + 5}
+                      height={counterSide + 5}
+                      rx={3}
+                      fill="rgba(24, 20, 18, 0.52)"
+                      stroke={ringColor}
+                      strokeWidth={2.4}
+                      strokeDasharray="3.5 2"
+                    />
+                    <line
+                      x1={gx + 4}
+                      y1={gy + 4}
+                      x2={gx + counterSide - 4}
+                      y2={gy + counterSide - 4}
+                      stroke={ringColor}
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                      opacity={0.85}
+                    />
+                    <line
+                      x1={gx + counterSide - 4}
+                      y1={gy + 4}
+                      x2={gx + 4}
+                      y2={gy + counterSide - 4}
+                      stroke={ringColor}
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                      opacity={0.85}
+                    />
+                    <text
+                      x={cx}
+                      y={gy + counterSide + 8.5}
+                      textAnchor="middle"
+                      fontSize={6.2}
+                      fontWeight={800}
+                      fill="#ffffff"
+                      stroke="#14110f"
+                      strokeWidth={2.2}
+                      paintOrder="stroke"
+                    >
+                      {u.designation.slice(0, 10)} ✕
+                    </text>
+                  </g>
+                );
+              })}
+          </g>
+        )}
 
         {/*
           Interactive on-map Retreat & Advance prompts (drawn above unit counters, NaW style):

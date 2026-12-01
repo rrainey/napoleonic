@@ -65,10 +65,15 @@ import { OrderOfBattlePanel } from "@/components/board/OrderOfBattlePanel";
 import {
   ReplayInspectorPanel,
   buildReplayTimeline,
-  seekReplayTimeline,
+  seekReplayStep,
   type ReplayTimeline,
   type TurnVpPoint,
 } from "@/components/board/ReplayInspectorPanel";
+import { ReplayCombatPopup } from "@/components/board/ReplayCombatPopup";
+import {
+  deriveReplayStepVisual,
+  type ReplayStepVisual,
+} from "@/components/board/replayVisuals";
 
 interface CuratedReplayItem {
   phase: string;
@@ -125,6 +130,7 @@ function PlayContent() {
   const alAiName = params.get("alAi") ?? "tactical-v0";
   const morningFogHold = params.get("fog") !== "0";
   const initialReplayParam = params.get("replay");
+  const initialReplayStep = Math.max(0, Number(params.get("step") ?? "0") || 0);
 
   const index = useMemo(() => getAusterlitzIndex(), []);
   const frenchPolicy = useMemo(() => makePolicy(frAiName, "french"), [frAiName]);
@@ -140,6 +146,10 @@ function PlayContent() {
   const [replayCursor, setReplayCursor] = useState<number>(0);
   const [replayPlaying, setReplayPlaying] = useState<boolean>(false);
   const [replaySpeed, setReplaySpeed] = useState<number>(4);
+  const [replayVisual, setReplayVisual] = useState<ReplayStepVisual>({
+    movePath: null,
+    combat: null,
+  });
   const [curatedReplays, setCuratedReplays] = useState<CuratedReplayItem[]>([]);
   const [liveVpHistory, setLiveVpHistory] = useState<TurnVpPoint[]>(() => {
     const init = createInitialState(index, { seed, recordEvents: false, morningFogHold });
@@ -211,10 +221,30 @@ function PlayContent() {
   const handleSeekReplay = useCallback(
     (timeline: ReplayTimeline, nextCursor: number) => {
       const clamped = Math.max(0, Math.min(timeline.actions.length, nextCursor));
-      const s = seekReplayTimeline(timeline, clamped, index);
+      const { prevState, state: s, action } = seekReplayStep(timeline, clamped, index);
+      let precedingAttack: {
+        prevState: GameState;
+        afterAttackState: GameState;
+        action: Extract<Action, { type: "DECLARE_ATTACK" }>;
+      } | null = null;
+      if (action?.type === "CHOOSE_EXCHANGE_LOSSES" && clamped >= 2) {
+        const prevAct = timeline.actions[clamped - 2];
+        if (prevAct?.type === "DECLARE_ATTACK") {
+          const prevSnap = seekReplayStep(timeline, clamped - 1, index);
+          if (prevSnap.prevState) {
+            precedingAttack = {
+              prevState: prevSnap.prevState,
+              afterAttackState: prevSnap.state,
+              action: prevAct,
+            };
+          }
+        }
+      }
+      const visual = deriveReplayStepVisual(prevState, s, action, index, precedingAttack);
       stateRef.current = s;
       setState(s);
       setReplayCursor(clamped);
+      setReplayVisual(visual);
       if (clamped >= timeline.actions.length) setReplayPlaying(false);
     },
     [index]
@@ -228,7 +258,8 @@ function PlayContent() {
         frenchPolicyId?: string;
         alliedPolicyId?: string;
       },
-      fallbackLabel: string
+      fallbackLabel: string,
+      initialCursor = 0
     ) => {
       if (!Array.isArray(parsed.actions) || typeof parsed.seed !== "number") {
         throw new Error("Replay JSON must include numeric `seed` and `actions` array.");
@@ -244,7 +275,7 @@ function PlayContent() {
           : fallbackLabel;
       const timeline = buildReplayTimeline(index, parsed.seed, parsed.actions, label);
       setReplayTimeline(timeline);
-      handleSeekReplay(timeline, 0);
+      handleSeekReplay(timeline, initialCursor);
     },
     [handleSeekReplay, index]
   );
@@ -272,7 +303,7 @@ function PlayContent() {
   );
 
   const loadCuratedReplay = useCallback(
-    async (phase: string, file: string, title?: string) => {
+    async (phase: string, file: string, title?: string, initialCursor = 0) => {
       try {
         const res = await fetch(`/api/replays/${encodeURIComponent(phase)}/${encodeURIComponent(file)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -282,7 +313,7 @@ function PlayContent() {
           frenchPolicyId?: string;
           alliedPolicyId?: string;
         };
-        openReplayPayload(parsed, title ?? file.replace(/\.json$/i, ""));
+        openReplayPayload(parsed, title ?? file.replace(/\.json$/i, ""), initialCursor);
       } catch (err) {
         notifications.show({
           color: "red",
@@ -317,8 +348,8 @@ function PlayContent() {
     const parts = initialReplayParam.split("/");
     if (parts.length !== 2) return;
     autoLoadedReplayRef.current = initialReplayParam;
-    void loadCuratedReplay(parts[0]!, parts[1]!);
-  }, [initialReplayParam, loadCuratedReplay]);
+    void loadCuratedReplay(parts[0]!, parts[1]!, undefined, initialReplayStep);
+  }, [initialReplayParam, initialReplayStep, loadCuratedReplay]);
 
   // Auto-playback timer when Replay Play is active
   useEffect(() => {
@@ -736,6 +767,7 @@ function PlayContent() {
                   setReplayPlaying(false);
                   setReplayTimeline(null);
                   setReplayCursor(0);
+                  setReplayVisual({ movePath: null, combat: null });
                   const fresh = createInitialState(index, { seed, recordEvents: true, morningFogHold });
                   stateRef.current = fresh;
                   setState(fresh);
@@ -1092,36 +1124,44 @@ function PlayContent() {
         <HexBoard
           state={state}
           index={index}
-          selectedUnitId={selectedUnitId}
-          reachableCosts={reachableCosts}
-          selectedAttackerIds={attIds}
-          selectedBombardIds={bombIds}
-          selectedDefenderIds={defIds}
+          selectedUnitId={replayMode ? null : selectedUnitId}
+          reachableCosts={replayMode ? new Map() : reachableCosts}
+          selectedAttackerIds={replayMode ? (replayVisual.combat?.attackerIds ?? []) : attIds}
+          selectedBombardIds={replayMode ? (replayVisual.combat?.bombardIds ?? []) : bombIds}
+          selectedDefenderIds={replayMode ? (replayVisual.combat?.defenderIds ?? []) : defIds}
           mustAttackIds={
+            !replayMode &&
             !state.pendingCombat &&
             (state.phase === "french_combat" || state.phase === "allied_combat")
               ? obligations.mustAttackIds
               : []
           }
           mustDefendIds={
+            !replayMode &&
             !state.pendingCombat &&
             (state.phase === "french_combat" || state.phase === "allied_combat")
               ? obligations.mustDefendIds
               : []
           }
-          advanceHexes={advanceHexes}
+          advanceHexes={replayMode ? new Set() : advanceHexes}
           pendingCanAct={!isAiTurn && !replayMode}
           onRetreatChoice={handleRetreatChoice}
           onAdvanceChoice={handleAdvanceChoice}
+          replayMovePath={replayMode ? replayVisual.movePath : null}
+          replayCombat={replayMode ? replayVisual.combat : null}
           bottomLeftOverlay={
-            <CrtFloatingWindow
-              open
-              docked
-              liveOddsSelection={liveOddsSelection}
-              onSelectOddsColumn={handleSelectOddsColumn}
-              onResolveAttack={handleResolveSelectedAttack}
-              canResolve={Boolean(combatPreview?.legal && !isAiTurn && !replayMode)}
-            />
+            replayMode && replayVisual.combat ? (
+              <ReplayCombatPopup combat={replayVisual.combat} />
+            ) : (
+              <CrtFloatingWindow
+                open
+                docked
+                liveOddsSelection={liveOddsSelection}
+                onSelectOddsColumn={handleSelectOddsColumn}
+                onResolveAttack={handleResolveSelectedAttack}
+                canResolve={Boolean(combatPreview?.legal && !isAiTurn && !replayMode)}
+              />
+            )
           }
           showVcOverlays={showVcOverlays}
           showWestBank={showWestBank}
