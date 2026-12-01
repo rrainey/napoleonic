@@ -194,7 +194,7 @@ export function CrtFloatingWindow({
         left: docked ? undefined : 24,
         bottom: docked ? undefined : 24,
         zIndex: docked ? 30 : 400,
-        width: collapsed ? 210 : "min(410px, calc(100vw - 460px))",
+        width: collapsed ? 245 : "min(410px, calc(100vw - 460px))",
         background: "rgba(22, 19, 17, 0.92)",
         backdropFilter: "blur(4px)",
         borderColor: live ? "rgba(255, 193, 7, 0.75)" : "#57534e",
@@ -215,7 +215,7 @@ export function CrtFloatingWindow({
       >
         <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
           <Text size="xs" fw={700} c="orange.3" style={{ whiteSpace: "nowrap" }}>
-            1979 CRT
+            COMBAT RESULTS TABLE
           </Text>
           {live && (
             <Badge

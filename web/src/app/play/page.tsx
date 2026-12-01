@@ -157,6 +157,7 @@ function PlayContent() {
     return [{ turn: 1, hour: index.pack.turnHours[0] ?? "07:00", frenchVp: v0.frenchVp, alliedVp: v0.alliedVp, netVp: v0.netVp }];
   });
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
+  const [highlightedParentId, setHighlightedParentId] = useState<string | null>(null);
   const [selectedFriendlyIds, setSelectedFriendlyIds] = useState<string[]>([]);
   const [defIds, setDefIds] = useState<string[]>([]);
   const [reduceOdds, setReduceOdds] = useState<number>(0);
@@ -1108,13 +1109,21 @@ function PlayContent() {
             <OrderOfBattlePanel
               state={state}
               index={index}
-              selectedUnitId={selectedUnitId}
-              onSelectUnit={(unitId) => {
-                const u = state.units.find((x) => x.id === unitId);
-                if (u && !u.eliminated && !u.offMap && u.hex !== null) {
-                  handleUnitClick(unitId, u.hex);
-                }
-              }}
+              selectedUnitId={replayMode ? null : selectedUnitId}
+              highlightedParentId={highlightedParentId}
+              onSelectParent={(parentId) =>
+                setHighlightedParentId((prev) => (prev === parentId ? null : parentId))
+              }
+              onSelectUnit={
+                replayMode
+                  ? undefined
+                  : (unitId) => {
+                      const u = state.units.find((x) => x.id === unitId);
+                      if (u && !u.eliminated && !u.offMap && u.hex !== null) {
+                        handleUnitClick(unitId, u.hex);
+                      }
+                    }
+              }
             />
           </Stack>
         </ScrollArea>
@@ -1147,6 +1156,7 @@ function PlayContent() {
           pendingCanAct={!isAiTurn && !replayMode}
           onRetreatChoice={handleRetreatChoice}
           onAdvanceChoice={handleAdvanceChoice}
+          highlightedParentId={highlightedParentId}
           replayMovePath={replayMode ? replayVisual.movePath : null}
           replayCombat={replayMode ? replayVisual.combat : null}
           bottomLeftOverlay={

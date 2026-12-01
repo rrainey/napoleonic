@@ -27,3 +27,18 @@ body {
   animation: none;
   opacity: 1 !important;
 }
+
+/* Throbbing yellow light behind units of a selected parent echelon */
+@keyframes parentHexThrob {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.parent-hex-throb {
+  animation: parentHexThrob 1.3s ease-in-out infinite;
+}

@@ -92,6 +92,8 @@ export interface HexBoardProps {
   onRetreatChoice?: (unitId: string, toHex: HexId | null) => void;
   /** Direct on-map advance choice (arrow click -> unitId + destHex, HOLD -> null). */
   onAdvanceChoice?: (unitId: string, toHex: HexId | null) => void;
+  /** Optional parent echelon ID whose constituent on-map units pulse with a yellow hex glow. */
+  highlightedParentId?: string | null;
   /** Replay hex-to-hex movement / retreat / advance arrow overlay. */
   replayMovePath?: ReplayMovePath | null;
   /** Replay combat engagement overlay (bombardment lines + eliminated unit markers). */
@@ -121,6 +123,7 @@ export function HexBoard({
   pendingCanAct,
   onRetreatChoice,
   onAdvanceChoice,
+  highlightedParentId = null,
   replayMovePath = null,
   replayCombat = null,
   bottomLeftOverlay,
@@ -216,6 +219,19 @@ export function HexBoard({
     return map;
   }, [replayCombat]);
 
+  const highlightedParentHexes = useMemo(() => {
+    if (!highlightedParentId) return null;
+    const hexes: HexId[] = [];
+    for (const u of state.units) {
+      if (u.eliminated || u.offMap || u.hex === null) continue;
+      const uDef = index.unitDefById.get(u.id);
+      if (uDef?.parentId === highlightedParentId) {
+        hexes.push(u.hex);
+      }
+    }
+    return hexes.length > 0 ? hexes : null;
+  }, [highlightedParentId, index.unitDefById, state.units]);
+
   // Engine-derived ZOC & LoC inspector overlays (only computed when toggled ON)
   const zocSets = useMemo(() => {
     if (!showZocOverlay) return null;
@@ -305,6 +321,15 @@ export function HexBoard({
         viewBox={`0 0 ${width} ${height}`}
         style={{ width: "100%", minWidth: 960, height: "auto", display: "block" }}
       >
+        <defs>
+          <filter id="parent-yellow-glow" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
         <rect x={0} y={0} width={width} height={height} fill="#f7f1e6" />
 
         {/* Base hexes */}
@@ -752,6 +777,33 @@ export function HexBoard({
           })}
         </g>
 
+        {/* Throbbing yellow hex glow behind constituent units of a selected OOB parent echelon */}
+        {highlightedParentHexes && (
+          <g
+            id="parent-echelon-highlight"
+            data-testid="parent-echelon-highlight"
+            className="parent-hex-throb"
+            pointerEvents="none"
+          >
+            {highlightedParentHexes.map((hid) => {
+              const [cx, cy] = hexCenter(hexCol(hid), hexRow(hid));
+              const pts = hexPointsStr(cx, cy);
+              return (
+                <g key={`ph-${hid}`} filter="url(#parent-yellow-glow)">
+                  <polygon
+                    points={pts}
+                    fill="#fde047"
+                    fillOpacity={0.58}
+                    stroke="#facc15"
+                    strokeWidth={3.0}
+                  />
+                  <circle cx={cx} cy={cy} r={HEX_R * 0.72} fill="#fef08a" fillOpacity={0.45} />
+                </g>
+              );
+            })}
+          </g>
+        )}
+
         {/* Units */}
         <g id="units">
           {state.units
@@ -1000,12 +1052,12 @@ export function HexBoard({
                   strokeDasharray="4 2.5"
                 />
 
-                {/* Dark outer casing for contrast over any terrain/counter */}
+                {/* Soft semi-transparent gray casing for subtle legibility without heavy dark outlines */}
                 <polyline
                   points={polylineStr}
                   fill="none"
-                  stroke="rgba(20, 17, 15, 0.88)"
-                  strokeWidth={5.8}
+                  stroke="rgba(100, 116, 139, 0.35)"
+                  strokeWidth={5.2}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeDasharray={isDashed ? "7 5" : undefined}
@@ -1027,10 +1079,10 @@ export function HexBoard({
                     key={`wp-${i}`}
                     cx={wx}
                     cy={wy}
-                    r={3.2}
+                    r={3.0}
                     fill={accent}
-                    stroke="#14110f"
-                    strokeWidth={1.3}
+                    stroke="rgba(100, 116, 139, 0.45)"
+                    strokeWidth={1.1}
                   />
                 ))}
 
@@ -1038,20 +1090,20 @@ export function HexBoard({
                 <circle
                   cx={first[0]}
                   cy={first[1]}
-                  r={5.4}
-                  fill="#14110f"
-                  stroke={accent}
-                  strokeWidth={2.2}
+                  r={4.8}
+                  fill={accent}
+                  stroke="rgba(100, 116, 139, 0.5)"
+                  strokeWidth={1.5}
                 />
-                <circle cx={first[0]} cy={first[1]} r={2.1} fill="#ffffff" />
+                <circle cx={first[0]} cy={first[1]} r={2.0} fill="#ffffff" />
 
                 {/* Directional arrowhead pointing into destination counter */}
                 <g transform={`translate(${tipX.toFixed(1)}, ${tipY.toFixed(1)}) rotate(${deg.toFixed(1)})`}>
                   <polygon
                     points="-11,-6.2 1.8,0 -11,6.2 -7.8,0"
                     fill={accent}
-                    stroke="#14110f"
-                    strokeWidth={1.5}
+                    stroke="rgba(100, 116, 139, 0.48)"
+                    strokeWidth={1.1}
                     strokeLinejoin="round"
                   />
                 </g>

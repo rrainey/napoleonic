@@ -35,12 +35,16 @@ export function OrderOfBattlePanel({
   state,
   index,
   selectedUnitId,
+  highlightedParentId = null,
   onSelectUnit,
+  onSelectParent,
 }: {
   state: GameState;
   index: ScenarioIndex;
   selectedUnitId?: string | null;
+  highlightedParentId?: string | null;
   onSelectUnit?: (unitId: string) => void;
+  onSelectParent?: (parentId: string) => void;
 }) {
   const [side, setSide] = useState<Side>("french");
   const [expanded, setExpanded] = useState<boolean>(true);
@@ -155,6 +159,7 @@ export function OrderOfBattlePanel({
                 });
                 const allEliminated = units.every((uDef) => unitStateById.get(uDef.id)?.eliminated);
                 const firstEntryTurn = units.find((u) => u.entryTurn !== null)?.entryTurn ?? null;
+                const isHighlighted = highlightedParentId === p.id;
 
                 return (
                   <Paper
@@ -162,29 +167,72 @@ export function OrderOfBattlePanel({
                     withBorder
                     p={6}
                     radius="xs"
+                    data-testid={`oob-parent-${p.id}`}
+                    role={onSelectParent ? "button" : undefined}
+                    tabIndex={onSelectParent ? 0 : undefined}
+                    aria-pressed={onSelectParent ? isHighlighted : undefined}
+                    title={
+                      onSelectParent
+                        ? isHighlighted
+                          ? `Click to clear map highlight for ${p.name}`
+                          : `Click to highlight ${p.name} units on the map`
+                        : undefined
+                    }
+                    onClick={() => onSelectParent?.(p.id)}
+                    onKeyDown={(ev) => {
+                      if (onSelectParent && (ev.key === "Enter" || ev.key === " ")) {
+                        ev.preventDefault();
+                        onSelectParent(p.id);
+                      }
+                    }}
                     style={{
-                      background: allEliminated
-                        ? "#f3f4f6"
-                        : pSt.shattered
-                          ? "#fef2f2"
-                          : pSt.demoralized
-                            ? "#fff5f5"
-                            : "#fafaf9",
-                      borderColor: pSt.demoralized ? "#fca5a5" : "#e5e7eb",
-                      opacity: allEliminated ? 0.65 : 1,
+                      cursor: onSelectParent ? "pointer" : "default",
+                      background: isHighlighted
+                        ? "#fefce8"
+                        : allEliminated
+                          ? "#f3f4f6"
+                          : pSt.shattered
+                            ? "#fef2f2"
+                            : pSt.demoralized
+                              ? "#fff5f5"
+                              : "#fafaf9",
+                      borderColor: isHighlighted
+                        ? "#eab308"
+                        : pSt.demoralized
+                          ? "#fca5a5"
+                          : "#e5e7eb",
+                      boxShadow: isHighlighted
+                        ? "0 0 0 1.5px rgba(234, 179, 8, 0.45)"
+                        : undefined,
+                      opacity: allEliminated && !isHighlighted ? 0.65 : 1,
+                      transition: "background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease",
                     }}
                   >
                     <Group justify="space-between" gap={4} wrap="nowrap" mb={2}>
-                      <Text
-                        size="11px"
-                        fw={700}
-                        truncate
-                        c={allEliminated ? "dimmed" : pSt.demoralized ? "red.9" : "dark.8"}
-                        style={{ textDecoration: allEliminated ? "line-through" : undefined }}
-                        title={`${p.name} (${p.tier}) · Starting ${p.startingCs} CS · Cohesion threshold ${p.cohesionThreshold}`}
-                      >
-                        {p.name}
-                      </Text>
+                      <Group gap={5} wrap="nowrap" style={{ minWidth: 0 }}>
+                        {isHighlighted && (
+                          <span
+                            style={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: "50%",
+                              background: "#eab308",
+                              boxShadow: "0 0 6px rgba(234, 179, 8, 0.9)",
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        <Text
+                          size="11px"
+                          fw={700}
+                          truncate
+                          c={allEliminated ? "dimmed" : pSt.demoralized ? "red.9" : "dark.8"}
+                          style={{ textDecoration: allEliminated ? "line-through" : undefined }}
+                          title={`${p.name} (${p.tier}) · Starting ${p.startingCs} CS · Cohesion threshold ${p.cohesionThreshold}`}
+                        >
+                          {p.name}
+                        </Text>
+                      </Group>
                       <Group gap={3} wrap="nowrap">
                         {allOffMap && firstEntryTurn && (
                           <Badge size="xs" color="gray" variant="outline">
@@ -262,14 +310,19 @@ export function OrderOfBattlePanel({
                               : `On map ${hexLabel}`
                         }`;
 
+                        const canClickUnit = Boolean(onSelectUnit && !eliminated && !offMap);
+
                         return (
                           <button
                             key={uDef.id}
                             type="button"
                             title={titleText}
-                            disabled={eliminated || offMap}
-                            onClick={() => {
-                              if (!eliminated && !offMap) onSelectUnit?.(uDef.id);
+                            disabled={!canClickUnit}
+                            onClick={(ev) => {
+                              if (canClickUnit) {
+                                ev.stopPropagation();
+                                onSelectUnit?.(uDef.id);
+                              }
                             }}
                             style={{
                               display: "inline-flex",
@@ -295,7 +348,8 @@ export function OrderOfBattlePanel({
                                     : "#ffffff",
                               color: eliminated ? "#6b7280" : "#1f2937",
                               opacity: eliminated ? 0.58 : offMap ? 0.78 : 1,
-                              cursor: eliminated || offMap ? "default" : "pointer",
+                              cursor: canClickUnit ? "pointer" : "inherit",
+                              pointerEvents: canClickUnit ? "auto" : "none",
                             }}
                           >
                             <span
