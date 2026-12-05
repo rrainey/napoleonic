@@ -1,0 +1,30 @@
+---
+import { withBase } from "../lib/url";
+
+export interface Props {
+  /** Path relative to public/ (e.g. "assets/austerlitz-map.svg"). */
+  src: string;
+  alt: string;
+  label?: string;
+  caption: string;
+  maxWidth?: string;
+}
+
+const { src, alt, label, caption, maxWidth } = Astro.props;
+const resolvedSrc = withBase(src);
+---
+
+<figure class="figure-frame">
+  <a href={resolvedSrc} target="_blank" rel="noreferrer" title="Open full-resolution vector image in new tab">
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      loading="lazy"
+      style={maxWidth ? `max-width:${maxWidth};margin:0 auto;` : undefined}
+    />
+  </a>
+  <figcaption class="figure-caption">
+    {label && <strong>{label} — </strong>}
+    <Fragment set:html={caption} />
+  </figcaption>
+</figure>

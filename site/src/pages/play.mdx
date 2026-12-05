@@ -1,0 +1,205 @@
+import MonographLayout from "../layouts/MonographLayout.astro";
+import Figure from "../components/Figure.astro";
+import Callout from "../components/Callout.astro";
+import { REPO_URL, docUrl, withBase } from "../lib/url";
+
+<MonographLayout
+  title="Human Play, Build Guide & Practical Walkthrough"
+  eyebrow="Section 04 · Play & Print-and-Play"
+  lead="How to clone, build, and launch the battlefield locally against the Phase 07 Neural Champion, download the tabletop Print-and-Play kit, and master turn flow, movement, combat, cohesion, and victory conditions."
+  activeNav="play/"
+  meta={[
+    { label: "Rules Version", value: "austerlitz-v1.4" },
+    { label: "Default AI", value: "Phase 07 Neural Champion (expectimax-v7)" },
+    { label: "Runtime", value: "Node.js ≥ 20/22 · Next.js Web UI" },
+  ]}
+>
+
+## 1. Download, Build &amp; Run Locally
+
+### Prerequisites
+- **Required:** Node.js (`v20+`, `v26` recommended) and `npm`.
+- **Optional (Native / GPU Accelerators):** `g++` (C++20) for 20-core `austerlitz_sim`; NVIDIA CUDA Toolkit (`nvcc`, `sm_120` or target arch) for GPU rollouts and MLP training.
+- **Optional (Map &amp; PDF Regeneration):** Python 3 (`cairosvg` / `weasyprint` or `reportlab` as used by `scripts/generate-austerlitz-*.py`).
+
+### Quickstart Commands
+
+```bash
+# 1. Clone and install workspace dependencies
+git clone https://github.com/rrainey/napoleonic.git
+cd napoleonic
+npm install
+
+# 2. Verify the canonical engine, simulator, and RSI test suites
+npm test
+
+# 3. Launch the interactive Web UI at http://localhost:3000
+npm run dev
+```
+
+### Optional Simulator, RSI &amp; Accelerator Commands
+
+```bash
+npm run sim:baseline       # Run Phase 00 paired-seed baseline cross-play matrix
+npm run sim:audit          # Run 100-game diagnostic Historical Progression Audit
+npm run rsi:run            # Execute parallel French/Allied RSI evolution
+npm run build:native       # Compile 20-core C++20 accelerator (packages/native-sim)
+npm run build:cuda         # Compile NVIDIA CUDA rollout & MLP trainer
+npm run map:austerlitz     # Regenerate map SVGs, counters, Arch C PDF & data.json
+npm run booklet:austerlitz:pdf  # Regenerate the 5-page U.S. Letter Rules Booklet PDF
+```
+
+### Web UI Modes &amp; Replay Inspector
+Launching [`http://localhost:3000`](http://localhost:3000) lets you configure:
+- **Play French vs. AI** or **Play Allied vs. AI** against any checkpoint in the ladder (`Phase 07 RSI Neural Champion`, `Expectimax v5`, `Tactical v0`, `Greedy EV`, or `Random Legal`).
+- **Hotseat (2 Human)** or **Watch AI vs. AI** on any deterministic RNG seed (default `1805`).
+- **Morning Fog Hold toggle:** Enabled by default (holds Soult's Saint-Hilaire, Vandamme, and IV Artillery on Turn 1 until 08:00).
+- **One-Click Curated Replay Inspector:** Step turn-by-turn or play/pause through curated Phase 07 battles with a live Turn 1–10 Net VP chart, movement/retreat arrows, engine-derived **ZOC** and **LoC/Supply** overlays, OOB parent echelon highlighting, and CRT roll pop-ups.
+
+---
+
+## 2. Print-and-Play Tabletop Kit (`austerlitz-v1.4`)
+
+All three print-ready PDFs are generated directly from the same map and pieces used by the TypeScript and C++ game engines:
+
+<div class="artifact-list">
+  <a class="artifact-item" href={withBase("assets/austerlitz-map-arch-c.pdf")} target="_blank" rel="noreferrer">
+    <span class="artifact-title">Arch C Vector Map (18" × 24" PDF)</span>
+    <span class="artifact-desc">Exact 14.0 mm flat-to-flat hexes, terrain legend, 1979 SPI CRT reference, LoC edges, and reinforcement arrows.</span>
+  </a>
+  <a class="artifact-item" href={withBase("assets/austerlitz-counters-letter.pdf")} target="_blank" rel="noreferrer">
+    <span class="artifact-title">U.S. Letter Counter Sheet (PDF)</span>
+    <span class="artifact-desc">63 MIL-STD-2525 unit counters (12.5 mm) + 24 cohesion/game markers, exterior crop ticks, and 100 mm print calibration bar.</span>
+  </a>
+  <a class="artifact-item" href={withBase("assets/austerlitz-rules-booklet-letter.pdf")} target="_blank" rel="noreferrer">
+    <span class="artifact-title">Rules &amp; Setup Booklet (5-Page Letter PDF)</span>
+    <span class="artifact-desc">Complete printable Austerlitz rules, 07:00 setup table, parent cohesion thresholds, and campaign VP scoring summary.</span>
+  </a>
+</div>
+
+---
+
+## 3. Practical Gameplay Walkthrough (`austerlitz-v1.4`)
+
+For the complete normative text, consult <a href={docUrl("docs/rules/austerlitz.md")} target="_blank" rel="noreferrer"><code>docs/rules/austerlitz.md</code></a>. Below is the practical play guide covering everything needed to command your first game.
+
+### 3.1 Reading the Counters
+Each square counter displays its **MIL-STD-2525 arm symbol** (Infantry `✕`, Cavalry `/`, Artillery `●`) and **echelon size** (`XX` Division, `X` Brigade), its **unit name**, its **Parent Formation tag** (used for Formation Cohesion), **Combat Strength (CS)** at bottom-left, and **Movement Allowance (MA)** at bottom-right.
+
+<Figure
+  src="assets/figures/unit-legend.svg"
+  alt="Counter anatomy and MIL-STD-2525 unit legend"
+  label="Figure 5"
+  maxWidth="680px"
+  caption="<strong>Unit Counter Anatomy.</strong> French counters are blue-on-white; Russian counters white-on-green; Austrian counters black-on-yellow. Every unit belongs to one of 16 Parent Formations tracked for echelon demoralization."
+/>
+
+### 3.2 Sequence of Play (10 Hourly Turns · 07:00–16:00)
+Each hourly turn resolves six sequential sub-phases:
+1. **French Start-of-Turn Cohesion Check** *(automatic)* — Traces French Lines of Communication (LoC) to the West edge (`col 1`); isolated parents take `+2` strain.
+2. **French Movement Phase** — Move French units and enter eligible reinforcements (Turn 2 `0127` Friant/III Corps; Turn 3 `0108` Bernadotte/I Corps).
+3. **French Combat Phase** — Resolve all mandatory ZOC attacks and any optional artillery bombardments.
+4. **Allied Start-of-Turn Cohesion Check** *(automatic)* — Traces Allied LoC to the North (`row 1`) or East (`col 31`) edges.
+5. **Allied Movement Phase** — Move Coalition units.
+6. **Allied Combat Phase** — Resolve mandatory and optional Coalition attacks.
+
+Victory Points and Campaign Outcome are evaluated immediately after the **Turn 10 (`16:00`) Allied Combat Phase**.
+
+### 3.3 Movement, Terrain, Streams &amp; Zones of Control
+- **No Stacking:** Units may pass *through* friendly hexes, but at most **one unit** may occupy any hex at the end of movement, retreat, or advance.
+- **Movement Costs:** Clear, Road, Building, Walled (Pheasantry), and Fortified (Santon) cost **1 MP**. Moving **uphill** (`Low → Shoulder` or `Shoulder → Crest`) adds **+1 MP** (total 2 MP) — **negated when entering along a connected Road**.
+- **Woods &amp; Ponds:** Closed woods and the Satschan/Menitz ponds are **impassable** and block artillery LOS. `woods-road` hexes cost 1 MP but may be entered/exited *only* across connected road hexsides.
+- **Goldbach &amp; Litava Streams:** Stream hexsides are **impassable** to movement, retreat, advance, melee, and ZOC except at marked crossings:
+  - **4 Full Bridges** (`Girzikowitz 1209–1309`, `Puntowitz 1113–1213`, `Sokolnitz castle 0723–0823`, `Telnitz 0527–0627`): **1 MP**, all arms, full ZOC and LoC.
+  - **Kobelnitz Ford / Causeway** (`0917–1017`, amber `F`): **2 MP**, Infantry &amp; Cavalry only. **Impassable to Artillery** (artillery cannot cross or project ZOC across it, though unengaged artillery may bombard across it at range 1).
+  - **Litava River:** Zero crossings — forms the southern trap behind the Allied left wing.
+- **Sticky Zones of Control (ZOC):** Every unit exerts ZOC into adjacent passable hexes (not ponds/woods, not across impassable streams, and no artillery ZOC across the Kobelnitz ford). Entering an enemy ZOC immediately ends movement; starting a Movement Phase in an enemy ZOC pins the unit until resolved in combat.
+
+### 3.4 Combat, Artillery Bombardment &amp; the 1979 SPI CRT
+- **Mandatory Contact:** At the start of Combat, every phasing unit in an enemy ZOC **must attack**, and every enemy unit with a phasing unit in its ZOC **must be attacked**. No melee occurs across impassable stream hexsides.
+- **Terrain Defense:** Units defending in a **Building** (village/castle), **Woods-road**, **Walled** (Pheasantry `0821`), or **Fortified** (Santon `1503`) hex **double (`×2`)** their printed CS. Elevation does *not* multiply defense; instead, it shifts the odds column.
+- **Artillery Bombardment:** Unengaged artillery may fire alone or join a combined attack at **Range 2** (from Low/Shoulder) or **Range 2–3** (from Crest), or **Range 1** directly across an impassable stream or ford. LOS is blocked only by intermediate `woods`, `woods-road`, or `pond` hexes. Bombarding artillery is immune to `Ae`, `Ar`, and `Ee` losses and may optionally retreat 1 hex.
+- **Odds &amp; Column Shifts:** Compute `Attack CS / Defense CS` rounded down in the defender's favor, optionally apply a **voluntary odds reduction** (clickable right on the docked lower-right CRT inset — crucial for dropping `3-1 → 2-1` to avoid `Ee` Exchanges on elite units!), then apply cumulative column shifts:
+  - **Defending Uphill (`−1` column):** If *every* adjacent attacker is strictly lower than *every* defender.
+  - **Demoralized Attacker (`−1` column)** / **Demoralized Defender (`+1` column):** If ≥50% of that side's participating printed CS belongs to demoralized parent formation(s).
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Die \ Odds</th>
+        <th class="num">1-5</th>
+        <th class="num">1-4</th>
+        <th class="num">1-3</th>
+        <th class="num">1-2</th>
+        <th class="num">1-1</th>
+        <th class="num">2-1</th>
+        <th class="num">3-1</th>
+        <th class="num">4-1</th>
+        <th class="num">5-1</th>
+        <th class="num">6-1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1</strong></td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td></tr>
+      <tr><td><strong>2</strong></td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td></tr>
+      <tr><td><strong>3</strong></td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td></tr>
+      <tr><td><strong>4</strong></td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-dr">Dr</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td><td class="crt-cell-de">De</td></tr>
+      <tr><td><strong>5</strong></td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-ee">Ee</td><td class="crt-cell-ee">Ee</td><td class="crt-cell-ee">Ee</td><td class="crt-cell-de">De</td></tr>
+      <tr><td><strong>6</strong></td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ae">Ae</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-ar">Ar</td><td class="crt-cell-ee">Ee</td><td class="crt-cell-ee">Ee</td><td class="crt-cell-ee">Ee</td><td class="crt-cell-de">De</td></tr>
+    </tbody>
+  </table>
+</div>
+
+*Result codes:* **`Ae`** Attacker Eliminated · **`Ar`** Attacker Retreats 1 hex · **`Ee`** Exchange (defenders eliminated; attacker removes ≥ defenders' printed CS) · **`Dr`** Defender Retreats 1 hex · **`De`** Defender Eliminated. Undemoralized adjacent attackers may advance 1 hex into a vacated defender hex; a unit with no legal retreat hex (blocked by enemy ZOC, streams, ponds, or map edge) is eliminated.
+
+<div class="figure-grid-2">
+  <Figure
+    src="assets/figures/combat-combined.svg"
+    alt="Combined multi-hex attack illustration"
+    label="Figure 6"
+    caption="<strong>Combined Attacks &amp; Multi-Hex Flanking.</strong> Flanking onto matching Shoulder/Crest elevation cancels the Defender Uphill <code>−1</code> shift."
+  />
+  <Figure
+    src="assets/figures/combat-bombardment.svg"
+    alt="Artillery bombardment range and LOS illustration"
+    label="Figure 7"
+    caption="<strong>Artillery Bombardment.</strong> Range 2 (Low/Shoulder) or Range 3 (Crest); immune to <code>Ae/Ar/Ee</code> losses."
+  />
+</div>
+
+<Figure
+  src="assets/figures/combat-retreat.svg"
+  alt="Retreat, ZOC blocking, and advance after combat illustration"
+  label="Figure 8"
+  maxWidth="700px"
+  caption="<strong>Retreats, ZOC Trapping &amp; Advance After Combat.</strong> Cutting an enemy's retreat exits with ZOC or pinning it against the Goldbach/Litava turns ordinary <code>Dr</code> results into instant eliminations."
+/>
+
+### 3.5 Victory Conditions &amp; Opening Pointers
+Final score is **`Net VP = French VP − Allied VP`** at `16:00`:
+
+| VP Category | French VP | Allied VP |
+|---|---|---|
+| **Eliminated Enemy Strength** | `+1 VP` / Allied CS | `+1 VP` / French CS |
+| **Parent Demoralized / Shattered** | `+4/+6/+10` (Minor/Major/Guard) + `+4` Shatter | `+4/+6/+10` (Minor/Major/Reserve) + `+4` Shatter |
+| **Pratzen Heights (`1617` &amp; `1520`)** | **`+16 VP`** (both) or **`+6 VP`** (one) | `+4 VP` (both) |
+| **Brünn–Vienna Line (cols 1–4, south of Schlapanitz, w/ LoC)** | — | `+1 VP` / CS (cap **`+10 VP`**) |
+| **Brünn Road Severed (`0808` Schlapanitz or `1005` Zuran)** | — | **`+8 VP`** |
+| **Northern Anchor (`1503` Santon vs. `2009`+`2606`)** | `+6 VP` (both Blasowitz &amp; Holubitz) | `+6 VP` (Santon) |
+| **Southern Pocket &amp; Operational Isolation** | **`+1.5 VP`**/pocketed CS at 16:00 + **`+2 VP`**/isolated parent-turn (cap `+12`) | — |
+
+**Campaign Outcome Tiers:**
+- **French Decisive Victory (Peace of Pressburg):** `Net VP ≥ +20`, Reserve not Shattered, Brünn road open.
+- **French Tactical Victory:** `Net VP` `+10` to `+19` (or `≥ +20` with Reserve shattered / Brünn road cut).
+- **Draw / Contested Campaign:** `Net VP` `+1` to `+9`.
+- **Allied Strategic Victory:** `Net VP ≤ 0`.
+
+<Callout kind="human" title="Practical Tips Against the Phase 07 Neural Champion">
+  <ul>
+    <li><strong>Playing French:</strong> Hold the Goldbach bridgeheads with Legrand until Friant arrives at <code>0127</code> on Turn 2; never feed Soult into uphill <code>1-2</code> contacts at Pratzen — stage IV Artillery and flank onto Shoulder hexes (<code>1518</code>/<code>1717</code>) first, then swing south toward Augezd (<code>1426</code>) to trigger Allied LoC isolation.</li>
+    <li><strong>Playing Allied:</strong> Do not leave the Pratzen summit unscreened while pushing south; force exchanges in the north against Lannes/Murat before Bernadotte arrives at <code>0108</code> on Turn 3, and keep a friendly road hex open behind your south wing so French cavalry cannot snap the Litava pocket shut.</li>
+  </ul>
+</Callout>
+
+</MonographLayout>

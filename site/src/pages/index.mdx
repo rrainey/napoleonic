@@ -1,0 +1,156 @@
+import MonographLayout from "../layouts/MonographLayout.astro";
+import ProgressionChart from "../components/ProgressionChart.astro";
+import Callout from "../components/Callout.astro";
+import { REPO_URL, docUrl, withBase } from "../lib/url";
+
+<MonographLayout
+  title="Recursive Self-Improvement for Historical Napoleonic Wargame AI"
+  eyebrow="Research Monograph · MIT Open Source"
+  lead="An experimental platform investigating how archived Recursive Self-Improvement (RSI), chance-node expectimax search, zero-divergence C++/CUDA acceleration, and human-in-the-loop historical audits co-evolve competitive AI players on a multi-sector 1805 battlefield — The Battle of Austerlitz."
+  activeNav=""
+  byline={[
+    { role: "Author", name: "Riley Rainey" },
+    { role: "AI Research & Engineering Collaborator", name: "Google Gemini 4 Neon", detail: "Antigravity" },
+  ]}
+  meta={[
+    { label: "Published", value: "December 2026" },
+    { label: "Active Scenario", value: "Austerlitz (2 Dec 1805)" },
+    { label: "Rules Pack", value: "austerlitz-v1.4" },
+    { label: "AI Lineage", value: "Phases 00 → 07 (Neural Value v7)" },
+    { label: "License", value: "MIT" },
+  ]}
+>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">French RSI Climb (Phase 00 → 07)</div>
+    <div class="stat-value">15% → 84.5%</div>
+    <div class="stat-note">
+      Win rate vs. frozen <code>greedy-ev</code> (and <code>40% → 80.0%</code> vs. <code>tactical-v0</code>);
+      Phase 07 neural leap <code>+10.6 pp</code> over Phase 06 (<code>p &lt; 10⁻⁹</code>, <code>n = 1,600</code>).
+    </div>
+  </div>
+  <div class="stat-card allied">
+    <div class="stat-label">Balanced Neural Mirror (Phase 07)</div>
+    <div class="stat-value">51.1% / 5.5% / 43.4%</div>
+    <div class="stat-note">
+      French / Draw / Allied (<code>+3.1 Net VP</code>) across 800 unseen seeds after parallel Allied
+      counter-evolution (<code>+11.1 pp</code>), passing <strong>6/6</strong> historical progression checks.
+    </div>
+  </div>
+  <div class="stat-card ochre">
+    <div class="stat-label">Zero-Divergence Acceleration</div>
+    <div class="stat-value">86× CPU · 5,350 g/s GPU</div>
+    <div class="stat-note">
+      Shared C++20/CUDA core (<code>434 g/s</code> on 20 cores; <code>3.3 s</code> RTX 5090 MLP training on
+      234,000 states), verified <strong>100% bit-for-bit identical</strong> to TypeScript.
+    </div>
+  </div>
+  <div class="stat-card crimson">
+    <div class="stat-label">Historical Rules Substrate</div>
+    <div class="stat-value">63 Units · 16 Parents</div>
+    <div class="stat-note">
+      400 m isotropic hexes (<code>31 × 34</code>), elevation shifts, Goldbach bridges &amp; Kobelnitz ford,
+      engine-tracked Formation Cohesion, LoC isolation, and Campaign VPs.
+    </div>
+  </div>
+</div>
+
+## Research Thesis
+
+Board-style historical wargames pose a distinct challenge for AI research. Unlike chess or Go, a hex-and-counter
+Napoleonic battle combines **stochastic Combat Results Tables (CRTs)**, **asymmetric forces and victory conditions**,
+**multi-unit simultaneous phase planning** (dozens of counters moving and coordinating attacks per hourly turn),
+**non-trivial spatial constraints** (impassable hex-side streams, bridges, fords, elevation crests, sticky Zones of
+Control, and Lines of Communication), and a **short 10-turn operational horizon**.
+
+**napoleonic** extends the methodology and empirical lessons of an unpublished predecessor RSI project, `naw`.
+That project was based on the 1970s-era "Napoleon at Waterloo" game originally published by SPI.
+In this project we create a substantially richer multi-sector battlefield: **The Battle of Austerlitz (2 December 1805)**.
+Rather than treating AI improvement as an unattended black box—or allowing an agent to game an editable ruleset—the project pairs **strictly contained Parallel Archive RSI** with **exact referee parity** and **structured human-in-the-loop historical audits**.
+
+<ProgressionChart />
+
+## System Architecture at a Glance
+
+A foundational finding from `naw` was that duplicating movement or combat logic inside an AI harness introduces subtle rules drift and forfeit hazards. In `napoleonic`, a single pure TypeScript package (`@napoleonic/engine`) acts as the canonical rules authority, and even the C++20 and RTX 5090 CUDA accelerators load the exact same scenario JSON and pass automated bit-for-bit parity tests against it.
+
+| Workspace / Package | Responsibility | RSI Boundary |
+|---|---|---|
+| <code>packages/engine</code> | Pure TypeScript referee (zero Node/DB/UI deps): hex geometry, elevation, streams/bridges/ford, ZOC, LoC, Formation Cohesion, 1979 SPI CRT, live Victory Points. | **Frozen** (pinned by `rulesPackVersion` + SHA-256 `rulesHash`) |
+| <code>packages/sim</code> | Headless rollout runner, paired-seed evaluator (Wilson 95% CIs, McNemar), 16-worker `SimWorkerPool`, frozen opponent archive, and `expectimax-v1..v7` policies. | **Locked Evaluator** (`src/eval/`) / **Evolving Policies** (`src/policies/`) |
+| <code>packages/rsi</code> | Parallel French &amp; Allied evolutionary harness: elite pools, arithmetic crossover, mutation annealing, checkpoints, and strictly disjoint holdout promotion gates. | **Outer Evolution Loop** |
+| <code>packages/native-sim</code> | Shared <code>__host__/__device__</code> C++20 (`austerlitz_sim`) &amp; RTX 5090 CUDA (`austerlitz_cuda`, `train_value_net.cu`) accelerators. | **Bit-for-Bit Mirror** of `@napoleonic/engine` |
+| <code>web/</code> | Next.js + Mantine human-playable battlefield, curved cartographic roads, CRT odds inset, OOB/cohesion inspector, SQLite journal, and curated replay scrubber. | **Human Inspection &amp; Play** |
+
+<Callout kind="human" title="Research Monograph vs. Deep Documentation">
+  This site presents a curated synthesis of the RSI methodology, phase-by-phase evolution, historical scholarship,
+  and gameplay guide. Complete per-phase JSON ledgers, raw 100-game diagnostic audits, scenario design notes, and
+  long-form literature reports live directly in the repository's <a href={docUrl("docs/")} target="_blank" rel="noreferrer"><code>docs/</code></a> and <a href={docUrl("evolution/README.md")} target="_blank" rel="noreferrer"><code>evolution/</code></a> directories.
+</Callout>
+
+## Explore the Project
+
+<div class="card-grid">
+  <a class="nav-card" href={withBase("rsi-methodology/")}>
+    <span class="nav-card-kicker">01 · Core Framework</span>
+    <h3>RSI Methodology &amp; Architecture</h3>
+    <p>Lessons from <code>naw</code> and 2023–2026 RSI literature, locked-scorer containment, frozen opponent archives, and paired-seed statistical gating.</p>
+  </a>
+  <a class="nav-card" href={withBase("evolution/")}>
+    <span class="nav-card-kicker">02 · Chronological Record</span>
+    <h3>Phase-by-Phase Evolution (00–07)</h3>
+    <p>How search, evaluation, C++20/CUDA accelerators, neural value networks, and human forensic checks interacted from baseline to Phase 07.</p>
+  </a>
+  <a class="nav-card" href={withBase("historical-research/")}>
+    <span class="nav-card-kicker">03 · Scholarship &amp; Rules</span>
+    <h3>Historical Research &amp; Game Design</h3>
+    <p>Primary cartographic hierarchy, 400 m scale basis, combined-arms evidence study, echelon Formation Cohesion, and December 1805 campaign VPs.</p>
+  </a>
+  <a class="nav-card" href={withBase("play/")}>
+    <span class="nav-card-kicker">04 · Human Play &amp; PnP</span>
+    <h3>Play &amp; Practical Walkthrough</h3>
+    <p>Download, build, and run the Web UI against the Phase 07 Neural Champion, print the tabletop kit, and walk through turns, movement, combat, and victory.</p>
+  </a>
+  <a class="nav-card" href={withBase("future-directions/")}>
+    <span class="nav-card-kicker">05 · Next Experiments</span>
+    <h3>Future Research Directions</h3>
+    <p>Multi-battle generality (Ligny 1815 &amp; Salamanca 1812) and sub-divisional brigade-level refactoring: hex-scale refinement vs. unit stacking.</p>
+  </a>
+  <a class="nav-card" href={withBase("references/")}>
+    <span class="nav-card-kicker">06 · Bibliography</span>
+    <h3>References &amp; Primary Sources</h3>
+    <p>Categorized index of period maps, military histories, primary dispatches, RSI/self-play papers, and technical standards informing this work.</p>
+  </a>
+</div>
+
+<section class="attribution-card" aria-labelledby="attribution-heading">
+  <h2 id="attribution-heading">Authorship &amp; AI Collaboration Statement</h2>
+  <p>
+    Consistent with academic research disclosure norms, this work was self-funded by the author and
+    developed as a structured human–AI research collaboration with explicit division of accountability and
+    engineering roles:
+  </p>
+  <ul>
+    <li>
+      <strong>Riley Bo Rainey (Principal Investigator &amp; Author):</strong> Project conception, research direction,
+      scenario selection and historical rules architecture, primary cartographic vetting and GIMP map audits,
+      human-in-the-loop balance and replay forensics, playtesting, and final validation of all published claims.
+    </li>
+    <li>
+      <strong>Google Gemini 4 Neon (AI Research &amp; Engineering Collaborator, via Antigravity):</strong>
+      Canonical TypeScript rules referee and simulator design, <code>expectimax-v1..v7</code> search and evaluation
+      implementations, zero-divergence C++20 and RTX 5090 CUDA accelerators and neural value-network trainer,
+      automated parity and holdout verification, interactive Web UI and Print-and-Play generators, and research
+      monograph drafting.
+    </li>
+    <li>
+      <strong>Early Historical &amp; Literature Research Provenance:</strong> Initial candidate-battle vetting,
+      period cartography exploration, and pre-build literature syntheses archived in
+      <a href={docUrl("docs/research/reports/")} target="_blank" rel="noreferrer"><code>docs/research/reports/</code></a>
+      were conducted collaboratively with <strong>xAI Grok 4.6</strong>.
+    </li>
+  </ul>
+</section>
+
+</MonographLayout>

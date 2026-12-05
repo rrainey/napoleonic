@@ -1,0 +1,374 @@
+import MonographLayout from "../layouts/MonographLayout.astro";
+import ProgressionChart from "../components/ProgressionChart.astro";
+import ThroughputChart from "../components/ThroughputChart.astro";
+import Callout from "../components/Callout.astro";
+import { docUrl, withBase } from "../lib/url";
+
+<MonographLayout
+  title="Phase-by-Phase Evolution Narrative (Phases 00–07)"
+  eyebrow="Section 02 · Chronological Record"
+  lead="How Recursive Self-Improvement, search depth, simulator hardware acceleration, and human forensic audits co-evolved from baseline scripts to a 5,249-parameter RTX 5090 neural value network."
+  activeNav="evolution/"
+  meta={[
+    { label: "Total Simulated Games", value: "150,000+ full 10-turn battles" },
+    { label: "Rules Lineage", value: "austerlitz-v1.0 → v1.4" },
+    { label: "Final Validation", value: "n = 1,600 unseen paired seeds" },
+  ]}
+>
+
+Rather than attempting an all-at-once leap to deep reinforcement learning, AI development progressed through **eight documented, reproducible phases** plus two major simulator-stack leaps. Each phase below traces three intertwined threads: **(1) the RSI &amp; search mechanism**, **(2) the underlying technology stack**, and **(3) the human checks and forensic audits** that kept evolution grounded in real wargaming structure.
+
+<ProgressionChart />
+
+## Chronological Narrative
+
+<section class="phase-block">
+  <div class="phase-header">
+    <h3>Phase 00 — Non-RSI Baselines &amp; Rules Verification</h3>
+    <div class="phase-badges">
+      <span class="badge">austerlitz-v1.0</span>
+      <span class="badge">n = 20 paired seeds</span>
+    </div>
+  </div>
+  <p>
+    Before activating RSI, we built three transparent non-RSI baselines backed strictly by <code>@napoleonic/engine</code>:
+    <code>random-legal</code> (sanity floor), <code>greedy-ev</code> (1-ply CRT expected-loss picker + nearest objective),
+    and <code>tactical-v0</code> (hand-authored sector heuristic). A 180-game paired-seed cross-play matrix verified that
+    terrain, elevation, cohesion, and VPs produced real strategic interaction — and revealed a sharp baseline benchmark:
+    <code>tactical-v0-fr</code> won only <strong>15.0%</strong> (<code>−19.9 Net VP</code>) against Pratzen-camping
+    <code>greedy-ev</code>, while <code>tactical-v0-fr</code> vs. <code>tactical-v0-al</code> sat at <code>40% / 20% / 40%</code>.
+  </p>
+  <div class="phase-threads">
+    <div>
+      <div class="thread-label">RSI &amp; Search</div>
+      Seeded the permanent <strong>Frozen Opponent Archive</strong> with <code>random-legal</code>, <code>greedy-ev</code>, and <code>tactical-v0</code>.
+    </div>
+    <div>
+      <div class="thread-label">Tech Stack</div>
+      Single-process pure TypeScript referee (<code>@napoleonic/engine</code>), synchronous headless runner (<code>@napoleonic/sim</code>), and initial Next.js + Mantine Web UI.
+    </div>
+    <div>
+      <div class="thread-label">Human Check</div>
+      Verified rules completeness, zero illegal actions across 180 rollouts, and established the baseline parity test suite.
+    </div>
+  </div>
+</section>
+
+<section class="phase-block">
+  <div class="phase-header">
+    <h3>Phase 01 — Chance-Node Expectimax + Parallel Archive RSI</h3>
+    <div class="phase-badges">
+      <span class="badge">austerlitz-v1.0</span>
+      <span class="badge badge--fr">FR 15% → 55% vs greedy</span>
+      <span class="badge">expectimax-v1</span>
+    </div>
+  </div>
+  <p>
+    Replaced 1-ply combat EV heuristics with <strong>exact CRT chance-node expectimax</strong> (<code>expectimax-v1</code>):
+    expanding unique 1979 CRT outcomes on cloned referee states, resolving optimal post-combat exchanges and advances, and
+    scoring live Net VP, cohesion strain, force concentration, and operational thrusts. Running parallel French and Allied
+    RSI (3 generations, 6 train / 12 paired holdout seeds) promoted <code>fr-gen1-c1</code>, lifting French win rate vs.
+    <code>greedy-ev</code> from <strong>15% to 55%</strong> (<code>+35 Net VP</code> swing) while balancing the mirror at
+    <code>40% / 5% / 55%</code> (<code>−0.5 Net VP</code>).
+  </p>
+  <div class="phase-threads">
+    <div>
+      <div class="thread-label">RSI &amp; Search</div>
+      First closed-loop parallel French/Allied evolution against a frozen opponent archive with paired McNemar gating.
+    </div>
+    <div>
+      <div class="thread-label">Tech Stack</div>
+      Single-threaded Node TypeScript (~1.5 games/s); added curated JSON replay export loadable directly into the Web UI.
+    </div>
+    <div>
+      <div class="thread-label">Human Check</div>
+      Replay inspection and the first <em>Notional Historical Timeline</em> audit caught two structural issues: Allied Turn 1
+      west-bank rushing (<code>11.1 CS</code>) and single-counter Legrand fragility across the Goldbach.
+    </div>
+  </div>
+</section>
+
+<section class="phase-block milestone-human">
+  <div class="phase-header">
+    <h3>Phase 02 — Cordon Pressure, Bridgeheads &amp; Morning Fog Hold</h3>
+    <div class="phase-badges">
+      <span class="badge badge--ochre">austerlitz-v1.1</span>
+      <span class="badge badge--al">AL 100% vs greedy · 75% vs FR</span>
+      <span class="badge">expectimax-v2</span>
+    </div>
+  </div>
+  <p>
+    Re-baselined the scenario to <code>austerlitz-v1.1</code> (Kobelnitz pond-dike ford, split Legrand Sokolnitz/Telnitz
+    garrisons, bridgehead-free west bank, and optional Turn 1 <strong>Morning Fog Hold</strong> for Soult's IV Corps) and
+    upgraded search to <code>expectimax-v2</code> with 13 evolvable weights covering Pratzen–Augezd LoC cordon pressure,
+    Goldbach bridgehead defense, and parent cohesion brinkmanship. Turn 1 west-bank Allied infantry plunged from
+    <code>11.1 → 1.5 CS</code>, French vs. <code>greedy-ev</code> reached <strong>60%</strong> (<code>+28.1 Net VP</code>),
+    and the first live end-of-game Southern Pockets appeared (<code>5%</code>).
+  </p>
+  <div class="phase-threads">
+    <div>
+      <div class="thread-label">RSI &amp; Search</div>
+      Promoted Allied champion <code>al-gen1-c1</code> surged to <strong>100%</strong> vs. <code>greedy-ev</code> and
+      <strong>75%</strong> vs. <code>fr-gen0-expectimax-v2</code> by brutally punishing exposed Turn 1–2 French units in the north.
+    </div>
+    <div>
+      <div class="thread-label">Tech Stack</div>
+      Restored on-map advance/retreat/HOLD prompts and CRT inset in the Web UI; added Arch C printable vector map PDF.
+    </div>
+    <div>
+      <div class="thread-label">Human Check</div>
+      Diagnosed <em>why</em> <code>al-gen1-c1</code> crushed French movement: Phase 02 moved units greedily without modeling
+      the opponent's next-turn reply — pinpointing <strong>2-ply threat awareness</strong> as the Phase 03 target.
+    </div>
+  </div>
+</section>
+
+<section class="phase-block">
+  <div class="phase-header">
+    <h3>Phase 03 — 2-Ply Threat Search, 16-Worker Pool &amp; Combined-Arms Polish</h3>
+    <div class="phase-badges">
+      <span class="badge">austerlitz-v1.1</span>
+      <span class="badge badge--fr">FR p = 0.00053 (n = 200)</span>
+      <span class="badge">expectimax-v3</span>
+    </div>
+  </div>
+  <p>
+    Built a deterministic 16-worker <code>SimWorkerPool</code> (~15 games/s, ~25,000+ games across 5 stages) and upgraded
+    to <code>expectimax-v3</code> with a cached 2-ply opponent counterattack threat map (<code>threatAvoidWeight</code>),
+    retreat-exit trapping (<code>retreatCutWeight</code>), and flank coverage. Early Stage 2 diagnostics caught overly
+    timid movement when penalizing absolute destination risk; switching to <strong>comparative risk delta
+    (<code>curRisk − dstRisk</code>)</strong> plus unmoved friendly follow-up support immediately lifted un-evolved
+    French win rate by <code>+17 pp</code> (<code>p = 0.0125</code>).
+  </p>
+  <p>
+    After 12 generations of elite-pool crossover RSI, forensic inspection of the 6 worst French losses uncovered one
+    shared tactical bug: Saint-Hilaire, Vandamme, and Reserve were shattering on mandatory <code>1-3</code> / <code>1-2</code>
+    uphill suicide attacks into Pratzen village (<code>1617</code>). Adding a single principled parameter —
+    <code>combinedArmsGateWeight</code> — and running 16 polish generations promoted <code>fr-p3c-g7-c7</code> and
+    <code>al-p3c-g8-c9</code>. On <strong>200 strictly unseen seeds</strong>, French jumped from <code>18.5% → 34.0%</code>
+    vs. frozen Phase 02 Allied (<strong>McNemar <code>p = 0.00053</code></strong>), Allied hit <code>82.5%</code> vs.
+    frozen Phase 02 French, and LoC isolation surged from <code>5% → 43%</code> of games (6/6 audit pass).
+  </p>
+  <div class="phase-threads">
+    <div>
+      <div class="thread-label">RSI &amp; Search</div>
+      Upgraded <code>evolver.ts</code> to a top-4 elite pool with arithmetic crossover, top-2 finalist paired holdout gating
+      (<code>64–80</code> seeds), automatic mutation annealing, and periodic checkpoints.
+    </div>
+    <div>
+      <div class="thread-label">Tech Stack Leap 1</div>
+      16-worker Node <code>worker_threads</code> pool (bit-for-bit identical to single-thread JS), unlocking 10× larger
+      holdouts (<code>n = 200</code> unseen seeds).
+    </div>
+    <div>
+      <div class="thread-label">Human Forensic Check</div>
+      Loss-replay forensics exposed uphill suicide contacts and led directly to <code>combinedArmsGateWeight</code>; VP
+      breakdown also exposed a structural Allied scoring advantage in <code>v1.1</code>.
+    </div>
+  </div>
+</section>
+
+<section class="phase-block milestone-human">
+  <div class="phase-header">
+    <h3>Phase 04 — Balanced Rules Re-Baseline &amp; Top-5 Move Verification</h3>
+    <div class="phase-badges">
+      <span class="badge badge--ochre">austerlitz-v1.2</span>
+      <span class="badge badge--fr">47.0% / 5.5% / 47.5%</span>
+      <span class="badge">expectimax-v4</span>
+    </div>
+  </div>
+  <p>
+    A Phase 03 VP-component audit revealed why Allied still led <code>73%</code> in the <code>v1.1</code> mirror: an
+    automatic <code>+15.8 VP</code> west-bank gift for merely crossing the stream edge, combined with French single-counter
+    cohesion fragility. We released <code>austerlitz-v1.2</code> (deep west bank columns 1–4 with LoC &amp; <code>+10</code>
+    cap, Pratzen <code>+16/+6</code>, <code>1.5×</code> Southern Pocket + <code>+2/parent</code> isolation VP, and Grande
+    Armée <code>0.60×</code> cohesion resilience) and upgraded to <code>expectimax-v4</code> (Top-5 exact post-move board
+    verification). On 200 unseen seeds, <code>al-p4-g1-c12</code> statistically beat both frozen Phase 02
+    (<code>p = 0.0099</code>) and frozen Phase 03 Allied (<code>p = 0.0315</code>), while the mirror balanced on a knife-edge
+    at <strong><code>47.0% FR / 5.5% Draw / 47.5% AL</code></strong> (<code>−4.7 Net VP</code>; 6/6 audit pass).
+  </p>
+  <div class="phase-threads">
+    <div>
+      <div class="thread-label">RSI &amp; Search</div>
+      Exact post-move referee state evaluation (<code>moveEvalWeight</code>) checked top-5 candidate hexes instead of
+      relying on local linear heuristics alone.
+    </div>
+    <div>
+      <div class="thread-label">Tech Stack</div>
+      Full U.S. Letter PnP counter sheet PDF, Web UI combat highlights, and range-1 artillery bombardment across impassable streams.
+    </div>
+    <div>
+      <div class="thread-label">Human Check</div>
+      VP component decomposition separated <em>scenario imbalance</em> from <em>AI weakness</em>, justifying a clean
+      rules version bump (<code>v1.2</code>) rather than reward hacking.
+    </div>
+  </div>
+</section>
+
+<section class="phase-block">
+  <div class="phase-header">
+    <h3>Phase 05 &amp; 05b — Joint Movement-to-Combat Beam Planning &amp; East-Bank Telnitz</h3>
+    <div class="phase-badges">
+      <span class="badge">v1.2 → v1.3</span>
+      <span class="badge badge--fr">FR +27.0 pp (p &lt; 10⁻⁶)</span>
+      <span class="badge">expectimax-v5</span>
+    </div>
+  </div>
+  <p>
+    <strong>Phase 05</strong> replaced single-unit greedy movement with <code>expectimax-v5</code>: at the start of each
+    Movement Phase, the planner generates <strong>4 role-ordered coordinated phase plans</strong> (<code>balanced</code>,
+    <code>assault</code>, <code>caution</code>, <code>cordon</code>), scores each via a deterministic <strong>2-ply
+    Movement → Expected Combat</strong> rollout over exact engine obligations and CRT expectations, and runs 1-pass
+    coordinate refinement to pull units out of bad mandatory combats or Guard shatters. Across 8 generations (14/16
+    promotions), French jumped to <strong>74.0%</strong> (<code>+33.2 VP</code>) vs. <code>greedy-ev</code> and balanced
+    dead-center at <code>46.0% / 5.5% / 48.5%</code> (<code>−0.3 Net VP</code>).
+  </p>
+  <p>
+    <strong>Phase 05b</strong> followed two human discoveries: a historical cartography check moved <strong>Telnitz</strong>
+    to its true 1805 <strong>east-bank</strong> position (<code>0627</code>, bridge <code>0527–0627</code> →
+    <code>austerlitz-v1.3</code>), and replay inspection caught a <code>v5</code> bug stalling freshly entered Turn 2/3
+    reinforcements (Friant and Bernadotte) on their entry hexes. Six warm-started generations surged French champion
+    <code>fr-p5b-g5-c13</code> by <strong>+27.0 pp</strong> (<code>32.0% → 59.0%</code>, <code>p &lt; 10⁻⁶</code>),
+    lifted Allied <code>al-p5b-g6-c2</code> to <strong>200–0 (100%)</strong> vs. <code>greedy-ev</code>, and pushed Turn 1
+    Legrand survival to <code>94%</code>.
+  </p>
+  <div class="phase-threads">
+    <div>
+      <div class="thread-label">RSI &amp; Search</div>
+      Multi-unit joint phase planning + Top-8 combat ordering (resolving parent-demoralizing blows first to unlock the
+      <code>+1</code> column shift for follow-up attacks).
+    </div>
+    <div>
+      <div class="thread-label">Tech Stack</div>
+      Added one-click Curated Replay Library, interactive Turn 1–10 Net VP chart, and ZOC/LoC map overlays in the Web UI.
+    </div>
+    <div>
+      <div class="thread-label">Human Check</div>
+      Historical village-bank audit fixed Telnitz cartography (<code>v1.3</code>); visual replay inspection spotted
+      Turn 2/3 reinforcement stalling immediately.
+    </div>
+  </div>
+</section>
+
+<section class="phase-block milestone-stack">
+  <div class="phase-header">
+    <h3>Tech Stack Leap 2 — Zero-Divergence C++20 &amp; RTX 5090 CUDA Accelerators</h3>
+    <div class="phase-badges">
+      <span class="badge badge--al">434 g/s CPU (86×)</span>
+      <span class="badge badge--ochre">5,350 g/s RTX 5090</span>
+      <span class="badge">100% Bit-for-Bit Parity</span>
+    </div>
+  </div>
+  <p>
+    By Phase 05b, <code>expectimax-v5</code>'s joint beam search had pushed the 16-worker Node pool down to ~5 games/s —
+    making deep search and large unseen holdouts the true bottleneck (precisely the threshold predicted in our pre-build
+    architecture report). Rather than risk a drifting second rulebook, we engineered a shared
+    <code>__host__/__device__</code> header-only core (<code>packages/native-sim/include/austerlitz_engine.hpp</code>)
+    that dynamically parses canonical <code>data.json</code>, packs the entire battle into a <code>~1.3 KB</code> POD
+    <code>GameState</code> with 136-byte occupancy/ZOC bitsets and O(1) LOS bitsets, and disables FMA contraction
+    (<code>-ffp-contract=off</code> / <code>--fmad=false</code>).
+  </p>
+  <p>
+    On a 20-core CPU, <code>austerlitz_sim</code> hit <strong>434 games/s</strong> on full <code>expectimax-v5</code>
+    (<strong>86× faster</strong> than 16-worker Node — completing an entire RSI generation in <strong>2.2 seconds</strong>).
+    On the RTX 5090 (<code>sm_120</code>), <code>austerlitz_cuda</code> ran 16,384 parallel games at
+    <strong>3,217–5,350 games/s</strong>. Automated parity tests (<code>native-parity.test.ts</code>) verified
+    <strong>100% bit-for-bit identity</strong> across TypeScript, C++20, and CUDA.
+  </p>
+</section>
+
+<ThroughputChart />
+
+<section class="phase-block">
+  <div class="phase-header">
+    <h3>Phase 06 — Counter-Reply, Voluntary Odds Reduction &amp; Endgame Tempo</h3>
+    <div class="phase-badges">
+      <span class="badge">austerlitz-v1.3</span>
+      <span class="badge badge--fr">FR +6.9 pp (p = 0.0083)</span>
+      <span class="badge">n = 800 unseen seeds</span>
+    </div>
+  </div>
+  <p>
+    With 86× faster simulation, we implemented <code>expectimax-v6</code> identically in TypeScript and C++20:
+    (1) <strong>2-ply opponent counter-reply &amp; no-retreat-trap exposure</strong> across Movement, Combat, Advance, and
+    Retreat (<code>counterReplyWeight</code>), (2) <strong>SPI voluntary odds reduction</strong> (dropping <code>3-1 → 2-1</code>
+    to avoid lethal <code>Ee</code> Exchanges on high-CS Guard divisions) plus Top-4 2-ply combat follow-up lookahead
+    (<code>voluntaryOddsWeight</code>), and (3) <strong>Turn 6–10 VP-margin tempo adaptation</strong> with a 6-profile
+    movement beam (<code>preserve</code>, <code>flank</code>).
+  </p>
+  <p>
+    17 generations of co-evolution + 12 generations of anti-overfit Allied counter-evolution ran <strong>~65,000+ full
+    games in ~3.5 minutes</strong>. On <strong>800 strictly unseen seeds</strong>, <code>fr-p6-g10-c10</code> beat
+    Phase 05b Allied at <strong>57.6%</strong> (<code>+6.9 pp</code>, <code>+10.2 Net VP</code>, McNemar
+    <code>p = 0.0083</code>) and hit <strong>84.0%</strong> (<code>+51.1 VP</code>) vs. <code>greedy-ev</code>;
+    <code>al-p6b-g4-c7</code> reached <strong>99.8%</strong> vs. <code>greedy-ev</code> and balanced the 800-seed mirror
+    at <strong><code>49.0% / 5.1% / 45.9%</code></strong> (<code>+1.7 Net VP</code>; 100% T1 Legrand survival).
+  </p>
+</section>
+
+<section class="phase-block milestone-stack">
+  <div class="phase-header">
+    <h3>Phase 07 — Learned Neural Value Network (RTX 5090 CUDA Trainer)</h3>
+    <div class="phase-badges">
+      <span class="badge badge--al">48→64→32→1 MLP (5,249 params)</span>
+      <span class="badge badge--fr">FR +10.6 pp (p &lt; 10⁻⁹)</span>
+      <span class="badge badge--ochre">n = 1,600 unseen seeds</span>
+    </div>
+  </div>
+  <p>
+    To move beyond hand-crafted board heuristics, Phase 07 introduced a zero-dependency RTX 5090 CUDA mini-batch AdamW
+    trainer (<code>packages/native-sim/cuda/train_value_net.cu</code>) paired with a 20-core dataset generator
+    (<code>--dump-dataset</code>). Generating <strong>6,000 diverse self-play &amp; archive games (234,000 board states)</strong>
+    took <strong>19.0 seconds</strong>; training the <code>48 → 64 → 32 → 1</code> ReLU/tanh residual value network
+    (5,249 parameters) on the RTX 5090 took <strong>3.3 seconds</strong>, achieving <strong><code>valR² = 0.505</code></strong>
+    and <strong><code>valAcc = 77.9%</code></strong> on 35,100 strictly game-disjoint validation states.
+  </p>
+  <p>
+    Integrating exact bit-for-bit identical 48-feature extraction and neural inference in both TypeScript
+    (<code>value-net.ts</code>) and C++20 (<code>value_net.hpp</code>), we ran 12 generations of anti-overfit co-evolution
+    plus 8 generations of Allied neural counter-evolution (~45,000+ games). Across <strong>1,600 strictly unseen seeds</strong>:
+  </p>
+  <ul>
+    <li><strong>French Neural Champion (<code>fr-p7-g12-c5</code>):</strong> Surged <strong>+10.6 pp</strong> (<code>63.6%</code>, <code>+16.2 Net VP</code>, <strong><code>p &lt; 10⁻⁹</code></strong>) over Phase 06 Allied; scored <strong>84.5%</strong> (<code>+51.6 VP</code>) vs. <code>greedy-ev</code> and <strong>80.0%</strong> (<code>+39.5 VP</code>) vs. <code>tactical-v0</code>.</li>
+    <li><strong>Allied Neural Champion (<code>al-p7b-g7-c23</code>):</strong> Counter-evolved <strong>+11.1 pp</strong> (<code>−17.8 Net VP</code> swing) against <code>fr-p7-g12-c5</code>, restoring mirror balance at <strong><code>51.1% FR / 5.5% Draw / 43.4% AL</code></strong> (<code>+3.1 Net VP</code>) while passing 6/6 diagnostic historical checks (<code>100%</code> Turn 1 Legrand survival, <code>90%</code> Turn 4 Pratzen reachability, <code>32%</code> LoC isolation).</li>
+  </ul>
+</section>
+
+<section class="phase-block milestone-human">
+  <div class="phase-header">
+    <h3>Post-Phase 07 — Human Playtest &amp; Cartographic Polish (<code>austerlitz-v1.4</code>)</h3>
+    <div class="phase-badges">
+      <span class="badge badge--ochre">austerlitz-v1.4</span>
+      <span class="badge">Print-and-Play Kit</span>
+      <span class="badge">UI Polish</span>
+    </div>
+  </div>
+  <p>
+    Direct human gameplay and visual inspection of the ZOC/LoC map overlays caught three subtle edge-case rules and
+    cartography defects: artillery projecting ZOC across the constricted Kobelnitz ford, ZOC highlights rendering over
+    impassable ponds/woods, and minor unsealed endpoints on the Litava river. All three were fixed cleanly across
+    <code>@napoleonic/engine</code>, <code>austerlitz_engine.hpp</code>, the Web UI (adding replay movement arrows,
+    CRT roll pop-ups, OOB parent map highlighting, curved cartographic roads with border exits, and lower-right CRT
+    docking), and the 5-page U.S. Letter Print-and-Play Rules &amp; Setup Booklet. This print-and-play content was not tested prior to publication and we realize
+    the scenario rules related to demoralization and lines-of-communication are complex.
+    If you are interested in actually playing the game, we suggest using the web application that is part of the project.
+  </p>
+</section>
+
+## Summary of Human-in-the-Loop Checkpoints
+
+A recurring takeaway from Phases 00–07 is how sharply **automated RSI** and **human engineering checks** complement one another:
+
+| Milestone | What the Human Audit Caught | What Automated RSI Then Solved |
+|---|---|---|
+| **Pre-Phase 00** | Cartographic GIMP overlay of period map vs. SVG; missing Litava river; flat "40 SP" demoralization lacking historical basis; combined-arms literature check. | Clean, historically grounded 16-parent ruleset with zero ahistorical CRT hacks. |
+| **Phase 01 → 02** | Diagnostic audit caught Turn 1 Goldbach west-bank rush (`11.1 CS`) and single-counter Legrand collapse → `v1.1` Morning Fog Hold &amp; split garrisons. | Evolved Allied champion `al-gen1-c1` immediately exploited exposed northern French units (`75%`), exposing missing 2-ply threat search. |
+| **Phase 03** | Forensic inspection of 6 worst French losses found mandatory `1-3`/`1-2` uphill suicide attacks into Pratzen (`1617`) → `combinedArmsGateWeight`. | 16-gen polish lifted French win rate `+15.5 pp` (`p = 0.00053`) and raised LoC isolation from `5% → 43%`. |
+| **Phase 04** | VP-component audit isolated an automatic `+15.8 VP` Allied west-bank gift and single-counter French shatter fragility → `v1.2` rebalance. | Co-evolution on `v1.2` converged to knife-edge `47.0% / 5.5% / 47.5%` mirror balance. |
+| **Phase 05b** | Historical village check moved Telnitz to east bank (`0627`, `v1.3`); replay check caught Turn 2/3 reinforcement-march stall bug. | Warm-started 6-gen RSI adapted immediately (`+27.0 pp`, `p < 10⁻⁶`) and pushed T1 Legrand survival to `94%`. |
+| **Phase 06–07** | Profiled TS wall-clock bottleneck; designed zero-divergence C++20/CUDA engine &amp; RTX 5090 MLP trainer with bit-for-bit parity gate. | 110,000+ games across 800–1,600 unseen seeds unlocked voluntary odds reduction, endgame tempo, and a `+10.6 pp` (`p < 10⁻⁹`) neural value leap. |
+| **`v1.4` Playtest** | Live human playtest with ZOC/LoC overlays caught Kobelnitz ford artillery ZOC, Litava endpoints, and UI road-exit clarity. | Canonical referee, C++20 mirror, Web UI, and PnP PDF kit synchronized cleanly. |
+
+Full per-phase JSON ledgers and 100-game diagnostic audit tables are archived in <a href={docUrl("evolution/README.md")} target="_blank" rel="noreferrer"><code>evolution/</code></a>. Next, see the <a href={withBase("historical-research/")}>Historical Research &amp; Game Design</a> that shaped the battlefield and rules.
+
+</MonographLayout>

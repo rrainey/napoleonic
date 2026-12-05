@@ -1,0 +1,243 @@
+---
+// Publication-grade SVG chart showing French Champion win-rate progression
+// against frozen Phase 00 baselines (greedy-ev & tactical-v0) and the
+// Champion-vs-Champion mirror across Phases 00–07, with explicit vertical
+// rules-pack boundaries (v1.0 -> v1.1 -> v1.2 -> v1.3).
+// All figures sourced directly from evolution/phase-*/results.json.
+
+interface PhasePoint {
+  id: string;
+  label: string;
+  sub: string;
+  rules: string;
+  vsGreedy: number;
+  vsTactical: number;
+  mirrorFr: number;
+  n: string;
+}
+
+const DATA: PhasePoint[] = [
+  { id: "P00", label: "P00", sub: "tactical-v0", rules: "v1.0", vsGreedy: 15.0, vsTactical: 40.0, mirrorFr: 40.0, n: "20" },
+  { id: "P01", label: "P01", sub: "expectimax-v1", rules: "v1.0", vsGreedy: 55.0, vsTactical: 20.0, mirrorFr: 40.0, n: "20" },
+  { id: "P02", label: "P02", sub: "expectimax-v2", rules: "v1.1", vsGreedy: 60.0, vsTactical: 45.0, mirrorFr: 25.0, n: "20" },
+  { id: "P03", label: "P03", sub: "expectimax-v3", rules: "v1.1", vsGreedy: 38.0, vsTactical: 43.5, mirrorFr: 17.5, n: "200" },
+  { id: "P04", label: "P04", sub: "expectimax-v4", rules: "v1.2", vsGreedy: 47.0, vsTactical: 65.0, mirrorFr: 47.0, n: "200" },
+  { id: "P05", label: "P05", sub: "expectimax-v5", rules: "v1.2", vsGreedy: 74.0, vsTactical: 73.5, mirrorFr: 46.0, n: "200" },
+  { id: "P05b", label: "P05b", sub: "v1.3 Telnitz", rules: "v1.3", vsGreedy: 72.0, vsTactical: 80.5, mirrorFr: 52.0, n: "200" },
+  { id: "P06", label: "P06", sub: "expectimax-v6", rules: "v1.3", vsGreedy: 84.0, vsTactical: 76.0, mirrorFr: 49.0, n: "400–800" },
+  { id: "P07", label: "P07", sub: "v7 Neural", rules: "v1.3", vsGreedy: 84.5, vsTactical: 80.0, mirrorFr: 51.1, n: "400–1600" },
+];
+
+const W = 880;
+const H = 370;
+const PAD_L = 56;
+const PAD_R = 26;
+const PAD_T = 44;
+const PAD_B = 72;
+const PLOT_W = W - PAD_L - PAD_R;
+const PLOT_H = H - PAD_T - PAD_B;
+
+const xAt = (idx: number) => PAD_L + (idx / (DATA.length - 1)) * PLOT_W;
+const yAt = (pct: number) => PAD_T + PLOT_H * (1 - pct / 100);
+
+const linePath = (key: "vsGreedy" | "vsTactical" | "mirrorFr") =>
+  DATA.map((d, i) => `${i === 0 ? "M" : "L"} ${xAt(i).toFixed(1)},${yAt(d[key]).toFixed(1)}`).join(" ");
+
+// Rules pack boundaries between phases where rulesPackVersion changed
+const BOUNDARIES = [
+  { afterIdx: 1, label: "v1.1 (Fog Hold · Ford)" },
+  { afterIdx: 3, label: "v1.2 (VP & Cohesion)" },
+  { afterIdx: 5, label: "v1.3 (East-Bank Telnitz)" },
+];
+---
+
+<figure class="figure-frame">
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-labelledby="prog-chart-title prog-chart-desc"
+    style="width:100%;height:auto;font-family:var(--font-sans);"
+  >
+    <title id="prog-chart-title">French Champion Win-Rate Progression Across RSI Phases 00–07</title>
+    <desc id="prog-chart-desc">
+      Line chart of French champion win rates against frozen greedy-ev, frozen tactical-v0, and the
+      co-evolving Allied champion across Phases 00 through 07, marked with rules-pack version boundaries.
+    </desc>
+
+    <!-- Plot background -->
+    <rect x={PAD_L} y={PAD_T} width={PLOT_W} height={PLOT_H} fill="#fcfbf8" stroke="#e4dfd3" />
+
+    <!-- Horizontal gridlines -->
+    {
+      [0, 20, 40, 50, 60, 80, 100].map((v) => {
+        const y = yAt(v);
+        const isMid = v === 50;
+        return (
+          <g>
+            <line
+              x1={PAD_L}
+              y1={y}
+              x2={W - PAD_R}
+              y2={y}
+              stroke={isMid ? "#b8ae99" : "#ece7dc"}
+              stroke-width={isMid ? 1.2 : 1}
+              stroke-dasharray={isMid ? "4 3" : undefined}
+            />
+            {v !== 50 && (
+              <text
+                x={PAD_L - 8}
+                y={y + 3.5}
+                text-anchor="end"
+                font-size="10.5"
+                fill="#78716c"
+                font-family="var(--font-mono)"
+              >
+                {v}%
+              </text>
+            )}
+            {isMid && (
+              <text
+                x={W - PAD_R - 4}
+                y={y - 4}
+                text-anchor="end"
+                font-size="9.5"
+                fill="#78716c"
+                font-family="var(--font-mono)"
+              >
+                50% balance
+              </text>
+            )}
+          </g>
+        );
+      })
+    }
+
+    <!-- Rules pack version dividers -->
+    {
+      BOUNDARIES.map((b) => {
+        const bx = (xAt(b.afterIdx) + xAt(b.afterIdx + 1)) / 2;
+        return (
+          <g>
+            <line
+              x1={bx}
+              y1={PAD_T}
+              x2={bx}
+              y2={PAD_T + PLOT_H}
+              stroke="#c49a52"
+              stroke-width="1.2"
+              stroke-dasharray="3 3"
+            />
+            <text
+              x={bx}
+              y={PAD_T - 8}
+              text-anchor="middle"
+              font-size="9.5"
+              font-weight="600"
+              fill="#9a5b13"
+              font-family="var(--font-mono)"
+            >
+              {b.label}
+            </text>
+          </g>
+        );
+      })
+    }
+
+    <!-- Series lines -->
+    <path d={linePath("vsGreedy")} fill="none" stroke="#1b4f9c" stroke-width="2.5" stroke-linejoin="round" />
+    <path d={linePath("vsTactical")} fill="none" stroke="#16613c" stroke-width="2.2" stroke-linejoin="round" />
+    <path
+      d={linePath("mirrorFr")}
+      fill="none"
+      stroke="#9a5b13"
+      stroke-width="2.0"
+      stroke-dasharray="6 3"
+      stroke-linejoin="round"
+    />
+
+    <!-- Data points and annotations -->
+    {
+      DATA.map((d, i) => {
+        const x = xAt(i);
+        return (
+          <g>
+            <circle cx={x} cy={yAt(d.vsGreedy)} r="4" fill="#1b4f9c" stroke="#fff" stroke-width="1.4" />
+            <circle cx={x} cy={yAt(d.vsTactical)} r="3.8" fill="#16613c" stroke="#fff" stroke-width="1.4" />
+            <rect
+              x={x - 3.2}
+              y={yAt(d.mirrorFr) - 3.2}
+              width="6.4"
+              height="6.4"
+              fill="#9a5b13"
+              stroke="#fff"
+              stroke-width="1.2"
+            />
+            <text
+              x={x}
+              y={yAt(d.vsGreedy) - 8}
+              text-anchor="middle"
+              font-size="9.5"
+              font-weight="700"
+              fill="#1b4f9c"
+              font-family="var(--font-mono)"
+            >
+              {d.vsGreedy.toFixed(0)}%
+            </text>
+            <text
+              x={x}
+              y={PAD_T + PLOT_H + 17}
+              text-anchor="middle"
+              font-size="11"
+              font-weight="700"
+              fill="#1c1917"
+              font-family="var(--font-mono)"
+            >
+              {d.label}
+            </text>
+            <text
+              x={x}
+              y={PAD_T + PLOT_H + 31}
+              text-anchor="middle"
+              font-size="9.5"
+              fill="#57534e"
+            >
+              {d.sub}
+            </text>
+            <text
+              x={x}
+              y={PAD_T + PLOT_H + 44}
+              text-anchor="middle"
+              font-size="8.5"
+              fill="#78716c"
+              font-family="var(--font-mono)"
+            >
+              n={d.n}
+            </text>
+          </g>
+        );
+      })
+    }
+
+    <!-- Legend -->
+    <g transform={`translate(${PAD_L}, ${H - 12})`} font-size="10.5" fill="#44403c">
+      <line x1="0" y1="-4" x2="18" y2="-4" stroke="#1b4f9c" stroke-width="2.5" />
+      <circle cx="9" cy="-4" r="3" fill="#1b4f9c" />
+      <text x="24" y="0">French Champion vs. frozen greedy-ev</text>
+
+      <line x1="255" y1="-4" x2="273" y2="-4" stroke="#16613c" stroke-width="2.2" />
+      <circle cx="264" cy="-4" r="3" fill="#16613c" />
+      <text x="279" y="0">French Champion vs. frozen tactical-v0</text>
+
+      <line x1="518" y1="-4" x2="536" y2="-4" stroke="#9a5b13" stroke-width="2" stroke-dasharray="5 2.5" />
+      <rect x="524" y="-7" width="6" height="6" fill="#9a5b13" />
+      <text x="542" y="0">French vs. co-evolving Allied Champion (mirror)</text>
+    </g>
+  </svg>
+  <figcaption class="figure-caption">
+    <strong>Figure 1 — French Champion Win-Rate Trajectory (Phases 00–07).</strong> Against fixed Phase 00 anchors
+    (<code>greedy-ev</code> and <code>tactical-v0</code>), French win rates climbed from <code>15% / 40%</code> to
+    <code>84.5% / 80.0%</code> while parallel Allied evolution held the Champion-vs-Champion mirror near equilibrium
+    (<code>46%–52%</code> from Phase 04 onward; Allied champions simultaneously reached <code>99.8%–100%</code> vs.
+    <code>greedy-ev</code>). Vertical amber lines mark rules-pack revisions; scores are never pooled across versions.
+  </figcaption>
+</figure>

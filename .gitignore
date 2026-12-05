@@ -17,3 +17,5 @@ resume.txt
 web/data/*.sqlite*
 web/data/games/
 packages/rsi/runs/
+site/.astro/
+site/public/assets/

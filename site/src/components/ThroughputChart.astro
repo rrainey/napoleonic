@@ -1,0 +1,156 @@
+---
+/**
+ * Log-scale horizontal bar chart illustrating simulation throughput scaling
+ * from single-threaded TypeScript to 16-worker Node, 20-core C++20, and
+ * RTX 5090 CUDA batched execution — all maintaining 100% bit-for-bit parity.
+ */
+
+const BARS = [
+  {
+    stage: "Phase 01–02 · Single-Thread TS",
+    engine: "@napoleonic/engine (Node 20)",
+    gps: 1.5,
+    display: "~1.5 games/s",
+    note: "n = 20 holdout seeds · minutes per gen",
+    color: "#78716c",
+  },
+  {
+    stage: "Phase 03–05b · 16-Worker Node Pool",
+    engine: "SimWorkerPool (worker_threads)",
+    gps: 15,
+    display: "5–15 games/s",
+    note: "n = 200 holdouts · ~25k games / 2 hrs",
+    color: "#1b4f9c",
+  },
+  {
+    stage: "Phase 06–07 · 20-Core C++20",
+    engine: "austerlitz_sim (-ffp-contract=off)",
+    gps: 434,
+    display: "434 games/s (86× vs v5 TS)",
+    note: "n = 800–1,600 holdouts · 1 gen in 2.2s",
+    color: "#16613c",
+  },
+  {
+    stage: "GPU Batched · RTX 5090 CUDA (sm_120)",
+    engine: "austerlitz_cuda (--fmad=false, 16,384 parallel)",
+    gps: 5350,
+    display: "3,217–5,350 games/s",
+    note: "Shared __host__/__device__ core · 3.3s MLP training",
+    color: "#9a5b13",
+  },
+];
+
+const W = 880;
+const ROW_H = 62;
+const PAD_L = 275;
+const PAD_R = 195;
+const PAD_T = 28;
+const PAD_B = 40;
+const H = PAD_T + BARS.length * ROW_H + PAD_B;
+const BAR_MAX_W = W - PAD_L - PAD_R;
+
+// Log10 scale from 1 (10^0) to 10,000 (10^4)
+const xLog = (gps: number) => PAD_L + (Math.log10(Math.max(1, gps)) / 4) * BAR_MAX_W;
+const TICKS = [1, 10, 100, 1000, 10000];
+---
+
+<figure class="figure-frame">
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-labelledby="tput-title tput-desc"
+    style="width:100%;height:auto;font-family:var(--font-sans);"
+  >
+    <title id="tput-title">Simulator Throughput Scaling Across Technology Stack Milestones</title>
+    <desc id="tput-desc">
+      Logarithmic bar chart comparing full 10-turn Austerlitz game simulation throughput across
+      single-thread TypeScript, 16-worker Node, 20-core C++20, and RTX 5090 CUDA.
+    </desc>
+
+    <!-- Log gridlines -->
+    {
+      TICKS.map((t) => {
+        const x = xLog(t);
+        return (
+          <g>
+            <line
+              x1={x}
+              y1={PAD_T - 6}
+              x2={x}
+              y2={H - PAD_B}
+              stroke="#e4dfd3"
+              stroke-dasharray={t === 1 ? undefined : "3 3"}
+            />
+            <text
+              x={x}
+              y={H - PAD_B + 16}
+              text-anchor="middle"
+              font-size="10"
+              fill="#78716c"
+              font-family="var(--font-mono)"
+            >
+              {t.toLocaleString()} g/s
+            </text>
+          </g>
+        );
+      })
+    }
+
+    <text
+      x={PAD_L + BAR_MAX_W / 2}
+      y={H - 6}
+      text-anchor="middle"
+      font-size="10"
+      fill="#78716c"
+      font-family="var(--font-mono)"
+    >
+      Full 10-turn Austerlitz games / second (log10 scale)
+    </text>
+
+    {
+      BARS.map((b, i) => {
+        const y = PAD_T + i * ROW_H;
+        const bw = Math.max(8, xLog(b.gps) - PAD_L);
+        return (
+          <g>
+            <text x={PAD_L - 12} y={y + 18} text-anchor="end" font-size="11.5" font-weight="700" fill="#1c1917">
+              {b.stage}
+            </text>
+            <text
+              x={PAD_L - 12}
+              y={y + 33}
+              text-anchor="end"
+              font-size="9.5"
+              fill="#57534e"
+              font-family="var(--font-mono)"
+            >
+              {b.engine}
+            </text>
+
+            <rect x={PAD_L} y={y + 8} width={bw} height="22" rx="3" fill={b.color} opacity="0.9" />
+            <text
+              x={PAD_L + bw + 8}
+              y={y + 23}
+              font-size="11"
+              font-weight="700"
+              fill={b.color}
+              font-family="var(--font-mono)"
+            >
+              {b.display}
+            </text>
+            <text x={PAD_L + 2} y={y + 45} font-size="9.5" fill="#78716c">
+              {b.note}
+            </text>
+          </g>
+        );
+      })
+    }
+  </svg>
+  <figcaption class="figure-caption">
+    <strong>Figure 2 — Technology Stack Throughput Scaling (Log Scale).</strong> Moving from pure TypeScript to a
+    shared <code>__host__/__device__</code> C++20/CUDA engine lifted search throughput by nearly two orders of
+    magnitude on CPU (<code>86×</code> on <code>expectimax-v5</code>) and over three orders of magnitude for batched
+    GPU rollouts, expanding statistical holdout validation from <code>n = 20</code> seeds to <code>n = 1,600</code>
+    unseen seeds while preserving <strong>100% bit-for-bit parity</strong> with the canonical TypeScript referee.
+  </figcaption>
+</figure>

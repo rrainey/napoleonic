@@ -1,0 +1,16 @@
+{
+  "name": "@napoleonic/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-assets.mjs",
+    "dev": "node scripts/sync-assets.mjs && astro dev --port 4321",
+    "build": "node scripts/sync-assets.mjs && astro build",
+    "preview": "astro preview --port 4321"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.2.5",
+    "astro": "^5.7.13"
+  }
+}

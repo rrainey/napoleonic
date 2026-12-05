@@ -1,0 +1,154 @@
+import MonographLayout from "../layouts/MonographLayout.astro";
+import Figure from "../components/Figure.astro";
+import Callout from "../components/Callout.astro";
+import { docUrl, withBase } from "../lib/url";
+
+<MonographLayout
+  title="Historical Research & Game Design"
+  eyebrow="Section 03 · Scholarship & Rules Substrate"
+  lead="How primary 1805–1806 cartography, Habsburg military surveys, Napoleonic combined-arms historiography, and December 1805 campaign stakes determined every rule on the board."
+  activeNav="historical-research/"
+  meta={[
+    { label: "Battlefield", value: "Slavkov u Brna (Moravia, 2 Dec 1805)" },
+    { label: "Grid Scale", value: "400 m isotropic hex · 31 × 34 · No stacking" },
+    { label: "Forces", value: "63 units · 98 FR CS vs 110 AL CS · 16 Parents" },
+  ]}
+>
+
+## 1. Scenario Selection Beyond Waterloo
+
+When stepping beyond `naw` (*Napoleon at Waterloo*), we shortlisted six non-Waterloo Napoleonic battles with strong
+verifiable Orders of Battle and multi-sector operational structure: **Austerlitz (1805)**, **Ligny (1815)**,
+**Salamanca (1812)**, **Vitoria (1813)**, **Wagram Day 2 (1809)**, and **Raab (1809)**.
+
+**Austerlitz** emerged as the best starter testbed because success for either side required maneuver, not just victory in direct combat.
+The historical scenario also allowed for the definition of sub-objectives for each player.
+This allowed victory conditions to be scored rather than being limited to a simplistic win-lose-draw outcome.
+
+<Callout kind="human" title="Resolving Napoleon's Dawn Deception Without Scripting the AI">
+  During early scenario vetting, we flagged a key historical concern: Austerlitz hinged on Napoleon feigning weakness
+  behind the Goldbach fog while Soult's IV Corps waited unseen. On a perfect-information hex board, rational Allied AI
+  can see Soult at 07:00. Rather than forcing Allied units into an artificial "Weyrother plan lock," we combined
+  <strong>optional Turn 1 Morning Fog Hold</strong> (holding Saint-Hilaire, Vandamme, and IV Artillery in the valley
+  mist until 08:00) with <strong>December 1805 Campaign Victory Points</strong> that genuinely reward the Allies for
+  threatening Napoleon's Brünn–Vienna line in the south while defending Pratzen.
+</Callout>
+
+## 2. Five-Tier Cartographic Authority Hierarchy
+
+A guiding principle documented in <a href={docUrl("docs/scenarios/map-principles.md")} target="_blank" rel="noreferrer"><code>docs/scenarios/map-principles.md</code></a> is simple: <em>"A book map redrawn for a modern history is not a source. It is a picture of a source. Use the thing it was drawn from."</em> Every map feature follows a strict descending authority order:
+
+| Tier | Authority Class | Role on the Austerlitz Sheet |
+|---:|---|---|
+| **1** | **Contemporary Battle Plans** (~1:11,300–1:25,000) | Primary placement for villages, crossings, ponds, woods, and hachured relief: *Plan der Schlacht bey Austerlitz* (Weimar, 1806), *Materialien* plan (1806), and target registration against Calmet-Beauvoisin's 1:11,300 manuscript plan (BnF/Gallica `btv1b7200118d`). |
+| **2** | **Habsburg State Military Surveys** (1:28,800) | **First Military Survey** (*Josephinische Landesaufnahme*, Moravia Sheet 91, 1764–1783) for pre-battle woods, roads, and pond topology (±200 m georeferencing tolerance). **Second Military Survey** (1836–1842) for triangulated geometric control *only* — explicitly excluded for **Satschan Pond**, which was drained in 1834. |
+| **3** | **Period Cadastral Surveys** (1:2,880) | Habsburg Stable Cadastre for settling building-level village extents (e.g., separating Sokolnitz village from Sokolnitz castle). |
+| **4** | **Battle Accounts** | Only for features omitted by maps (e.g., named fords or walls), explicitly marked as estimated. |
+| **5** | **Modern Elevation Rasters (DEM)** | **Relief classification only** — never used to move a village, road, or 1805 shoreline. Copernicus GLO-90 resampled to 400 m isotropic hexes classifies Crest (`≥ 280 m`) and Shoulder (`245–279 m`), checked against period hachures. |
+
+During cartographic iteration, overlaying a period battle plan onto the generated SVG in GIMP directly exposed bank-side
+discrepancies, prompted adding the **Litava** river along the southeast border, led to curved spline roads winding
+across elevation contours, and later drove the `austerlitz-v1.3` correction placing **Telnitz** on its true historic
+1805 **east bank** (`0627`, Church of St. John the Baptist) directly across Telnitz bridge (`0527–0627`).
+
+<div class="figure-grid-2">
+  <Figure
+    src="assets/austerlitz-map.svg"
+    alt="Austerlitz 1805 400m isotropic hex ground sheet"
+    label="Figure 3"
+    caption="<strong>Canonical Ground Sheet (<code>austerlitz-v1.4</code>).</strong> 31 × 34 isotropic 400 m hexes, vertex-connected Goldbach &amp; Litava stream chains on hex edges, 4 bridges + Kobelnitz ford, Satschan &amp; Menitz ponds, curved contour roads, and Copernicus GLO-90 Crest/Shoulder relief."
+  />
+  <Figure
+    src="assets/austerlitz-setup.svg"
+    alt="Austerlitz 07:00 initial unit deployment map"
+    label="Figure 4"
+    caption="<strong>07:00 Initial Deployment &amp; Reinforcement Entries.</strong> 22 on-map French units (78 CS) plus Turn 2 Friant (<code>0127</code>) and Turn 3 Bernadotte (<code>0108</code>) facing 35 Coalition units (110 CS) across all three operational sectors."
+  />
+</div>
+
+## 3. Scale Basis: Why 400 m Isotropic Hexes (No Stacking)
+
+SPI's 1979 *Napoleon at Waterloo* used ~260 m/hex for Waterloo's unusually dense 6.0 × 4.4 km field (~40,000 men/km).
+Austerlitz stretched ~11.2 × 13.5 km (~13,000 men/km). Rescaling to **400 m isotropic flat-top hexes**
+(`DX = 400·√3/2 ≈ 346.4 m`, `DY = 400.0 m`) while keeping **one unit per hex (no stacking)** and NaW movement
+allowances (`Inf 4`, `Cav 5`, `Gd Lt 6`, `Arty 3`) unified four historical and computational constraints:
+
+1. **Formation Frontages:** A deployed French infantry division (6,000–8,000 men) spanned 800–1,200 m; a Coalition brigade
+   spanned 500–800 m. At 400 m/hex, a single hex fits a two-line division/brigade footprint cleanly (matching SPI's 1973
+   *Austerlitz* at ~400–450 m/hex) while corps artillery parks support from 1–2 hexes behind via bombardment.
+2. **Hourly Tactical March Rates:** `MA = 4` equals **~1.6 km/hour** off-road across frozen/muddy December fields, while
+   roads negate uphill surcharges so Soult's IV Corps can climb from Puntowitz (`1113`) to Pratzen (`1617`) in ~2 turns
+   (matching the historical 08:30–10:00 ascent). At 260 m/hex, infantry crawled at ~1.0 km/h and could not execute
+   historical mid-battle transfers inside 10 turns.
+3. **Gribeauval Artillery Ranges:** Range 2 equals **~800 m** (effective 8-pdr / 12-pdr roundshot), and Crest Range 3
+   equals **~1,200 m** (commanding elevated fire from Santon and Pratzen).
+4. **Isotropic Geometry &amp; RSI Tractability:** True hexagonal spacing removes ~15% diagonal aspect distortion while
+   compressing the grid from 2,332 to 1,054 hexes (~55% reduction), keeping legal-move enumeration fast for both humans
+   and search.
+
+## 4. Combined-Arms Evidence Study: Why There Is No Extra CRT Bonus
+
+Before locking combat rules, we investigated a classic wargame question: *Does historical evidence justify adding an
+extra combined-arms odds shift or combat bonus whenever infantry, cavalry, and artillery attack together in a single
+1-hour, brigade/division-scale combat round?*
+
+Our dedicated historical review — <a href={docUrl("docs/research/reports/Napoleonic%20combined%20arms%20combat.md")} target="_blank" rel="noreferrer"><em>Accounts Split Combined Arms into Blows</em></a> — examined primary bulletins, dispatches, memoirs, and modern tactical studies across **Wagram**, **Friedland**, **Austerlitz**, **Waterloo**, **Salamanca**, **Albuera**, **Marengo**, **Borodino**, **Eylau**, and **García Hernández**:
+
+- **Grand batteries and infantry acted sequentially, not as a simultaneous multiplier.** At Wagram (Lauriston's 84–100
+  guns followed hours later by Macdonald's column), Friedland (Sénarmont's 30 guns breaking the Russian center before
+  Dupont's infantry engaged), and Waterloo (the grand battery silencing fire as d'Erlon climbed the ridge), doctrine
+  (Guibert, du Teil) and bulletins describe *preparation followed by shock*, not a same-minute synergy surplus.
+- **Cavalry exploited bodies already fixed or shaken.** At Salamanca (Le Marchant riding down Maucune's division already
+  worsted by Leith) and Albuera (Vistula lancers striking Colborne's exposed flank mid-firefight), cavalry magnified
+  disorder; conversely, unsupported cavalry bounced off steady squares at Waterloo for two hours — where the squares
+  actually welcomed the cavalry because it forced French guns to cease fire.
+- **Analysts reject inflated mixed-arm kill rates.** Rory Muir's ammunition-to-casualty counts at Wagram (96,000 rounds)
+  and Borodino (91,000 rounds), alongside Jonathan House's echelon analysis (*Toward Combined Arms Warfare*), show that
+  true smoothbore combined arms lived at the **division/corps operational level** through sequential jobs — which the
+  1979 SPI rules *already capture naturally* via summed attack strengths, range-2/3 artillery bombardment, ZOC pinning,
+  and multi-attack combat sequencing.
+
+**Design Outcome:** We kept the 1979 SPI CRT completely free of arbitrary combined-arms multipliers. Instead, combined
+arms emerges organically from the map and rules — and Phase 03–06 RSI explicitly discovered how to stage artillery
+bombardment, avoid uphill suicide contacts, and sequence demoralizing attacks first.
+
+## 5. Echelon Formation Cohesion &amp; Campaign Victory Conditions
+
+In *Napoleon at Waterloo*, demoralization was an army-wide switch triggered at a flat "40 strength points lost." When
+evaluating that rule for Austerlitz, we found no historical basis for a single army-wide switch: on 2 December 1805,
+Kolowrat's 4th Column and the Allied south columns collapsed locally while Bagration fought an intact, cohesive
+rearguard in the north.
+
+We therefore designed **Engine-Tracked Echelon Formation Cohesion** across all **16 Parent Formations** (8 French,
+8 Allied), directly printed onto every MIL-STD-2525 counter:
+
+- **Strain Accumulation:** Every parent accumulates strain from **eliminated CS**, **combat retreats** (`+1` strain for
+  1–5 CS units; `+2` for ≥6 CS divisions, modeling straggling and loss of order), and **start-of-turn LoC isolation**
+  (`+2` strain when cut off from friendly map edges).
+- **Asymmetric Drill Thresholds (`v1.2+`):** French *Grande Armée* formations trained at Boulogne with permanent corps
+  staffs demoralize at <code>ceil(0.60 × startingCs)</code>; Coalition formations demoralize at
+  <code>ceil(0.50 × startingCs)</code>. Saint-Hilaire and Vandamme are split into separate parents so Saint-Hilaire's
+  historical crisis on the Pratzeberg does not automatically demoralize Vandamme.
+- **Local Consequences:** Demoralized formations suffer a **−1 column shift on attack**, **+1 column shift on defense**,
+  and **cannot advance after combat** — without triggering an artificial army-wide collapse.
+
+Finally, **Campaign Victory Conditions** translate the strategic stakes of December 1805 into concrete, scored
+sub-objectives anchored to the battlefield's physical geometry. With Archduke Charles marching north from Italy and
+Prussia poised to join the Third Coalition, holding a bloody draw was a strategic defeat for Napoleon. Across the
+10-hour maneuver clock — paced by staggered morning reinforcements (**Friant** at 08:00 and **Bernadotte** at 09:00) —
+players compete for five distinct operational sub-objectives: control of the commanding **Pratzen Heights** (`1617` &amp;
+`1520`), crossing the **Goldbach** bridges and **Kobelnitz** ford to threaten Napoleon's **Brünn–Vienna line** (or
+severing the Brünn road at Schlapanitz/Zuran), holding the northern road anchors (**Santon** vs. **Blasowitz/Holubitz**),
+breaking opposing parent formations, and trapping the Allied left against the impassable **Litava River** and
+**Satschan/Menitz ponds** for Southern Pocket and LoC isolation VPs. Our four-tier Net VP scale enforces **"Napoleon's
+Burden of Proof"** (`Net VP ≥ +20` with Reserve intact and Brünn road open for a *French Decisive Victory / Peace of
+Pressburg*; `Net VP ≤ 0` for an *Allied Strategic Victory*).
+
+<Callout kind="audit" title="Technical Clarity Standards">
+  All 63 counters use standardized <strong>MIL-STD-2525</strong> military symbology with national color coding (French
+  blue-on-white, Russian white-on-green, Austrian black-on-yellow), and the canonical rulebook (<a href={docUrl("docs/rules/austerlitz.md")} target="_blank" rel="noreferrer"><code>docs/rules/austerlitz.md</code></a>) was written using <strong>ASD-STE100 Simplified Technical English</strong> principles so rules remain unambiguous for both human tabletop players and LLM-assisted analysis.
+</Callout>
+
+Next: learn how to run the simulator and play against the Phase 07 Neural Champion in <a href={withBase("play/")}>Play &amp; Practical Walkthrough</a>, or browse the complete bibliography in <a href={withBase("references/")}>References</a>.
+
+</MonographLayout>

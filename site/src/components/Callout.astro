@@ -1,0 +1,13 @@
+---
+export interface Props {
+  kind?: "rsi" | "human" | "audit" | "caution";
+  title: string;
+}
+
+const { kind = "rsi", title } = Astro.props;
+---
+
+<aside class={`callout callout--${kind}`}>
+  <p class="callout-title">{title}</p>
+  <slot />
+</aside>

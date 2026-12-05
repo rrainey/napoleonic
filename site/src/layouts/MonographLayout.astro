@@ -1,0 +1,140 @@
+---
+import "../styles/monograph.css";
+import { NAV_ITEMS, REPO_URL, docUrl, withBase } from "../lib/url";
+
+export interface BylineEntry {
+  role: string;
+  name: string;
+  detail?: string;
+}
+
+export interface Props {
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  description?: string;
+  byline?: BylineEntry[];
+  meta?: Array<{ label: string; value: string }>;
+  /** Matches NAV_ITEMS[i].href (e.g. "" for Overview, "evolution/" for Evolution). */
+  activeNav?: string;
+}
+
+const {
+  title,
+  eyebrow,
+  lead,
+  description = "Recursive Self-Improvement (RSI) for Napoleonic hex-and-counter wargame AI, historical cartography, and Austerlitz (1805).",
+  byline = [],
+  meta = [],
+  activeNav,
+} = Astro.props;
+
+const rawBase = import.meta.env.BASE_URL || "/";
+const normBase = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
+const relPath = Astro.url.pathname.startsWith(normBase)
+  ? Astro.url.pathname.slice(normBase.length)
+  : Astro.url.pathname.replace(/^\/+/, "");
+const currentNav = activeNav !== undefined ? activeNav : relPath;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — napoleonic RSI Research</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href={withBase("")}>
+          <span class="brand-title">napoleonic</span>
+          <span class="brand-tag">RSI Research · Austerlitz 1805</span>
+        </a>
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            {
+              NAV_ITEMS.map((item) => {
+                const isActive =
+                  item.href === ""
+                    ? currentNav === "" || currentNav === "index.html"
+                    : currentNav.startsWith(item.href.replace(/\/$/, ""));
+                return (
+                  <li>
+                    <a
+                      href={withBase(item.href)}
+                      class={isActive ? "active" : undefined}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <header class="article-header">
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1>{title}</h1>
+        {lead && <p class="article-lead">{lead}</p>}
+        {
+          byline.length > 0 && (
+            <div class="byline-block" aria-label="Authorship and attribution">
+              {byline.map((b) => (
+                <div class="byline-entry">
+                  <span class="byline-role">{b.role}</span>
+                  <span class="byline-name">
+                    {b.name}
+                    {b.detail && <span class="byline-detail"> ({b.detail})</span>}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )
+        }
+        {
+          meta.length > 0 && (
+            <div class="meta-strip">
+              {meta.map((m) => (
+                <span>
+                  <strong>{m.label}:</strong> {m.value}
+                </span>
+              ))}
+            </div>
+          )
+        }
+      </header>
+
+      <article class="prose">
+        <slot />
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>napoleonic</strong> — MIT-licensed historical Napoleonic wargame referee &amp;
+          Recursive Self-Improvement (RSI) research platform.
+        </div>
+        <div class="footer-links">
+          <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub Repository</a>
+          <a href={docUrl("docs/rules/austerlitz.md")} target="_blank" rel="noreferrer">Canonical Rules (v1.4)</a>
+          <a href={docUrl("evolution/README.md")} target="_blank" rel="noreferrer">Evolution Ledger</a>
+          <a href={withBase("references/")}>References</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

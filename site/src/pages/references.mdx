@@ -1,0 +1,142 @@
+import MonographLayout from "../layouts/MonographLayout.astro";
+import Callout from "../components/Callout.astro";
+import { docUrl } from "../lib/url";
+
+<MonographLayout
+  title="References & Further Reading"
+  eyebrow="Section 06 · Bibliography"
+  lead="Categorized index of primary period cartography, Napoleonic campaign histories and primary dispatches, Recursive Self-Improvement and game-AI literature, and technical standards consulted across the repository and research sessions."
+  activeNav="references/"
+  meta={[
+    { label: "Coverage", value: "Cartography · Military History · RSI & Game AI · Standards" },
+    { label: "Deep Reports", value: "docs/research/reports/ (3 full syntheses)" },
+  ]}
+>
+
+<Callout kind="audit" title="Source Verification Discipline">
+  Following the provenance rules in <a href={docUrl("docs/scenarios/map-principles.md")} target="_blank" rel="noreferrer"><code>map-principles.md</code></a> and our research reports, primary maps, official dispatches, and peer-reviewed papers are separated cleanly from secondary summaries and standard reference monographs. Full claim-by-claim citation notes are archived in <a href={docUrl("docs/research/reports/")} target="_blank" rel="noreferrer"><code>docs/research/reports/</code></a>.
+</Callout>
+
+## 1. Primary &amp; Period Cartography and Elevation Data
+
+- **Calmet-Beauvoisin (Captain of Engineers), *Plan de la bataille d'Austerlitz*** (manuscript, 1:11,300, ~86 × 95 cm) — Bibliothèque nationale de France (BnF), Département des Cartes et plans, `GE AA-585 (RES)`. Digital archive on Gallica: <a href="https://gallica.bnf.fr/ark:/12148/btv1b7200118d" target="_blank" rel="noreferrer">`ark:/12148/btv1b7200118d`</a>.
+- ***Plan der Schlacht bey Austerlitz*** (Weimar, 1806) and ***Materialien zu der Geschichte der Schlacht bei Austerlitz*** (1806) — Primary working sources for the 1805 village lattice, Goldbach/Litava valley lines, Menitz/Satschan pond basins, woods, and hachured heights on `austerlitz-v1.0..v1.4`.
+- **Habsburg First Military Survey (*Josephinische Landesaufnahme*)** — Moravia, Sheet 91 (Slavkov / Austerlitz), 1:28,800 (surveyed 1764–1768, rectified 1780–1783). Consulted via <a href="https://maps.arcanum.com/" target="_blank" rel="noreferrer">Arcanum Maps</a> and the Czech OldMaps viewer for pre-drainage pond topology and historical forest extent.
+- **Habsburg Second Military Survey (*Franziszeische Landesaufnahme*)** — Moravia and Austrian Silesia, 1:28,800 (1836–1842), via <a href="https://maps.arcanum.com/" target="_blank" rel="noreferrer">Arcanum Maps</a>. Used strictly for triangulated geometric control of surviving churches/roads (never Satschan Pond, drained in 1834).
+- **Habsburg Stable Cadastre (*Stabilní katastr*)** — 1:2,880 building-and-lane survey for resolving multi-hex village extents (e.g., Sokolnitz village vs. Sokolnitz castle).
+- **Comparative Battle Map Archives Consulted During Human Cartographic Verification:**
+  - Bodleian Libraries Map Blog — Historical Austerlitz battlefield map (<a href="https://blogs.bodleian.ox.ac.uk/maps/wp-content/uploads/sites/143/2017/11/2nd.jpg" target="_blank" rel="noreferrer">Bodleian Archive</a>).
+  - Emerson Kent Map Archive — <a href="https://www.emersonkent.com/map_archive/battle_of_austerlitz_1805.htm" target="_blank" rel="noreferrer">Battle of Austerlitz, 1805</a>.
+  - Napoleon &amp; Empire — <a href="https://www.napoleon-empire.org/en/battles/austerlitz.php" target="_blank" rel="noreferrer">Battle of Austerlitz period terrain &amp; river reference</a> (used in GIMP overlay verification of bank placements and relief).
+- **Modern Digital Elevation Models (Relief Classification Only):**
+  - **Copernicus DEM GLO-90** (via <a href="https://open-meteo.com/en/docs/elevation-api" target="_blank" rel="noreferrer">Open-Meteo Elevation API</a>), cached in `docs/scenarios/austerlitz/dem-hexes-400m.json` for 400 m isotropic Crest/Shoulder classification.
+  - **Czech ČÚZK DMR 5G Lidar** — Target high-resolution elevation source for future relief refinement.
+
+---
+
+## 2. Napoleonic Campaign Histories &amp; Orders of Battle
+
+- **Bowden, Scott.** *Napoleon and Austerlitz: An Unprecedentedly Detailed Combat Study of Napoleon's Epic Ulm–Austerlitz Campaigns of 1805.* Emperor's Press, 1997 (<a href="https://archive.org/details/napoleonausterli0000bowd" target="_blank" rel="noreferrer">Internet Archive</a>).
+- **Goetz, Robert.** *1805: Austerlitz — Napoleon and the Destruction of the Third Coalition.* Greenhill Books, 2005.
+- **Chandler, David G.** *The Campaigns of Napoleon.* Macmillan, 1966.
+- **Duffy, Christopher.** *Austerlitz 1805.* Seeley Service, 1977; *Borodino: Napoleon Against Russia 1812.* Sphere, 1972 (<a href="https://archive.org/" target="_blank" rel="noreferrer">Archive.org</a>).
+- **Smith, Digby.** *The Greenhill Napoleonic Wars Data Book.* Greenhill Books, 1998.
+- **Oman, Sir Charles.** *A History of the Peninsular War*, Vols. IV &amp; V (Albuera &amp; Salamanca). Clarendon Press, 1911–1914 (<a href="https://archive.org/details/oman-a-history-of-the-peninsular-war-v-4" target="_blank" rel="noreferrer">Vol. IV</a> · <a href="https://archive.org/stream/historyofpeninsu05oman/historyofpeninsu05oman_djvu.txt" target="_blank" rel="noreferrer">Vol. V</a>).
+- **Muir, Rory.** *Salamanca 1812.* Yale University Press, 2001.
+- **Fortescue, Sir John.** *A History of the British Army*, Vol. VIII (Salamanca &amp; El Bodón).
+- **Nafziger, George F.** *The Nafziger Collection of Orders of Battle* (e.g., `812GAA`, Salamanca 1812, via Combined Arms Research Library).
+- **Crowdy, Terry E.** *Marengo 1800* &amp; *Incomparable: Napoleon's 9th Light Infantry Regiment.* Osprey.
+
+---
+
+## 3. Combined-Arms Tactics, Military Doctrine &amp; Primary Accounts
+
+*Compiled primarily for our rules-design study <a href={docUrl("docs/research/reports/Napoleonic%20combined%20arms%20combat.md")} target="_blank" rel="noreferrer">Accounts Split Combined Arms into Blows</a>.*
+
+### Modern Tactical &amp; Doctrinal Analysis
+- **Muir, Rory.** *Tactics and the Experience of Battle in the Age of Napoleon.* Yale University Press, 1998/2000 (<a href="https://drupal.yalebooks.yale.edu/book/9780300082708/tactics-and-experience-battle-age-napoleon" target="_blank" rel="noreferrer">Yale University Press</a>).
+- **House, Jonathan M.** *Toward Combined Arms Warfare: A Survey of 20th-Century Tactics, Doctrine, and Organization.* U.S. Army Combat Studies Institute, 1984 (<a href="https://apps.dtic.mil/sti/html/tr/ADA528264/index.html" target="_blank" rel="noreferrer">DTIC ADA528264</a>).
+- **Nosworthy, Brent.** *With Musket, Cannon and Sword: Battle Tactics of Napoleon and His Enemies.* Sarpedon, 1996.
+- **Quimby, Robert S.** *The Background of Napoleonic Warfare: The Theory of Military Tactics in Eighteenth-Century France.* Columbia University Press, 1957.
+- **Abel, Jonathan.** *Guibert: Father of Napoleon's Grande Armée* / *Guibert's General Essay on Tactics* (Brill History of Warfare; <a href="https://napoleon.wboelen.be/wp-content/uploads/2025/04/j2010abel.pdf" target="_blank" rel="noreferrer">Abel 2010 study PDF</a>).
+- **Kiley, Kevin F.** *Artillery of the Napoleonic Wars* and essays on Sénarmont at Friedland &amp; reciprocal support (<a href="https://www.napoleon-series.org/military-info/battles/c_senarmont.html" target="_blank" rel="noreferrer">Napoleon Series: Sénarmont</a> · <a href="https://www.napoleon-series.org/military-info/organization/c_kevarty2.html" target="_blank" rel="noreferrer">Napoleonic Artillery Doctrine</a>).
+- **Lipscombe, Nick.** *"Shrapnel's Shell"* — technical sketch of Napoleonic artillery ranges and column deployment (<a href="http://www.nick-lipscombe.net/Shrapnel.pdf" target="_blank" rel="noreferrer">PDF</a>).
+- **Griffith, Paddy.** *French Napoleonic Infantry Tactics 1792–1815* (Osprey) and *Forward into Battle*.
+
+### Period Doctrine, Bulletins &amp; Participant Accounts
+- **Guibert, Jacques-Antoine-Hippolyte de.** *Essai général de tactique* (1772) (<a href="https://hurlus.fr/guibert1772_tactique/guibert1772_tactique.pdf" target="_blank" rel="noreferrer">French text PDF</a>).
+- **Du Teil, Jean.** *De l'usage de l'artillerie nouvelle dans la guerre de campagne* (1778), via Jean Colin, *L'éducation militaire de Napoléon* (<a href="https://archive.org/details/lducationmilit00coliuoft" target="_blank" rel="noreferrer">Internet Archive</a>).
+- **Napoleon I.** *Maximes de guerre* (Maxim VII; <a href="https://www.e-rara.ch/zut/download/ftpack/plain/27951544" target="_blank" rel="noreferrer">e-rara French text</a>).
+- **Bulletins of the Grande Armée:** <a href="https://www.napoleon.org/en/history-of-the-two-empires/articles/the-campaign-in-austria-1809-the-tenth-bulletin-of-the-grande-armee-the-battle-of-aspern-essling/" target="_blank" rel="noreferrer">10th Bulletin (Aspern-Essling, 1809)</a> · <a href="https://www.napoleon-empire.org/batailles/wagram.php" target="_blank" rel="noreferrer">25th Bulletin (Wagram, 1809)</a> · <a href="https://www.france-pittoresque.com/spip.php?article7929" target="_blank" rel="noreferrer">79th Bulletin (Friedland, 1807)</a>.
+- **Primary Dispatches &amp; Memoirs:**
+  - Wellington to Lord Bathurst, 24 July 1812 — Salamanca dispatch (<a href="https://www.wtj.com/archives/wellington/1812_07e.htm" target="_blank" rel="noreferrer">WTJ Archive</a>).
+  - Kellermann's Report of 15 June 1800 — Marengo (<a href="https://www.napoleon-series.org/military-info/battles/1800/Italy/Marengo/MarengoForgottenBrigade.pdf" target="_blank" rel="noreferrer">Napoleon Series PDF</a>).
+  - Eugène de Beauharnais to Berthier, 10 September 1812 — Borodino Great Redoubt, transcribed by Alexander Mikaberidze (<a href="https://www.napoleon-series.org/military-info/battles/1812/Russia/Borodino/Mikaberidze/Documents/c_MikaberidzeReports15.html" target="_blank" rel="noreferrer">Napoleon Series</a>).
+  - Auguste Bigarré, *Mémoires* (via A. Debidour, 1879 — Austerlitz 4th Line vs. Russian Guard cavalry &amp; horse artillery; <a href="https://archive.org/details/mmoires11frangoog" target="_blank" rel="noreferrer">Archive.org</a>).
+  - Marshal Macdonald, *Recollections* (Wagram; <a href="https://archive.org/download/cu31924024337036/cu31924024337036.pdf" target="_blank" rel="noreferrer">Archive.org PDF</a>).
+- **Online Napoleonic Research Portals:** <a href="https://www.napoleon-series.org/" target="_blank" rel="noreferrer">The Napoleon Series</a> · <a href="https://www.napoleon.org/en/" target="_blank" rel="noreferrer">Fondation Napoléon (napoleon.org)</a> · <a href="https://warhistory.org/article/the-pratzen-heights-austerlitz" target="_blank" rel="noreferrer">WarHistory.org (Pratzen Heights &amp; Austerlitz)</a> · <a href="https://www.waterlooassociation.org.uk/2018/05/31/attack-of-the-imperial-guard/" target="_blank" rel="noreferrer">Waterloo Association</a>.
+
+---
+
+## 4. Recursive Self-Improvement (RSI) &amp; Program-Evolution Literature
+
+*Synthesized in <a href={docUrl("docs/research/reports/Austerlitz%20RSI%20architecture%20options.md")} target="_blank" rel="noreferrer">Hold the Rules and Evolve Search</a>.*
+
+- **Novikov et al. (Google DeepMind, 2025).** *AlphaEvolve: A coding agent for scientific and algorithmic discovery.* (<a href="https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/" target="_blank" rel="noreferrer">DeepMind Blog</a> · <a href="https://arxiv.org/abs/2506.13131" target="_blank" rel="noreferrer">arXiv:2506.13131</a>).
+- **Romera-Paredes et al. (2023).** *Mathematical discoveries from program search with large language models (FunSearch).* *Nature* 625 (<a href="https://www.nature.com/articles/s41586-023-06924-6" target="_blank" rel="noreferrer">Nature</a>).
+- **Mankowitz et al. (2023).** *Faster sorting algorithms discovered using deep reinforcement learning (AlphaDev).* *Nature* 618 (<a href="https://www.nature.com/articles/s41586-023-06004-9" target="_blank" rel="noreferrer">Nature</a>).
+- **Lange et al. (Sakana AI, 2025).** *ShinkaEvolve: Towards Open-Ended And Sample-Efficient Program Evolution.* (<a href="https://sakana.ai/shinka-evolve/" target="_blank" rel="noreferrer">Sakana AI</a>).
+- **Zhang et al. (Sakana AI, 2025).** *Darwin Gödel Machine (DGM): Open-Ended Evolution of Self-Improving Agents.* (<a href="https://sakana.ai/dgm/" target="_blank" rel="noreferrer">Sakana AI</a> · <a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noreferrer">arXiv:2505.22954</a>).
+- **Huxley-Gödel Machine (HGM, 2025).** *Clade-metaproductivity lineage selection for self-improving agents.* (<a href="https://arxiv.org/abs/2510.21614" target="_blank" rel="noreferrer">arXiv:2510.21614</a>).
+- **Robeyns et al. (2025).** *A Self-Improving Coding Agent (SICA).* (<a href="https://arxiv.org/abs/2504.15228" target="_blank" rel="noreferrer">arXiv:2504.15228</a>).
+- **Zelikman et al. (2023).** *Self-Taught Optimizer (STOP): Recursively Self-Improving Code Generation.* (<a href="https://arxiv.org/abs/2310.02304" target="_blank" rel="noreferrer">arXiv:2310.02304</a> · <a href="https://openreview.net/pdf?id=22cDNOtFGV" target="_blank" rel="noreferrer">OpenReview PDF</a>).
+- **Open-Endedness Bench (2026).** *Auditing claimed open-ended self-improvement from execution logs.* (<a href="https://arxiv.org/abs/2610.02588" target="_blank" rel="noreferrer">arXiv:2610.02588</a>).
+- **Zhuge et al. (2024).** *Agent-as-a-Judge: Evaluate Agents with Agents.* (<a href="https://arxiv.org/abs/2410.10934" target="_blank" rel="noreferrer">arXiv:2410.10934</a>).
+- **Gao et al. (2025).** *A Survey of Self-Evolving Agents / Co-Evolution Open Problems.* (<a href="https://arxiv.org/abs/2507.21046" target="_blank" rel="noreferrer">arXiv:2507.21046</a>).
+
+---
+
+## 5. Game Search, Self-Play, Leagues, Curricula &amp; Hex-Wargame AI
+
+*Synthesized in <a href={docUrl("docs/research/reports/Phased%20scope%20and%20league%20play.md")} target="_blank" rel="noreferrer">Separate Phased Maps from Player Leagues</a> and <a href={docUrl("docs/research/reports/Austerlitz%20RSI%20architecture%20options.md")} target="_blank" rel="noreferrer">Austerlitz RSI Architecture Options</a>.*
+
+### Search, Chance Nodes, Engines &amp; Hardware
+- **Silver et al. (2017/2018).** *Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm (AlphaZero).* (<a href="https://ar5iv.labs.arxiv.org/html/1712.01815" target="_blank" rel="noreferrer">arXiv:1712.01815</a> · <a href="https://www.science.org/doi/10.1126/science.aar6404" target="_blank" rel="noreferrer">Science 2018</a>).
+- **Schrittwieser et al. (2019).** *Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model (MuZero).* (<a href="https://ar5iv.labs.arxiv.org/html/1911.08265" target="_blank" rel="noreferrer">arXiv:1911.08265</a>).
+- **Antonoglou et al. (2022).** *Planning in Stochastic Environments with a Learned Model (Stochastic MuZero).* (<a href="https://openreview.net/pdf?id=X6D9bAHhBQ1" target="_blank" rel="noreferrer">OpenReview PDF</a>).
+- **Hubert et al. (2021).** *Learning and Planning in Complex Action Spaces (Sampled MuZero).* (<a href="https://ar5iv.labs.arxiv.org/html/2104.06303" target="_blank" rel="noreferrer">arXiv:2104.06303</a>).
+- **Wu, David J. (2019/2020).** *Accelerating Self-Play Learning in Go (KataGo).* (<a href="https://arxiv.org/html/1902.10565v5" target="_blank" rel="noreferrer">arXiv:1902.10565</a> · <a href="https://github.com/lightvector/KataGo/blob/master/docs/KataGoMethods.md" target="_blank" rel="noreferrer">KataGoMethods.md</a>).
+- **Lanctot et al. (2019).** *OpenSpiel: A Framework for Reinforcement Learning in Games* (<a href="https://ar5iv.labs.arxiv.org/html/1908.09453" target="_blank" rel="noreferrer">arXiv:1908.09453</a> · <a href="https://mlanctot.info/introducing_open_spiel_2.0/" target="_blank" rel="noreferrer">OpenSpiel 2.0</a>).
+- **Koyamada et al. (2023).** *Pgx: Hardware-Accelerated Parallel Game Simulators for Reinforcement Learning.* (<a href="https://arxiv.org/pdf/2303.17503" target="_blank" rel="noreferrer">arXiv:2303.17503</a>).
+- **Schmid et al. (2023).** *Student of Games: A unified learning algorithm for both perfect and imperfect information games.* *Science Advances* (<a href="https://arxiv.org/abs/2112.03178" target="_blank" rel="noreferrer">arXiv:2112.03178</a>).
+- **Stockfish Team.** *NNUE PyTorch Trainer &amp; Fishtest Distributed Verification* (<a href="https://github.com/official-stockfish/nnue-pytorch/blob/master/docs/nnue.md" target="_blank" rel="noreferrer">nnue.md</a> · <a href="https://official-stockfish.github.io/docs/stockfish-wiki/Advanced-topics.html" target="_blank" rel="noreferrer">Stockfish Wiki</a>).
+- **Barriga, Stanescu &amp; Buro (2015).** *Puppet Search: Enhancing Scripted Behavior by Look-Ahead Search with Applications to Real-Time Strategy Games.* AIIDE 2015 (<a href="https://ojs.aaai.org/index.php/AIIDE/article/download/12779/12627" target="_blank" rel="noreferrer">AAAI PDF</a>).
+
+### Hex-and-Counter Wargame AI
+- **Palma, Santos &amp; Dias (2025).** *AlphaZero-style deep reinforcement learning for hex-and-counter wargames and map-size extrapolation.* (<a href="https://ar5iv.labs.arxiv.org/html/2502.13918v1" target="_blank" rel="noreferrer">arXiv:2502.13918</a>).
+- **Black &amp; Darken (2024).** *Multi-model reinforcement learning and scripted baselines in the Atlatl hex wargame.* SPIE 2024 (<a href="https://doi.org/10.1117/12.3015088" target="_blank" rel="noreferrer">DOI:10.1117/12.3015088</a>).
+- **Boron &amp; Darken (2020).** *Developing Combat Behavior Through Reinforcement Learning in Wargames.* IEEE CoG 2020 (<a href="https://doi.org/10.1109/CoG47356.2020.9231609" target="_blank" rel="noreferrer">DOI:10.1109/CoG47356.2020.9231609</a>).
+
+### Leagues, Historical Pools &amp; Phased Curricula
+- **Vinyals et al. (2019).** *Grandmaster level in StarCraft II using multi-agent reinforcement learning (AlphaStar).* *Nature* 575 (<a href="https://www.nature.com/articles/s41586-019-1724-z" target="_blank" rel="noreferrer">Nature</a>).
+- **Sun et al. (2023).** *Stabilizing asymmetric two-player self-play via separate policies and a 20% historical opponent pool.* (<a href="https://ar5iv.labs.arxiv.org/html/2304.10124" target="_blank" rel="noreferrer">arXiv:2304.10124</a>).
+- **Lanctot et al. (2017).** *A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning (PSRO).* (<a href="https://arxiv.org/abs/1711.00832" target="_blank" rel="noreferrer">arXiv:1711.00832</a>).
+- **McAleer, Lanier, Fox &amp; Baldi (2020).** *Pipeline PSRO: A Scalable Approach for Finding Approximate Nash Equilibria in Large Games.* (<a href="https://arxiv.org/abs/2006.08555" target="_blank" rel="noreferrer">arXiv:2006.08555</a>).
+- **Liu et al. (ICLR 2022).** *NeuPL: Neural Population Learning.* (<a href="https://arxiv.org/abs/2202.07415" target="_blank" rel="noreferrer">arXiv:2202.07415</a>).
+- **Jaderberg et al. (2019).** *Human-level performance in 3D multiplayer games with population-based reinforcement learning (FTW).* (<a href="https://arxiv.org/abs/1807.01281" target="_blank" rel="noreferrer">arXiv:1807.01281</a>).
+- **Ben-Assayag &amp; El-Yaniv (2021).** *Train on Small, Play the Large: Scaling Up Board Games with AlphaZero and GNNs.* (<a href="https://ar5iv.labs.arxiv.org/html/2107.08387" target="_blank" rel="noreferrer">arXiv:2107.08387</a>).
+- **Wang, Lehman, Clune &amp; Stanley (2019/2020).** *POET* (<a href="https://ar5iv.labs.arxiv.org/html/1901.01753" target="_blank" rel="noreferrer">arXiv:1901.01753</a>) and *Enhanced POET* (<a href="https://ar5iv.labs.arxiv.org/html/2003.08536" target="_blank" rel="noreferrer">arXiv:2003.08536</a>).
+- **Dennis et al. (2020) &amp; Parker-Holder et al. (2022).** *PAIRED* (<a href="https://ar5iv.labs.arxiv.org/html/2012.02096" target="_blank" rel="noreferrer">arXiv:2012.02096</a>) and *ACCEL* (<a href="https://ar5iv.labs.arxiv.org/html/2203.01302" target="_blank" rel="noreferrer">arXiv:2203.01302</a>).
+- **Zaremba &amp; Sutskever (2015).** *Learning to Execute* — naive vs. mixed/combined curriculum ablations (<a href="https://ar5iv.labs.arxiv.org/html/1410.4615v2" target="_blank" rel="noreferrer">arXiv:1410.4615</a>).
+- **Level Up (2026).** *Defining and Exploiting Transitional Problems for Curriculum Learning.* (<a href="https://arxiv.org/html/2603.13761" target="_blank" rel="noreferrer">arXiv:2603.13761</a>).
+
+---
+
+## 6. Wargaming Heritage &amp; Technical Standards
+
+- **Decision Games** [Napoleon at Waterloo](https://shop.decisiongames.com/productdetails.php?ProductCode=4201) - Decision Games owns the rights to games originally published by Simulations Publications, Inc. (SPI).  If you don't already own a copy, we encourage you to acquire one to experience board wargaming first hand.
+- **Simulations Publications, Inc. (SPI).** *Napoleon at Waterloo* (1971 / 1979 2nd Edition — source of the 1979 CRT, sticky ZOC, mandatory combat, and voluntary odds reduction rules) and *Austerlitz* (1973, ~400–450 m/hex no-stacking scale benchmark).
+- **U.S. Department of Defense — MIL-STD-2525.** *Joint Military Symbology* — basis for all infantry, cavalry, artillery, and echelon symbols rendered on the Austerlitz counter set.
+- **ASD-STE100 — Simplified Technical English.** (<a href="https://asd-ste100.org/faq.html" target="_blank" rel="noreferrer">ASD-STE100 Standard</a>) — stylistic guide applied to keep rulebook clauses concise and unambiguous for both human readers and language models.
+
+</MonographLayout>

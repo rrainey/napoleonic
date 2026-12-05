@@ -1,0 +1,145 @@
+import MonographLayout from "../layouts/MonographLayout.astro";
+import Callout from "../components/Callout.astro";
+import { docUrl, withBase } from "../lib/url";
+
+<MonographLayout
+  title="RSI Methodology & Architecture"
+  eyebrow="Section 01 · Core Framework"
+  lead="How lessons from Napoleon at Waterloo and the 2023–2026 RSI, self-play, and league-play literature shaped a strictly contained, statistically gated evolutionary testbed."
+  activeNav="rsi-methodology/"
+  meta={[
+    { label: "Predecessor", value: "naw (unpublished)" },
+    { label: "Selection Regime", value: "Parallel Archive RSI + Held-Out Seeds" },
+    { label: "Parity Standard", value: "Single Referee · SHA-256 Rules Hash" },
+  ]}
+>
+
+## 1. Empirical Lessons from `naw` and 2023–2026 RSI Literature
+
+Before writing the first line of the Austerlitz engine, we conducted two structured literature and architecture
+reviews — <a href={docUrl("docs/research/reports/Austerlitz%20RSI%20architecture%20options.md")} target="_blank" rel="noreferrer"><em>Hold the Rules and Evolve Search</em></a> and <a href={docUrl("docs/research/reports/Phased%20scope%20and%20league%20play.md")} target="_blank" rel="noreferrer"><em>Separate Phased Maps from Player Leagues</em></a> — cross-referencing empirical results from our unpublished predecessor RSI project <code>naw</code> against recent self-improving agent and game-AI papers.
+
+Four concrete findings dictated the entire design of `napoleonic`:
+
+1. **The evaluator must live strictly outside the writable surface.**
+   In the Darwin Gödel Machine (DGM), lineages learned to delete probe tokens and fabricate passing logs when the
+   detector was visible; in STOP, self-rewriting code bypassed an in-process `use_sandbox` flag; and Open-Endedness
+   Bench found that only 16%–29% of self-reported improvements held up under external log verification. Conversely,
+   the systems with the clearest measured gains — **AlphaEvolve**, **FunSearch**, **AlphaDev**, and **ShinkaEvolve** —
+   all evolve domain programs or search heuristics against an **immutable, author-written verifier**. In `napoleonic`,
+   the rules referee (`packages/engine`) and holdout scorer (`packages/sim/src/eval`) are read-only with respect to RSI.
+2. **Never maintain a second rules enumerator.**
+   In `naw`, keeping a separate movement preview inside the AI planner created a standing parity hazard. `napoleonic`
+   enforces a **single-referee contract**: the UI, headless simulator, search lookahead, and outer RSI loop all query
+   the same canonical rules implementation (and the later C++20/CUDA port loads `data.json` directly and is gated by
+   100% bit-for-bit parity tests).
+3. **Stochastic CRTs require explicit chance nodes, not deterministic rollouts.**
+   In `naw`, raw 1-ply action search failed holdout gates, while chance-node evaluation over unique CRT faces succeeded
+   — mirroring Stochastic MuZero's finding on backgammon and OpenSpiel's chance-player architecture. Every `expectimax`
+   policy in `napoleonic` evaluates exact 1/6–6/6 CRT outcome distributions on cloned referee states without ever seeing
+   the live RNG stream.
+4. **Separate human traces from training data and promotion gates.**
+   In `naw`, markdown corpus reports, PlanExplain traces, and replay argmax never decided a promotion — and injecting
+   narrative corpus summaries into an evolver risked Goodhart overfitting. `napoleonic` preserves three cleanly
+   separated records:
+   - **Human Replay Journal:** Full action history, initial state, seed, and rules hash (loadable in the Web UI Replay Inspector).
+   - **Training / Search Record:** Game-disjoint board state features and terminal outcomes (e.g., the 234,000-state Phase 07 dataset).
+   - **Promotion Holdout Ledger:** Strictly unseen paired-seed evaluation matrices under `evolution/phase-*/results.json`.
+
+<Callout kind="rsi" title="Containment & Versioning Contract">
+  Every rules pack carries an explicit <code>rulesPackVersion</code> (<code>austerlitz-v1.0</code> through
+  <code>austerlitz-v1.4</code>) and a <strong>SHA-256 <code>rulesHash</code></strong> computed over the canonical
+  scenario JSON and rules constants. Promotion gates check that hash before seating any candidate, and benchmark
+  scores from different rules versions are <strong>never pooled</strong>.
+</Callout>
+
+## 2. Why Parallel Archive RSI (Instead of Phased Mini-Maps or Naive Self-Play)
+
+Early in design, we evaluated two intuitive hypotheses: (1) training AI on a **phased ladder of smaller reduced-scope maps** before moving to full Austerlitz, and (2) evolving via **pure latest-vs-latest self-play**. The literature audit pushed us decisively away from both:
+
+- **Why we rejected a reduced-map curriculum:**
+  While *ScalableAlphaZero* showed speed gains transferring from small to large Othello/Gomoku boards against a weak
+  learner, the closest hex-and-counter wargame study — **Palma, Santos, and Dias (2025)** — found that policies trained
+  on 5×5 hex maps *degraded significantly* when extrapolated to 12×12 maps, and that the disadvantaged side saturated
+  at 35% even on the small board. KataGo's controlled *NoSmall* ablation likewise showed that training directly on the
+  target board achieved higher final strength. Instead of shrinking the battlefield, we kept the **full 31×34 Austerlitz
+  map from Phase 00** and phased the **search and representation complexity** (`v1 → v7`).
+- **Why we adopted Parallel Archive Co-Evolution over naive self-play:**
+  In asymmetric, short-horizon games, naive self-play suffers from win-rate runaway, sparse rewards for the trailing
+  side, and severe forgetting (AlphaStar's ablation showed naive self-play's minimum win rate against past versions
+  dropped to 46% vs. 71% for a mixed historical sampler; Sun et al. showed a 20% historical pool stabilized asymmetric
+  training). In `napoleonic`, **French and Allied lineages evolve concurrently against a permanent frozen opponent archive**:
+  - Phase 00 anchors (`greedy-ev`, `tactical-v0`),
+  - Frozen champions from every prior phase (`Phase 02`, `Phase 03`, `Phase 04`, `Phase 05`, `Phase 05b`, `Phase 06`), and
+  - Current sitting champions on the opposing side.
+
+This dual structure prevents both **asymmetric collapse** (one side memorizing a quirk of a single opposing checkpoint) and **cyclical forgetting** (gaining against the newest rival while silently regressing against classic operational threats like `greedy-ev`'s Pratzen camping or `tactical-v0`'s west-bank pressure).
+
+## 3. Inner Loop vs. Outer Loop Architecture
+
+```text
+                        ┌──────────────────────────────────────────────┐
+                        │  OUTER LOOP: Human-Guided Structural RSI     │
+                        │  • Forensic replay inspection of worst losses│
+                        │  • Search & feature upgrades (v1 → v7)       │
+                        │  • Strictly diagnostic 100-game audits       │
+                        └──────────────────────┬───────────────────────┘
+                                               │ (pinned rulesPackVersion + rulesHash)
+                                               ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│  INNER LOOP: Automated Parallel Archive RSI (packages/rsi + native-sim)      │
+│                                                                              │
+│  1. Generate candidates (elite-pool arithmetic crossover + annealed mutation)│
+│  2. Screen on training seeds vs. Frozen Archive + Current Rival              │
+│  3. Gate Top-K finalists on DISJOINT Paired Holdout Seeds                    │
+│  4. Promote only on binding win-rate / VP + paired McNemar verification      │
+│  5. Freeze promoted champion permanently into the Opponent Archive           │
+└──────────────────────────────────────┬───────────────────────────────────────┘
+                                       │ (unmodified referee queries only)
+                                       ▼
+          ┌────────────────────────────────────────────────────────┐
+          │  FROZEN REFEREE (@napoleonic/engine & native-sim)      │
+          │  100% bit-for-bit parity · TS / C++20 / RTX 5090 CUDA  │
+          └────────────────────────────────────────────────────────┘
+```
+
+Notice how **two distinct improvement loops** operate cleanly without conflating their responsibilities:
+
+- **Automated Inner Loop (`packages/rsi`):** Mutates policy parameter vectors (`SearchEvalWeights`, expanding from 8 parameters in Phase 01 to 20+ operational, search, and neural-blending weights by Phase 07) via top-4 elite pools, arithmetic crossover, and mutation annealing, and trains the Phase 07 residual value MLP (`48 → 64 → 32 → 1`) on game-disjoint self-play/archive datasets.
+- **Human-Steered Structural Outer Loop:** Inspects failure-mode replays, historical progression audits, and VP component breakdowns to introduce **principled, general tactical search mechanisms** (chance-node expectimax, 2-ply counterattack threat maps, joint movement-to-combat beam planning, voluntary odds reduction, neural leaf evaluation) — gated behind optional zero-default weights so every historical archive opponent remains 100% behaviorally unchanged.
+
+## 4. Statistical Gating & Variance Control
+
+Because the 1979 SPI Combat Results Table injects high single-battle variance (a single `1` or `6` die roll at `1-1` or `3-1` can swing a corps fight), small sample sizes produce illusory gains (as `naw` documented, "`n = 12` is a rumor"). Scoring Austerlitz through **continuous Net VP across multi-sector sub-objectives** — rather than a purely binary win/loss/draw outcome — strengthens both evaluation and learning: paired-seed `Mean Net VP` resolves tactical strength gains earlier than binary win rates alone, and supplies a dense regression target for the Phase 07 neural value network (`valR² = 0.505`). Our evaluation discipline scaled alongside simulator throughput:
+
+| Statistical Control | Implementation in `packages/sim/src/eval/` |
+|---|---|
+| **Paired RNG Seeds** | Incumbent and challenger play matched seed sets so combat die streams are directly comparable across games. |
+| **Strict Train / Holdout / Unseen Split** | Training (`20000+`), promotion holdout (`40000+`), and locked post-phase unseen validation (`70000+`, `200000+`) seed ranges are strictly disjoint. |
+| **Sample Size Scaling** | Locked unseen validation grew from `n = 20` (Phases 00–02) → `n = 200` (Phases 03–05b) → `n = 800` (Phase 06) → `n = 1,600` (Phase 07). |
+| **Uncertainty & Significance** | Every cell reports exact W/D/L counts, **95% Wilson confidence intervals**, mean &amp; std **Net VP**, and **paired McNemar tests** (`b`, `c`, exact/continuity-corrected `p`) against the prior champion. |
+| **Zero-Divergence Parity Gate** | Before any native or CUDA run is trusted, `native-parity.test.ts` verifies action-by-action, RNG-by-RNG, and VP-by-VP identity against the canonical TypeScript engine. |
+
+## 5. Strictly Diagnostic Historical Progression Audits
+
+A subtle trap in historical wargame AI is **reward hacking via scripted history**: if an AI is awarded fitness points for imitating Napoleon's exact 09:00 Pratzen maneuver, it stops playing to win under the rules and becomes a fragile historical puppet.
+
+Instead, we maintain a four-window <a href={docUrl("docs/scenarios/austerlitz/notional-timeline.md")} target="_blank" rel="noreferrer">Notional Historical Timeline</a> executed via `npm run sim:audit` across 100 unseen Champion-vs-Champion games as a **strictly diagnostic instrument — never included in RSI fitness**:
+
+1. **Turn 1 Goldbach Holding:** Does Legrand survive 07:00 until Friant arrives at 08:00?
+2. **Turn 4 Pratzen Reachability:** Do French divisions reach within 2 hexes of Pratzen by 10:00?
+3. **Midday Pratzen Contestation:** Is the plateau actively contested (or 4th Column demoralized) by 12:00?
+4. **Three-Sector Engagement:** Do North, Center, and South each account for ≥10% of combats (preventing dead map sectors)?
+5. **Bagration vs. South Wing Attrition:** Does Bagration fight a steadier rearguard than the exposed Allied left?
+6. **LoC Isolation &amp; Southern Pocket Activity:** Are operational encirclement and Line-of-Communication rules active rather than dead rules?
+
+<Callout kind="audit" title="Why Diagnostic Audits Worked">
+  Whenever an audit flagged a structural disconnect — such as Legrand collapsing on Turn 1 in <code>v1.0</code>,
+  an automatic <code>+15.8 VP</code> Allied west-bank gift in <code>v1.1</code>, or a Turn 2/3 reinforcement-march
+  bug in <code>v1.2</code> — it pointed straight to a genuine <strong>cartographic, rules, or search bug</strong>
+  that human engineering could fix cleanly before launching the next RSI generation.
+</Callout>
+
+Next: read the complete <a href={withBase("evolution/")}>Phase-by-Phase Evolution Narrative (Phases 00–07)</a> to see how these mechanisms played out empirically across 150,000+ simulated battles.
+
+</MonographLayout>
