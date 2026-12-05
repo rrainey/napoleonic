@@ -1,15 +1,15 @@
 # The Battle of Austerlitz — Canonical Rules (`austerlitz-v1.4`)
 
-**Rules Pack:** `austerlitz-v1.4`  
-**Battle:** 2 December 1805 · 10 hourly turns (07:00–16:00)  
-**Map:** 31 × 34 flat-top even-q hex grid · **400 m/hex isotropic scale** · one unit per hex (no stacking)  
+**Rules Pack:** `austerlitz-v1.4`
+**Battle:** 2 December 1805 · 10 hourly turns (07:00–16:00)
+**Map:** 31 × 34 flat-top even-q hex grid · **400 m/hex isotropic scale** · one unit per hex (no stacking)
 **Companion files:** [`../scenarios/austerlitz/map.svg`](../scenarios/austerlitz/map.svg) · [`../scenarios/austerlitz/setup.svg`](../scenarios/austerlitz/setup.svg) · [`../scenarios/austerlitz/oob-counters.md`](../scenarios/austerlitz/oob-counters.md) · [`../../packages/engine/src/scenarios/austerlitz/data.json`](../../packages/engine/src/scenarios/austerlitz/data.json)
 
 ---
 
 ## 1. Scale Basis & Design Rationale
 
-*Napoleon at Waterloo* (SPI, 1979) used a 23 × 17 grid at ~260 m/hex for Waterloo's unusually compact 6.0 × 4.4 km battlefield (~40,000 combatants/km). Austerlitz spanned ~11.2 × 13.5 km (~13,000 combatants/km). Rescaling Austerlitz to an **isotropic 400 m/hex** (31 × 34 playable clip, 1,054 hexes) while retaining **one unit per hex (no stacking)** and NaW's movement allowances (`Inf 4`, `Cav 5`, `Gd Lt 6`, `Arty 3`) rests on four historical and technical foundations:
+*Napoleon at Waterloo* (SPI, 1979) used a 23 × 17 grid at an estimated 260 m/hex for Waterloo's unusually compact 6.0 × 4.4 km battlefield (~40,000 combatants/km). Austerlitz spanned ~11.2 × 13.5 km (~13,000 combatants/km). Rescaling Austerlitz to an **isotropic 400 m/hex** (31 × 34 playable clip, 1,054 hexes) while retaining **one unit per hex (no stacking)** and NaW's movement allowances (`Inf 4`, `Cav 5`, `Gd Lt 6`, `Arty 3`) rests on four historical and technical foundations:
 
 1. **Historical formation frontages (no stacking required):** A deployed French infantry division (6,000–8,000 men, 8–10 battalions in two lines with skirmishers and intervals) occupied ~800–1,200 m of front; a Russo-Austrian brigade (4,000–5,500 men) occupied ~500–800 m. At 400 m/hex, one hex is still narrower than a deployed division and matches a two-line brigade cleanly — closer to physical formation footprints than 260 m/hex, and matching SPI's original 1973 *Austerlitz* (~400–450 m/hex, no stacking). Corps artillery parks support from 1–2 hexes behind via bombardment rather than stacking with infantry.
 2. **1-hour tactical march rates:** At 400 m/hex, `MA = 4` represents **~1.6 km/hour** for formed infantry maneuvering off-road across frozen/muddy December fields (matching historical tactical movement rates), while roads negate uphill penalties so Soult's divisions can climb from Puntowitz (`1113`) to Pratzen (`1617`, 7 hexes) in ~2 turns (~1.5–2 hours), and Napoleon's Guard (`0906`) can reach the Pratzen in ~3–4 turns. At 260 m/hex with `MA = 4`, infantry crawled at ~1.0 km/hour and could not execute historical mid-battle transfers within 10 turns.
