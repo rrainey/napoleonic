@@ -8,7 +8,9 @@
 
 import {
   ELEVATION_RANK,
+  canArtilleryBombardHex,
   computeVictoryBreakdown,
+  computeZocSet,
   hexCol,
   hexDistance,
   hexRow,
@@ -16,10 +18,16 @@ import {
 } from "@napoleonic/engine";
 import type { GameState, HexId, ScenarioIndex } from "@napoleonic/engine";
 import valueNetJson from "./value-net-v7.json" with { type: "json" };
+import valueNetV8Json from "./value-net-v8.json" with { type: "json" };
+import valueNetV9Json from "./value-net-v9.json" with { type: "json" };
 
 export const VALUE_NET_IN = 48;
 export const VALUE_NET_H1 = 64;
 export const VALUE_NET_H2 = 32;
+
+export const VALUE_NET_V2_IN = 64;
+export const VALUE_NET_V2_H1 = 128;
+export const VALUE_NET_V2_H2 = 64;
 
 export interface ValueNetArtifact {
   version: string;
@@ -39,6 +47,8 @@ export interface ValueNetArtifact {
 }
 
 export const VALUE_NET_V7: ValueNetArtifact = valueNetJson as ValueNetArtifact;
+export const VALUE_NET_V8: ValueNetArtifact = valueNetV8Json as ValueNetArtifact;
+export const VALUE_NET_V9: ValueNetArtifact = valueNetV9Json as ValueNetArtifact;
 
 const PRATZEN_AUGEZD_CORDON: readonly HexId[] = [
   1520, 1521, 1422, 1423, 1424, 1425, 1426, 1427,
@@ -290,6 +300,199 @@ export function evalValueNet(
     let s = b2[i]!;
     const rowOff = i * VALUE_NET_H1;
     for (let j = 0; j < VALUE_NET_H1; j++) {
+      s += w2[rowOff + j]! * h1[j]!;
+    }
+    if (s > 0.0) out += w3[i]! * s;
+  }
+  return Math.tanh(out);
+}
+
+/**
+ * Extracts 64 normalized tactical & structural features (48 base + 16 tactical contact,
+ * retreat-trap, objective-garrison, proximity, artillery-fire, and critical-strain features).
+ * Exact bit-for-bit mirror of `extractValueNetV2Features` in `packages/native-sim/include/value_net.hpp`.
+ */
+export function extractValueNetV2Features(
+  state: GameState,
+  index: ScenarioIndex
+): Float64Array {
+  const base = extractValueNetFeatures(state, index);
+  const out = new Float64Array(VALUE_NET_V2_IN);
+  for (let i = 0; i < VALUE_NET_IN; i++) out[i] = base[i]!;
+
+  const frOcc = new Set<HexId>();
+  const alOcc = new Set<HexId>();
+  for (const u of state.units) {
+    if (u.eliminated || u.offMap || u.hex === null) continue;
+    const d = index.unitDefById.get(u.id)!;
+    if (d.side === "french") frOcc.add(u.hex);
+    else alOcc.add(u.hex);
+  }
+  const frZoc = computeZocSet(state, index, "french");
+  const alZoc = computeZocSet(state, index, "allied");
+
+  let frInEzocCs = 0,
+    alInEzocCs = 0;
+  let frTrappedCs = 0,
+    alTrappedCs = 0;
+  let frOffMapCs = 0,
+    frGuardPratzenCs = 0;
+  let frObjGarrCs = 0,
+    alObjGarrCs = 0;
+  let frMinPr = 15,
+    alMinPr = 15,
+    alMinBrunn = 15,
+    frMinNorth = 15;
+  let frLiveArtyCs = 0,
+    alLiveArtyCs = 0;
+
+  const obj = index.pack.objectives;
+  const pvHex = obj.pratzenVillageHex;
+  const psHex = obj.pratzenSummitHex;
+  const schHex = obj.schlapanitzHex;
+  const zurHex = obj.zuranHex;
+  const blaHex = obj.blasowitzHex;
+  const holHex = obj.holubitzHex;
+
+  for (const u of state.units) {
+    if (u.eliminated) continue;
+    const d = index.unitDefById.get(u.id)!;
+    const cs = d.combatStrength;
+    if (u.offMap || u.hex === null) {
+      if (d.side === "french") frOffMapCs += cs;
+      continue;
+    }
+    const h = u.hex;
+    const enZoc = d.side === "french" ? alZoc : frZoc;
+
+    const inEz = enZoc.has(h);
+    if (inEz) {
+      if (d.side === "french") frInEzocCs += cs;
+      else alInEzocCs += cs;
+
+      let hasEscape = false;
+      const nbs = index.neighborsById.get(h);
+      if (nbs) {
+        for (const nb of nbs) {
+          if (!index.canCrossEdge(h, nb, d.type)) continue;
+          if (!enZoc.has(nb) && !frOcc.has(nb) && !alOcc.has(nb)) {
+            hasEscape = true;
+            break;
+          }
+        }
+      }
+      if (!hasEscape) {
+        if (d.side === "french") frTrappedCs += cs;
+        else alTrappedCs += cs;
+      }
+    }
+
+    if (index.objectiveHexIds.has(h)) {
+      if (d.side === "french") frObjGarrCs += cs;
+      else alObjGarrCs += cs;
+    }
+
+    const d1 = hexDistance(h, pvHex);
+    const d2 = hexDistance(h, psHex);
+    const dPr = d1 < d2 ? d1 : d2;
+
+    if (d.side === "french") {
+      if (index.parentDefById.get(d.parentId)!.tier === "guard" && dPr <= 5) {
+        frGuardPratzenCs += cs;
+      }
+      if (d.type !== "artillery") {
+        if (dPr < frMinPr) frMinPr = dPr;
+        const dn1 = hexDistance(h, blaHex);
+        const dn2 = hexDistance(h, holHex);
+        const dn = dn1 < dn2 ? dn1 : dn2;
+        if (dn < frMinNorth) frMinNorth = dn;
+      } else if (!inEz) {
+        let hasTarget = false;
+        for (const eu of state.units) {
+          if (eu.eliminated || eu.offMap || eu.hex === null) continue;
+          if (index.unitDefById.get(eu.id)!.side !== "allied") continue;
+          if (canArtilleryBombardHex(h, eu.hex, alZoc, index)) {
+            hasTarget = true;
+            break;
+          }
+        }
+        if (hasTarget) frLiveArtyCs += cs;
+      }
+    } else {
+      if (d.type !== "artillery") {
+        if (dPr < alMinPr) alMinPr = dPr;
+        const db1 = hexDistance(h, schHex);
+        const db2 = hexDistance(h, zurHex);
+        const db = db1 < db2 ? db1 : db2;
+        if (db < alMinBrunn) alMinBrunn = db;
+      } else if (!inEz) {
+        let hasTarget = false;
+        for (const eu of state.units) {
+          if (eu.eliminated || eu.offMap || eu.hex === null) continue;
+          if (index.unitDefById.get(eu.id)!.side !== "french") continue;
+          if (canArtilleryBombardHex(h, eu.hex, frZoc, index)) {
+            hasTarget = true;
+            break;
+          }
+        }
+        if (hasTarget) alLiveArtyCs += cs;
+      }
+    }
+  }
+
+  let frCritVp = 0,
+    alCritVp = 0;
+  for (const pd of index.pack.parents) {
+    const ps = state.parents[pd.id]!;
+    if (!ps.demoralized && ps.strain >= pd.cohesionThreshold - 2) {
+      if (pd.side === "french") frCritVp += pd.demoralizeVp;
+      else alCritVp += pd.demoralizeVp;
+    }
+  }
+
+  out[48] = frInEzocCs / 50.0;
+  out[49] = alInEzocCs / 50.0;
+  out[50] = frTrappedCs / 30.0;
+  out[51] = alTrappedCs / 30.0;
+  out[52] = frOffMapCs / 25.0;
+  out[53] = frGuardPratzenCs / 25.0;
+  out[54] = frObjGarrCs / 25.0;
+  out[55] = alObjGarrCs / 25.0;
+  out[56] = (15 - frMinPr) / 15.0;
+  out[57] = (15 - alMinPr) / 15.0;
+  out[58] = (15 - alMinBrunn) / 15.0;
+  out[59] = (15 - frMinNorth) / 15.0;
+  out[60] = frLiveArtyCs / 15.0;
+  out[61] = alLiveArtyCs / 15.0;
+  out[62] = frCritVp / 20.0;
+  out[63] = alCritVp / 20.0;
+
+  return out;
+}
+
+/**
+ * Forward pass of 64 -> 128 (ReLU) -> 64 (ReLU) -> 1 (tanh) value network.
+ * Returns scalar in [-1, +1] from French perspective.
+ */
+export function evalValueNetV2(
+  x: Float64Array,
+  net: ValueNetArtifact = VALUE_NET_V8
+): number {
+  const { w1, b1, w2, b2, w3, b3 } = net;
+  const h1 = new Float64Array(VALUE_NET_V2_H1);
+  for (let i = 0; i < VALUE_NET_V2_H1; i++) {
+    let s = b1[i]!;
+    const rowOff = i * VALUE_NET_V2_IN;
+    for (let j = 0; j < VALUE_NET_V2_IN; j++) {
+      s += w1[rowOff + j]! * x[j]!;
+    }
+    h1[i] = s > 0.0 ? s : 0.0;
+  }
+  let out = b3;
+  for (let i = 0; i < VALUE_NET_V2_H2; i++) {
+    let s = b2[i]!;
+    const rowOff = i * VALUE_NET_V2_H1;
+    for (let j = 0; j < VALUE_NET_V2_H1; j++) {
       s += w2[rowOff + j]! * h1[j]!;
     }
     if (s > 0.0) out += w3[i]! * s;

@@ -670,9 +670,9 @@ function PlayContent() {
                     <Menu.Dropdown>
                       {curatedReplays.length > 0 && (
                         <>
-                          <Menu.Label>Phase 07 Neural Replays (austerlitz-v1.3)</Menu.Label>
+                          <Menu.Label>Phase 09 Neural+Reply Replays (austerlitz-v1.4)</Menu.Label>
                           {curatedReplays
-                            .filter((r) => r.phase === "phase-07-neural-value-v7-rsi")
+                            .filter((r) => r.phase === "phase-09-opponent-reply-v9-rsi")
                             .map((r) => (
                               <Menu.Item
                                 key={`${r.phase}/${r.file}`}

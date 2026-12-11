@@ -213,6 +213,65 @@ describe("Native C++20 & CUDA Parity vs Canonical TypeScript Engine", () => {
           );
           assertMatchExact(v7Native[i]!, ts, `expectimax-v7-nn seed=${v7Jobs[i]!.seed}`);
         }
+        // Phase 08 expectimax-v8 (64->128->64->1 tactical neural net v2 + critical-unit coordinate-ascent refinement!)
+        const v8FrW = {
+          ...promoted.french.weights,
+          valueNetWeight: 0,
+          valueNetV8Weight: 1.0,
+          unitRefineWeight: 1.0,
+        };
+        const v8AlW = {
+          ...promoted.allied.weights,
+          valueNetWeight: 0,
+          valueNetV8Weight: 1.0,
+          unitRefineWeight: 1.0,
+        };
+        const v8Jobs: ParallelGameJob[] = [1000, 1034, 1068, 1102].map((seed) => ({
+          seed,
+          french: { kind: "expectimax", id: "v8-fr", name: "v8-fr", weights: v8FrW },
+          allied: { kind: "expectimax", id: "v8-al", name: "v8-al", weights: v8AlW },
+        }));
+        const v8Native = await pool.runJobs(v8Jobs);
+        for (let i = 0; i < v8Jobs.length; i++) {
+          const ts = playGame(
+            createExpectimaxPolicy("v8-fr", "v8-fr", v8FrW),
+            createExpectimaxPolicy("v8-al", "v8-al", v8AlW),
+            v8Jobs[i]!.seed,
+            index
+          );
+          assertMatchExact(v8Native[i]!, ts, `expectimax-v8-nn seed=${v8Jobs[i]!.seed}`);
+        }
+
+        // Phase 09 expectimax-v9 (Generation-3 neural value net v3 + true full-turn opponent-reply lookahead!)
+        const v9FrW = {
+          ...promoted.french.weights,
+          valueNetWeight: 0,
+          valueNetV8Weight: 0,
+          valueNetV9Weight: 1.4,
+          oppReplyWeight: 1.0,
+        };
+        const v9AlW = {
+          ...promoted.allied.weights,
+          valueNetWeight: 0,
+          valueNetV8Weight: 0,
+          valueNetV9Weight: 1.4,
+          oppReplyWeight: 1.0,
+        };
+        const v9Jobs: ParallelGameJob[] = [1000, 1034, 1068].map((seed) => ({
+          seed,
+          french: { kind: "expectimax", id: "v9-fr", name: "v9-fr", weights: v9FrW },
+          allied: { kind: "expectimax", id: "v9-al", name: "v9-al", weights: v9AlW },
+        }));
+        const v9Native = await pool.runJobs(v9Jobs);
+        for (let i = 0; i < v9Jobs.length; i++) {
+          const ts = playGame(
+            createExpectimaxPolicy("v9-fr", "v9-fr", v9FrW),
+            createExpectimaxPolicy("v9-al", "v9-al", v9AlW),
+            v9Jobs[i]!.seed,
+            index
+          );
+          assertMatchExact(v9Native[i]!, ts, `expectimax-v9-reply seed=${v9Jobs[i]!.seed}`);
+        }
       } finally {
         await pool.close();
       }

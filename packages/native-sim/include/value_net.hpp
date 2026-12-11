@@ -265,4 +265,212 @@ inline double evalValueNet(const ValueNetWeights& vn, const double x[VN_IN]) {
   return std::tanh(out);
 }
 
+// ─── Value Network v2 / v3 (64 -> 128 ReLU -> 64 ReLU -> 1 tanh, 16,641 params) ───
+
+constexpr int VN2_IN = 64;
+constexpr int VN2_H1 = 128;
+constexpr int VN2_H2 = 64;
+
+struct ValueNetV2Weights {
+  bool loaded = false;
+  double w1[VN2_H1][VN2_IN];
+  double b1[VN2_H1];
+  double w2[VN2_H2][VN2_H1];
+  double b2[VN2_H2];
+  double w3[VN2_H2];
+  double b3 = 0.0;
+};
+
+inline bool loadValueNetV2FromJson(const std::string& path, ValueNetV2Weights& vn) {
+  std::ifstream f(path);
+  if (!f.is_open()) return false;
+  std::ostringstream ss;
+  ss << f.rdbuf();
+  JsonValue root = parseJson(ss.str());
+  if (!root.has("w1") || !root.has("b1") || !root.has("w2") || !root.has("b2") ||
+      !root.has("w3") || !root.has("b3")) {
+    throw std::runtime_error("Invalid value-net-v2 JSON schema: " + path);
+  }
+  const auto& w1 = root.at("w1").arr;
+  const auto& b1 = root.at("b1").arr;
+  const auto& w2 = root.at("w2").arr;
+  const auto& b2 = root.at("b2").arr;
+  const auto& w3 = root.at("w3").arr;
+  if (static_cast<int>(w1.size()) != VN2_H1 * VN2_IN || static_cast<int>(b1.size()) != VN2_H1 ||
+      static_cast<int>(w2.size()) != VN2_H2 * VN2_H1 || static_cast<int>(b2.size()) != VN2_H2 ||
+      static_cast<int>(w3.size()) != VN2_H2) {
+    throw std::runtime_error("Value-net-v2 dimension mismatch in: " + path);
+  }
+  for (int i = 0; i < VN2_H1; ++i) {
+    vn.b1[i] = b1[i].num;
+    for (int j = 0; j < VN2_IN; ++j) vn.w1[i][j] = w1[i * VN2_IN + j].num;
+  }
+  for (int i = 0; i < VN2_H2; ++i) {
+    vn.b2[i] = b2[i].num;
+    for (int j = 0; j < VN2_H1; ++j) vn.w2[i][j] = w2[i * VN2_H1 + j].num;
+  }
+  for (int i = 0; i < VN2_H2; ++i) vn.w3[i] = w3[i].num;
+  vn.b3 = root.at("b3").num;
+  vn.loaded = true;
+  return true;
+}
+
+/**
+ * Extracts 64 normalized tactical & structural features (48 base + 16 tactical contact,
+ * retreat-trap, objective-garrison, proximity, artillery-fire, and critical-strain features).
+ * Exact bit-for-bit mirror of `extractValueNetV2Features` in `packages/sim/src/policies/value-net.ts`.
+ */
+inline void extractValueNetV2Features(
+    const ScenarioData& sc, const GameState& st, double out[VN2_IN]) {
+  extractValueNetFeatures(sc, st, out);
+
+  Bitset1088 frOcc, alOcc, frZoc, alZoc;
+  buildOccBitsets(sc, st, frOcc, alOcc);
+  computeZocSet(sc, st, SIDE_FRENCH, frZoc);
+  computeZocSet(sc, st, SIDE_ALLIED, alZoc);
+
+  int frInEzocCs = 0, alInEzocCs = 0;
+  int frTrappedCs = 0, alTrappedCs = 0;
+  int frOffMapCs = 0, frGuardPratzenCs = 0;
+  int frObjGarrCs = 0, alObjGarrCs = 0;
+  int frMinPr = 15, alMinPr = 15, alMinBrunn = 15, frMinNorth = 15;
+  int frLiveArtyCs = 0, alLiveArtyCs = 0;
+
+  int16_t pvHex = sc.objHex[OBJ_PRATZEN_VILLAGE];
+  int16_t psHex = sc.objHex[OBJ_PRATZEN_SUMMIT];
+  int16_t schHex = sc.objHex[OBJ_SCHLAPANITZ];
+  int16_t zurHex = sc.objHex[OBJ_ZURAN];
+  int16_t blaHex = sc.objHex[OBJ_BLASOWITZ];
+  int16_t holHex = sc.objHex[OBJ_HOLUBITZ];
+
+  for (int i = 0; i < sc.numUnits; ++i) {
+    const UnitState& u = st.units[i];
+    if (u.flags & UFLAG_ELIMINATED) continue;
+    const UnitDef& d = sc.units[i];
+    int cs = d.combatStrength;
+    if ((u.flags & UFLAG_OFF_MAP) || u.hex < 0) {
+      if (d.side == SIDE_FRENCH) frOffMapCs += cs;
+      continue;
+    }
+    int h = u.hex;
+    const Bitset1088& enZoc = (d.side == SIDE_FRENCH) ? alZoc : frZoc;
+    const Bitset1088& enOcc = (d.side == SIDE_FRENCH) ? alOcc : frOcc;
+
+    bool inEz = enZoc.test(h);
+    if (inEz) {
+      if (d.side == SIDE_FRENCH) frInEzocCs += cs;
+      else alInEzocCs += cs;
+
+      bool hasEscape = false;
+      int n = sc.numNeighbors[h];
+      uint8_t crossFlag = (d.type == UTYPE_ARTILLERY) ? EFLAG_CROSS_ARTY : EFLAG_CROSS_INFCAV;
+      for (int k = 0; k < n; ++k) {
+        if (!(sc.edgeFlags[h][k] & crossFlag)) continue;
+        int nb = sc.neighbors[h][k];
+        if (!enZoc.test(nb) && !frOcc.test(nb) && !alOcc.test(nb)) {
+          hasEscape = true;
+          break;
+        }
+      }
+      if (!hasEscape) {
+        if (d.side == SIDE_FRENCH) frTrappedCs += cs;
+        else alTrappedCs += cs;
+      }
+    }
+
+    if (sc.hexObjSlot[h] >= 0) {
+      if (d.side == SIDE_FRENCH) frObjGarrCs += cs;
+      else alObjGarrCs += cs;
+    }
+
+    int d1 = hexDistance(sc, h, pvHex);
+    int d2 = hexDistance(sc, h, psHex);
+    int dPr = d1 < d2 ? d1 : d2;
+
+    if (d.side == SIDE_FRENCH) {
+      if (sc.parents[d.parentIdx].isGuard && dPr <= 5) frGuardPratzenCs += cs;
+      if (d.type != UTYPE_ARTILLERY) {
+        if (dPr < frMinPr) frMinPr = dPr;
+        int dn1 = hexDistance(sc, h, blaHex);
+        int dn2 = hexDistance(sc, h, holHex);
+        int dn = dn1 < dn2 ? dn1 : dn2;
+        if (dn < frMinNorth) frMinNorth = dn;
+      } else if (!inEz) {
+        bool hasTarget = false;
+        for (int j = 0; j < sc.numUnits; ++j) {
+          if (sc.units[j].side == SIDE_ALLIED && isUnitOnMap(st.units[j]) &&
+              sc.artyCanBombard[h].test(st.units[j].hex)) {
+            hasTarget = true;
+            break;
+          }
+        }
+        (void)enOcc;
+        if (hasTarget) frLiveArtyCs += cs;
+      }
+    } else {
+      if (d.type != UTYPE_ARTILLERY) {
+        if (dPr < alMinPr) alMinPr = dPr;
+        int db1 = hexDistance(sc, h, schHex);
+        int db2 = hexDistance(sc, h, zurHex);
+        int db = db1 < db2 ? db1 : db2;
+        if (db < alMinBrunn) alMinBrunn = db;
+      } else if (!inEz) {
+        bool hasTarget = false;
+        for (int j = 0; j < sc.numUnits; ++j) {
+          if (sc.units[j].side == SIDE_FRENCH && isUnitOnMap(st.units[j]) &&
+              sc.artyCanBombard[h].test(st.units[j].hex)) {
+            hasTarget = true;
+            break;
+          }
+        }
+        if (hasTarget) alLiveArtyCs += cs;
+      }
+    }
+  }
+
+  int frCritVp = 0, alCritVp = 0;
+  for (int pid = 0; pid < sc.numParents; ++pid) {
+    const ParentDef& pd = sc.parents[pid];
+    const ParentState& ps = st.parents[pid];
+    if (!(ps.flags & PFLAG_DEMORALIZED) && ps.strain >= pd.cohesionThreshold - 2) {
+      if (pd.side == SIDE_FRENCH) frCritVp += pd.demoralizeVp;
+      else alCritVp += pd.demoralizeVp;
+    }
+  }
+
+  out[48] = static_cast<double>(frInEzocCs) / 50.0;
+  out[49] = static_cast<double>(alInEzocCs) / 50.0;
+  out[50] = static_cast<double>(frTrappedCs) / 30.0;
+  out[51] = static_cast<double>(alTrappedCs) / 30.0;
+  out[52] = static_cast<double>(frOffMapCs) / 25.0;
+  out[53] = static_cast<double>(frGuardPratzenCs) / 25.0;
+  out[54] = static_cast<double>(frObjGarrCs) / 25.0;
+  out[55] = static_cast<double>(alObjGarrCs) / 25.0;
+  out[56] = static_cast<double>(15 - frMinPr) / 15.0;
+  out[57] = static_cast<double>(15 - alMinPr) / 15.0;
+  out[58] = static_cast<double>(15 - alMinBrunn) / 15.0;
+  out[59] = static_cast<double>(15 - frMinNorth) / 15.0;
+  out[60] = static_cast<double>(frLiveArtyCs) / 15.0;
+  out[61] = static_cast<double>(alLiveArtyCs) / 15.0;
+  out[62] = static_cast<double>(frCritVp) / 20.0;
+  out[63] = static_cast<double>(alCritVp) / 20.0;
+}
+
+/** Forward pass of 64 -> 128 (ReLU) -> 64 (ReLU) -> 1 (tanh) value network in [-1, +1] (French perspective). */
+inline double evalValueNetV2(const ValueNetV2Weights& vn, const double x[VN2_IN]) {
+  double h1[VN2_H1];
+  for (int i = 0; i < VN2_H1; ++i) {
+    double s = vn.b1[i];
+    for (int j = 0; j < VN2_IN; ++j) s += vn.w1[i][j] * x[j];
+    h1[i] = s > 0.0 ? s : 0.0;
+  }
+  double out = vn.b3;
+  for (int i = 0; i < VN2_H2; ++i) {
+    double s = vn.b2[i];
+    for (int j = 0; j < VN2_H1; ++j) s += vn.w2[i][j] * h1[j];
+    if (s > 0.0) out += vn.w3[i] * s;
+  }
+  return std::tanh(out);
+}
+
 } // namespace nap

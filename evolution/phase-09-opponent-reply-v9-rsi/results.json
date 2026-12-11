@@ -1,0 +1,163 @@
+{
+  "phase": "phase-09-opponent-reply-v9-rsi",
+  "rulesPackVersion": "austerlitz-v1.4",
+  "rulesHash": "2b2e38827b103adbd5b40ece0cc0506a0a47bf330bd94c8202d1252a748f506c",
+  "frenchChampion": {
+    "id": "fr-p9-g6-c15",
+    "side": "french",
+    "generation": 6,
+    "parentId": "fr-p9-g2-c23",
+    "rulesPackVersion": "austerlitz-v1.4",
+    "rulesHash": "2b2e38827b103adbd5b40ece0cc0506a0a47bf330bd94c8202d1252a748f506c",
+    "weights": {
+      "vpWeight": 2.4346,
+      "csBalanceWeight": 0.5521,
+      "strainWeight": 0.5401,
+      "objectiveWeight": 0.894,
+      "concentrationWeight": 3.4201,
+      "elevationWeight": 1.1648,
+      "terrainWeight": 0.535,
+      "operationalThrustWeight": 1.2336,
+      "badOddsPenalty": 0.665,
+      "optionalCombatThreshold": 0.1002,
+      "topKCombat": 8,
+      "cordonWeight": 1.823,
+      "bridgeDefenseWeight": 1.3288,
+      "cohesionProtectWeight": 1.388,
+      "threatAvoidWeight": 1.1493,
+      "retreatCutWeight": 0.4842,
+      "flankGuardWeight": 0.5136,
+      "combinedArmsGateWeight": 0.438,
+      "moveEvalWeight": 0.3688,
+      "jointPlanWeight": 1.2348,
+      "combatOrderWeight": 0.6052,
+      "objGuardWeight": 1.3062,
+      "counterReplyWeight": 1.1708,
+      "voluntaryOddsWeight": 0.2979,
+      "endgameTempoWeight": 1.1254,
+      "valueNetWeight": 0,
+      "valueNetV8Weight": 0,
+      "unitRefineWeight": 0,
+      "valueNetV9Weight": 1.7419,
+      "oppReplyWeight": 0.75
+    },
+    "archiveScore": 0.8050207212535565,
+    "meanNetVp": 23.35,
+    "winRate": 0.6875
+  },
+  "alliedChampion": {
+    "id": "al-p9b-g10-c21",
+    "side": "allied",
+    "generation": 10,
+    "parentId": "al-p9b-g5-c5",
+    "rulesPackVersion": "austerlitz-v1.4",
+    "rulesHash": "2b2e38827b103adbd5b40ece0cc0506a0a47bf330bd94c8202d1252a748f506c",
+    "weights": {
+      "vpWeight": 2.164,
+      "csBalanceWeight": 0.6972,
+      "strainWeight": 0.8662,
+      "objectiveWeight": 0.6885,
+      "concentrationWeight": 1.0042,
+      "elevationWeight": 1.2867,
+      "terrainWeight": 0.8986,
+      "operationalThrustWeight": 2.2413,
+      "badOddsPenalty": 1.0356,
+      "optionalCombatThreshold": 0.1156,
+      "topKCombat": 8,
+      "cordonWeight": 1.6911,
+      "bridgeDefenseWeight": 1.7414,
+      "cohesionProtectWeight": 0.6243,
+      "threatAvoidWeight": 0.6112,
+      "retreatCutWeight": 2.0663,
+      "flankGuardWeight": 1.5599,
+      "combinedArmsGateWeight": 0.0751,
+      "moveEvalWeight": 0.2334,
+      "jointPlanWeight": 1.4818,
+      "combatOrderWeight": 0.8093,
+      "objGuardWeight": 1.0225,
+      "counterReplyWeight": 0.6049,
+      "voluntaryOddsWeight": 0.5369,
+      "endgameTempoWeight": 0.5685,
+      "valueNetWeight": 0,
+      "valueNetV8Weight": 0,
+      "unitRefineWeight": 0,
+      "valueNetV9Weight": 1.6004,
+      "oppReplyWeight": 0.2515
+    },
+    "archiveScore": 0.46157440267633687,
+    "meanNetVp": 1.83125,
+    "winRate": 0.44375
+  },
+  "validation1600": {
+    "p8Mirror": {
+      "games": 1600,
+      "fr": 0.528125,
+      "dr": 0.0525,
+      "al": 0.419375,
+      "meanNetVp": 6.509375
+    },
+    "p9FrVsP8Al": {
+      "games": 1600,
+      "fr": 0.591875,
+      "dr": 0.048125,
+      "al": 0.36,
+      "meanNetVp": 15.990625
+    },
+    "p8FrVsP9Al": {
+      "games": 1600,
+      "fr": 0.53125,
+      "dr": 0.041875,
+      "al": 0.426875,
+      "meanNetVp": 3.19875
+    },
+    "p9Mirror": {
+      "games": 1600,
+      "fr": 0.56375,
+      "dr": 0.049375,
+      "al": 0.386875,
+      "meanNetVp": 8.709375
+    },
+    "p9FrVsP7Al": {
+      "games": 1600,
+      "fr": 0.62875,
+      "dr": 0.0425,
+      "al": 0.32875,
+      "meanNetVp": 19.401875
+    },
+    "p7FrVsP9Al": {
+      "games": 1600,
+      "fr": 0.46375,
+      "dr": 0.06125,
+      "al": 0.475,
+      "meanNetVp": -3.478125
+    },
+    "p9FrVsP6Al": {
+      "games": 800,
+      "fr": 0.675,
+      "dr": 0.03625,
+      "al": 0.28875,
+      "meanNetVp": 24.1175
+    },
+    "p6FrVsP9Al": {
+      "games": 800,
+      "fr": 0.43625,
+      "dr": 0.0525,
+      "al": 0.51125,
+      "meanNetVp": -5.7675
+    },
+    "p9FrVsGreedy": {
+      "games": 400,
+      "fr": 0.9425,
+      "dr": 0.03,
+      "al": 0.0275,
+      "meanNetVp": 73.0625
+    },
+    "greedyVsP9Al": {
+      "games": 400,
+      "fr": 0.0025,
+      "dr": 0,
+      "al": 0.9975,
+      "meanNetVp": -52.1275
+    }
+  }
+}

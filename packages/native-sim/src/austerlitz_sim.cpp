@@ -118,6 +118,10 @@ static SearchEvalWeights parseSearchWeights(const JsonValue& w) {
   out.voluntaryOddsWeight = w.getNum("voluntaryOddsWeight", 0.0);
   out.endgameTempoWeight = w.getNum("endgameTempoWeight", 0.0);
   out.valueNetWeight = w.getNum("valueNetWeight", 0.0);
+  out.valueNetV8Weight = w.getNum("valueNetV8Weight", 0.0);
+  out.unitRefineWeight = w.getNum("unitRefineWeight", 0.0);
+  out.valueNetV9Weight = w.getNum("valueNetV9Weight", 0.0);
+  out.oppReplyWeight = w.getNum("oppReplyWeight", 0.0);
   return out;
 }
 
@@ -213,9 +217,16 @@ struct DatasetRecord {
   uint32_t gameId;
 };
 
+struct DatasetRecordV2 {
+  float x[VN2_IN];
+  float target;
+  uint32_t gameId;
+};
+
 static GameOutcome playSingleGame(
     const ScenarioData& sc, const GameJob& job,
-    std::vector<DatasetRecord>* outSamples = nullptr, uint32_t gameId = 0) {
+    std::vector<DatasetRecord>* outSamples = nullptr, uint32_t gameId = 0,
+    std::vector<DatasetRecordV2>* outSamplesV2 = nullptr) {
   auto t0 = std::chrono::steady_clock::now();
   GameState st;
   createInitialState(sc, job.seed, st, true);
@@ -230,7 +241,9 @@ static GameOutcome playSingleGame(
 
   std::vector<Action> legalBuf(MAX_ACTIONS_PER_STATE);
   std::vector<DatasetRecord> localSamples;
+  std::vector<DatasetRecordV2> localSamplesV2;
   if (outSamples) localSamples.reserve(44);
+  if (outSamplesV2) localSamplesV2.reserve(44);
   int actionsTaken = 0;
 
   while (st.phase != PHASE_GAME_OVER && actionsTaken < job.maxActions) {
@@ -278,15 +291,26 @@ static GameOutcome playSingleGame(
     actionsTaken++;
 
     // Sample board state at every phase transition (post-movement & post-combat) for Value Net training
-    if (outSamples && st.phase != PHASE_GAME_OVER &&
+    if ((outSamples || outSamplesV2) && st.phase != PHASE_GAME_OVER &&
         (chosen.type == ACT_END_MOVEMENT || chosen.type == ACT_END_COMBAT)) {
-      double feats[VN_IN];
-      extractValueNetFeatures(sc, st, feats);
-      DatasetRecord rec{};
-      for (int f = 0; f < VN_IN; ++f) rec.x[f] = static_cast<float>(feats[f]);
-      rec.target = 0.0f;
-      rec.gameId = gameId;
-      localSamples.push_back(rec);
+      if (outSamples) {
+        double feats[VN_IN];
+        extractValueNetFeatures(sc, st, feats);
+        DatasetRecord rec{};
+        for (int f = 0; f < VN_IN; ++f) rec.x[f] = static_cast<float>(feats[f]);
+        rec.target = 0.0f;
+        rec.gameId = gameId;
+        localSamples.push_back(rec);
+      }
+      if (outSamplesV2) {
+        double feats[VN2_IN];
+        extractValueNetV2Features(sc, st, feats);
+        DatasetRecordV2 rec{};
+        for (int f = 0; f < VN2_IN; ++f) rec.x[f] = static_cast<float>(feats[f]);
+        rec.target = 0.0f;
+        rec.gameId = gameId;
+        localSamplesV2.push_back(rec);
+      }
     }
   }
 
@@ -300,12 +324,18 @@ static GameOutcome playSingleGame(
   out.winner = st.winner;
   out.outcome = st.outcome;
 
-  if (outSamples && !localSamples.empty()) {
+  if ((outSamples && !localSamples.empty()) || (outSamplesV2 && !localSamplesV2.empty())) {
     double zWin = (st.winner == SIDE_FRENCH) ? 1.0 : (st.winner == SIDE_ALLIED ? -1.0 : 0.0);
     double zVp = std::tanh(static_cast<double>(out.vb.netVp) / 45.0);
     float target = static_cast<float>(0.55 * zWin + 0.45 * zVp);
-    for (auto& rec : localSamples) rec.target = target;
-    outSamples->insert(outSamples->end(), localSamples.begin(), localSamples.end());
+    if (outSamples && !localSamples.empty()) {
+      for (auto& rec : localSamples) rec.target = target;
+      outSamples->insert(outSamples->end(), localSamples.begin(), localSamples.end());
+    }
+    if (outSamplesV2 && !localSamplesV2.empty()) {
+      for (auto& rec : localSamplesV2) rec.target = target;
+      outSamplesV2->insert(outSamplesV2->end(), localSamplesV2.begin(), localSamplesV2.end());
+    }
   }
   for (int p = 0; p < sc.numParents; ++p) {
     if (st.parents[p].flags & PFLAG_DEMORALIZED) {
@@ -466,7 +496,10 @@ static SearchEvalWeights defaultBenchAlliedSearchW() {
 int main(int argc, char** argv) {
   std::string dataPath = "packages/engine/src/scenarios/austerlitz/data.json";
   std::string valueNetPath = "packages/sim/src/policies/value-net-v7.json";
+  std::string valueNetV8Path = "packages/sim/src/policies/value-net-v8.json";
+  std::string valueNetV9Path = "packages/sim/src/policies/value-net-v9.json";
   std::string dumpDatasetPath;
+  std::string dumpDatasetV2Path;
   int threads = static_cast<int>(std::thread::hardware_concurrency());
   if (threads < 1) threads = 4;
   bool serverMode = false;
@@ -478,7 +511,10 @@ int main(int argc, char** argv) {
     std::string arg = argv[i];
     if (arg == "--data" && i + 1 < argc) dataPath = argv[++i];
     else if (arg == "--value-net" && i + 1 < argc) valueNetPath = argv[++i];
+    else if (arg == "--value-net-v8" && i + 1 < argc) valueNetV8Path = argv[++i];
+    else if (arg == "--value-net-v9" && i + 1 < argc) valueNetV9Path = argv[++i];
     else if (arg == "--dump-dataset" && i + 1 < argc) dumpDatasetPath = argv[++i];
+    else if (arg == "--dump-dataset-v2" && i + 1 < argc) dumpDatasetV2Path = argv[++i];
     else if (arg == "--threads" && i + 1 < argc) threads = std::atoi(argv[++i]);
     else if (arg == "--server") serverMode = true;
     else if (arg == "--bench") benchMode = true;
@@ -496,12 +532,63 @@ int main(int argc, char** argv) {
   }
 
   ValueNetWeights vn;
+  ValueNetV2Weights vnV8, vnV9;
   try {
     if (loadValueNetFromJson(valueNetPath, vn)) {
       g_valueNet = &vn;
     }
+    if (loadValueNetV2FromJson(valueNetV8Path, vnV8)) {
+      g_valueNetV8 = &vnV8;
+    }
+    if (loadValueNetV2FromJson(valueNetV9Path, vnV9)) {
+      g_valueNetV9 = &vnV9;
+    }
   } catch (const std::exception& e) {
-    std::cerr << "Warning: failed to load value net (" << valueNetPath << "): " << e.what() << "\n";
+    std::cerr << "Warning: failed to load value net: " << e.what() << "\n";
+  }
+
+  if (!dumpDatasetV2Path.empty()) {
+    std::ostringstream ss;
+    ss << std::cin.rdbuf();
+    auto jobs = parseJobsPayload(ss.str());
+    size_t n = jobs.size();
+    int tCount = threads < 1 ? 1 : threads;
+    if (static_cast<size_t>(tCount) > n) tCount = static_cast<int>(n);
+
+    std::atomic<size_t> nextIdx{0};
+    std::vector<std::vector<DatasetRecordV2>> perThread(tCount);
+    std::vector<std::thread> workers;
+    auto t0 = std::chrono::steady_clock::now();
+    for (int t = 0; t < tCount; ++t) {
+      workers.emplace_back([&, t]() {
+        auto& buf = perThread[t];
+        buf.reserve((n / tCount + 4) * 40);
+        while (true) {
+          size_t i = nextIdx.fetch_add(1, std::memory_order_relaxed);
+          if (i >= n) break;
+          playSingleGame(sc, jobs[i], nullptr, static_cast<uint32_t>(i + 1), &buf);
+        }
+      });
+    }
+    for (auto& w : workers) w.join();
+
+    uint32_t totalSamples = 0;
+    for (const auto& b : perThread) totalSamples += static_cast<uint32_t>(b.size());
+    std::ofstream out(dumpDatasetV2Path, std::ios::binary);
+    uint32_t nFeats = VN2_IN;
+    out.write(reinterpret_cast<const char*>(&totalSamples), sizeof(uint32_t));
+    out.write(reinterpret_cast<const char*>(&nFeats), sizeof(uint32_t));
+    for (const auto& b : perThread) {
+      if (!b.empty()) {
+        out.write(reinterpret_cast<const char*>(b.data()), sizeof(DatasetRecordV2) * b.size());
+      }
+    }
+    out.close();
+    double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::cout << "{\"games\":" << n << ",\"samples\":" << totalSamples
+              << ",\"features\":" << nFeats
+              << ",\"wallSec\":" << std::fixed << std::setprecision(2) << sec << "}\n";
+    return 0;
   }
 
   if (!dumpDatasetPath.empty()) {

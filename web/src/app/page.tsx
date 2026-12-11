@@ -24,7 +24,7 @@ import { AUSTERLITZ_PACK } from "@napoleonic/engine";
 type PlayMode = "human_human" | "human_french" | "human_allied" | "ai_ai";
 
 const AI_POLICIES = [
-  { value: "promoted-champion", label: "Phase 07 RSI Champion (Expectimax v7 Neural)" },
+  { value: "promoted-champion", label: "Phase 09 RSI Champion (Expectimax v9 Neural + Reply)" },
   { value: "expectimax-v5", label: "Expectimax v5 (Default Joint-Planning Search)" },
   { value: "tactical-v0", label: "Tactical v0 (Phase 00 Baseline)" },
   { value: "greedy-ev", label: "Greedy EV (1-ply Combat)" },
@@ -33,36 +33,36 @@ const AI_POLICIES = [
 
 const CURATED_REPLAYS = [
   {
-    phase: "phase-07-neural-value-v7-rsi",
+    phase: "phase-09-opponent-reply-v9-rsi",
     file: "replay-french-decisive.json",
     title: "French Decisive Victory",
-    badge: "+64 VP",
+    badge: "+47 VP",
     color: "blue",
-    desc: "Seed 220516 · Phase 07 Neural Champions (v1.3)",
+    desc: "Seed 330523 · Phase 09 Neural+Reply Champions (v1.4)",
   },
   {
-    phase: "phase-07-neural-value-v7-rsi",
+    phase: "phase-09-opponent-reply-v9-rsi",
     file: "replay-allied-strategic.json",
     title: "Allied Strategic Victory",
-    badge: "−25 VP",
+    badge: "−30 VP",
     color: "red",
-    desc: "Seed 220903 · Phase 07 Neural Champions (v1.3)",
+    desc: "Seed 330987 · Phase 09 Neural+Reply Champions (v1.4)",
   },
   {
-    phase: "phase-07-neural-value-v7-rsi",
+    phase: "phase-09-opponent-reply-v9-rsi",
     file: "replay-french-tactical.json",
     title: "French Tactical Duel",
-    badge: "+18 VP",
+    badge: "+15 VP",
     color: "indigo",
-    desc: "Seed 220559 · Phase 07 Neural Champions (v1.3)",
+    desc: "Seed 331741 · Phase 09 Neural+Reply Champions (v1.4)",
   },
   {
-    phase: "phase-07-neural-value-v7-rsi",
+    phase: "phase-09-opponent-reply-v9-rsi",
     file: "replay-draw.json",
     title: "Knife-Edge Draw",
-    badge: "+8 VP Draw",
+    badge: "+5 VP Draw",
     color: "yellow",
-    desc: "Seed 221505 · Phase 07 Neural Champions (v1.3)",
+    desc: "Seed 330291 · Phase 09 Neural+Reply Champions (v1.4)",
   },
 ];
 
@@ -189,7 +189,7 @@ export default function HomePage() {
             <Group justify="space-between" align="center">
               <div>
                 <Text size="xs" tt="uppercase" fw={700} c="orange.8">
-                  Curated Battle Replays (Phase 05b · austerlitz-v1.3)
+                  Curated Battle Replays (Phase 09 · austerlitz-v1.4)
                 </Text>
                 <Text size="xs" c="dimmed">
                   One-click launch into the turn-by-turn Replay &amp; Game Inspector with VP trajectory, ZOC, and LoC overlays.

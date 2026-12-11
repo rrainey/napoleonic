@@ -24,6 +24,10 @@ import {
   PHASE05B_FRENCH_WEIGHTS,
   PHASE06_ALLIED_WEIGHTS,
   PHASE06_FRENCH_WEIGHTS,
+  PHASE07_ALLIED_WEIGHTS,
+  PHASE07_FRENCH_WEIGHTS,
+  PHASE08_ALLIED_WEIGHTS,
+  PHASE08_FRENCH_WEIGHTS,
   createExpectimaxPolicy,
   createGreedyEvPolicy,
   createTacticalPolicy,
@@ -95,7 +99,35 @@ const MUTABLE_KEYS: ReadonlyArray<keyof SearchEvalWeights> = [
   "voluntaryOddsWeight",
   "endgameTempoWeight",
   "valueNetWeight",
+  "valueNetV8Weight",
+  "unitRefineWeight",
+  "valueNetV9Weight",
+  "oppReplyWeight",
 ];
+
+function isRetiredKeyForBase(key: keyof SearchEvalWeights, base: SearchEvalWeights): boolean {
+  if (
+    key === "valueNetWeight" &&
+    (base.valueNetWeight ?? 0) === 0 &&
+    ((base.valueNetV8Weight ?? 0) > 0 || (base.valueNetV9Weight ?? 0) > 0)
+  ) {
+    return true;
+  }
+  if (
+    key === "valueNetV8Weight" &&
+    (base.valueNetV8Weight ?? 0) === 0 &&
+    (base.valueNetV9Weight ?? 0) > 0
+  ) {
+    return true;
+  }
+  if (key === "unitRefineWeight" && (base.unitRefineWeight ?? 0) === 0) {
+    return true;
+  }
+  if (key === "oppReplyWeight" && (base.oppReplyWeight ?? 0) === 0 && (base.valueNetV9Weight ?? 0) === 0) {
+    return true;
+  }
+  return false;
+}
 
 /** Blend crossover between two elite SearchEvalWeights vectors. */
 export function crossoverSearchWeights(
@@ -106,6 +138,10 @@ export function crossoverSearchWeights(
   let rng = seed >>> 0 || 1;
   const out: SearchEvalWeights = { ...a };
   for (const key of MUTABLE_KEYS) {
+    if (isRetiredKeyForBase(key, a)) {
+      out[key] = 0;
+      continue;
+    }
     const r = nextFloat(rng);
     rng = r.nextState;
     const va = a[key] ?? 1.0;
@@ -126,6 +162,10 @@ export function mutateSearchWeights(
   const out: SearchEvalWeights = { ...base };
   let mutated = 0;
   for (const key of MUTABLE_KEYS) {
+    if (isRetiredKeyForBase(key, base)) {
+      out[key] = 0;
+      continue;
+    }
     const r1 = nextFloat(rng);
     rng = r1.nextState;
     if (r1.value > 0.38) continue;
@@ -574,6 +614,18 @@ export async function runParallelArchiveEvolutionAsync(
             id: side === "french" ? "al-p6b-g4-c7" : "fr-p6-g10-c10",
             name: side === "french" ? "Phase 06 AL Champion" : "Phase 06 FR Champion",
             weights: side === "french" ? PHASE06_ALLIED_WEIGHTS : PHASE06_FRENCH_WEIGHTS,
+          },
+          {
+            kind: "expectimax",
+            id: side === "french" ? "al-p7b-g7-c23" : "fr-p7-g12-c5",
+            name: side === "french" ? "Phase 07 AL Champion" : "Phase 07 FR Champion",
+            weights: side === "french" ? PHASE07_ALLIED_WEIGHTS : PHASE07_FRENCH_WEIGHTS,
+          },
+          {
+            kind: "expectimax",
+            id: side === "french" ? "al-p8b-g8-c15" : "fr-p8c-g5-c23",
+            name: side === "french" ? "Phase 08 AL Champion" : "Phase 08 FR Champion",
+            weights: side === "french" ? PHASE08_ALLIED_WEIGHTS : PHASE08_FRENCH_WEIGHTS,
           },
           ...extraOpp,
           ...oppArchive.map(

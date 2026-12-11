@@ -9,8 +9,10 @@
 
 namespace nap {
 
-// Immutable read-only neural value network loaded once at startup (thread-safe across all workers)
+// Immutable read-only neural value networks loaded once at startup (thread-safe across all workers)
 inline const ValueNetWeights* g_valueNet = nullptr;
+inline const ValueNetV2Weights* g_valueNetV8 = nullptr;
+inline const ValueNetV2Weights* g_valueNetV9 = nullptr;
 
 struct SearchEvalWeights {
   double vpWeight = 1.8784;
@@ -39,6 +41,10 @@ struct SearchEvalWeights {
   double voluntaryOddsWeight = 0.0;
   double endgameTempoWeight = 0.0;
   double valueNetWeight = 0.0;
+  double valueNetV8Weight = 0.0;
+  double unitRefineWeight = 0.0;
+  double valueNetV9Weight = 0.0;
+  double oppReplyWeight = 0.0;
 };
 
 struct CordonSignal {
@@ -527,6 +533,22 @@ inline double evaluateBoardState(
     extractValueNetFeatures(sc, st, feats);
     double nnVal = evalValueNet(*g_valueNet, feats);
     score += nnVal * sign * 22.0 * w.valueNetWeight;
+  }
+
+  // Phase 08: Learned 64-feature Tactical Neural Value Network v2 (64->128->64->1 MLP)
+  if (w.valueNetV8Weight > 0.0 && g_valueNetV8 && g_valueNetV8->loaded) {
+    double feats2[VN2_IN];
+    extractValueNetV2Features(sc, st, feats2);
+    double nnVal2 = evalValueNetV2(*g_valueNetV8, feats2);
+    score += nnVal2 * sign * 22.0 * w.valueNetV8Weight;
+  }
+
+  // Phase 09: Learned 64-feature Generation-3 Neural Value Network v3 (trained on Phase 08 self-play)
+  if (w.valueNetV9Weight > 0.0 && g_valueNetV9 && g_valueNetV9->loaded) {
+    double feats3[VN2_IN];
+    extractValueNetV2Features(sc, st, feats3);
+    double nnVal3 = evalValueNetV2(*g_valueNetV9, feats3);
+    score += nnVal3 * sign * 22.0 * w.valueNetV9Weight;
   }
 
   return score;
@@ -1739,6 +1761,114 @@ struct ExpectimaxPolicyState {
   int planCursor = 0;
 };
 
+/**
+ * Phase 09 True Full-Turn Opponent-Reply Lookahead:
+ * Deterministically settles our expected combat phase at median die (d6=3),
+ * advances into the opponent's Movement Phase, rolls out the opponent's
+ * coordinated "balanced" movement + expected combat reply, and returns
+ * the resulting full-turn evaluation from OUR perspective (-oppEval.totalScore).
+ */
+inline double evaluateOpponentReplyScore(
+    const ScenarioData& sc, const GameState& postMoveState, uint8_t side,
+    const SearchEvalWeights& w) {
+  GameState sim = postMoveState;
+  uint8_t enemy = otherSide(side);
+  uint8_t combatPhase = (side == SIDE_FRENCH) ? PHASE_FRENCH_COMBAT : PHASE_ALLIED_COMBAT;
+  uint8_t oppMovePhase = (enemy == SIDE_FRENCH) ? PHASE_FRENCH_MOVEMENT : PHASE_ALLIED_MOVEMENT;
+
+  Action endM{};
+  endM.type = ACT_END_MOVEMENT;
+  applyActionMutating(sc, sim, endM);
+
+  const uint32_t* fixedSeeds = getFixedDieSeeds();
+  Action legalBuf[MAX_ACTIONS_PER_STATE];
+
+  for (int step = 0; step < 10 && sim.phase == combatPhase; ++step) {
+    if (sim.pending.kind != PEND_NONE) {
+      settlePendingCombatInClone(sc, sim, w);
+      continue;
+    }
+    uint8_t mAtt[MAX_UNITS], mDef[MAX_UNITS];
+    int mAttCnt = 0, mDefCnt = 0;
+    getRemainingObligations(sc, sim, mAtt, mAttCnt, mDef, mDefCnt);
+    UnitMask obAtt, obDef;
+    obAtt.clear();
+    obDef.clear();
+    for (int i = 0; i < mAttCnt; ++i) obAtt.set(mAtt[i]);
+    for (int i = 0; i < mDefCnt; ++i) obDef.set(mDef[i]);
+
+    int legalCnt = listLegalActions(sc, sim, legalBuf, MAX_ACTIONS_PER_STATE);
+    int bestIdx = -1;
+    double bestRank = -1e30;
+    int bestCol = 0;
+    for (int i = 0; i < legalCnt; ++i) {
+      if (legalBuf[i].type != ACT_DECLARE_ATTACK) continue;
+      AttackPreview p = previewAttack(sc, sim, legalBuf[i].attIds, legalBuf[i].attCount,
+                                      legalBuf[i].bombIds, legalBuf[i].bombCount,
+                                      legalBuf[i].defIds, legalBuf[i].defCount,
+                                      legalBuf[i].reduceOddsSteps);
+      if (!p.legal) continue;
+      bool coversOb = false;
+      for (int j = 0; j < legalBuf[i].attCount; ++j) {
+        if (obAtt.test(legalBuf[i].attIds[j])) coversOb = true;
+      }
+      for (int j = 0; j < legalBuf[i].defCount; ++j) {
+        if (obDef.test(legalBuf[i].defIds[j])) coversOb = true;
+      }
+      double rank = (coversOb ? 100.0 : 0.0) + static_cast<double>(p.finalColumn - 4) * 3.0 +
+                    (p.expectedDefenderLoss - p.expectedAttackerLoss * 1.1);
+      if (rank > bestRank) {
+        bestRank = rank;
+        bestIdx = i;
+        bestCol = p.finalColumn;
+      }
+    }
+    if (bestIdx < 0) break;
+    if (mAttCnt == 0 && mDefCnt == 0 && bestCol < 4) break;
+    sim.rngState = fixedSeeds[3]; // median CRT roll (d6=3)
+    applyActionMutating(sc, sim, legalBuf[bestIdx]);
+    settlePendingCombatInClone(sc, sim, w);
+  }
+
+  if (sim.phase == combatPhase && sim.pending.kind == PEND_NONE) {
+    uint8_t mAtt[MAX_UNITS], mDef[MAX_UNITS];
+    int mAttCnt = 0, mDefCnt = 0;
+    getRemainingObligations(sc, sim, mAtt, mAttCnt, mDef, mDefCnt);
+    if (mAttCnt == 0 && mDefCnt == 0) {
+      Action endC{};
+      endC.type = ACT_END_COMBAT;
+      applyActionMutating(sc, sim, endC);
+    }
+  }
+
+  if (sim.phase == PHASE_GAME_OVER) {
+    return evaluateBoardState(sc, sim, side, w);
+  }
+  if (sim.phase != oppMovePhase) {
+    return evaluateBoardState(sc, sim, side, w);
+  }
+
+  // Enter any due opponent reinforcements
+  for (int uid = 0; uid < sc.numUnits; ++uid) {
+    const UnitState& u = sim.units[uid];
+    if ((u.flags & UFLAG_ELIMINATED) || !(u.flags & UFLAG_OFF_MAP)) continue;
+    if (sc.units[uid].side != enemy) continue;
+    int16_t eh = -1;
+    if (canEnterReinforcement(sc, sim, uid, eh)) {
+      Action a{};
+      a.type = ACT_ENTER_REINFORCEMENT;
+      a.unitId = static_cast<uint8_t>(uid);
+      a.toHex = eh;
+      applyActionMutating(sc, sim, a);
+    }
+  }
+
+  MovePlan oppPlan;
+  rolloutMovementPlan(sc, sim, enemy, PROF_BALANCED, w, nullptr, nullptr, oppPlan);
+  PostMoveEvalResult oppEv = evaluatePostMovementWithCombat(sc, oppPlan.endState, enemy, w, nullptr);
+  return -oppEv.totalScore;
+}
+
 inline void planMovementPhase(
     const ScenarioData& sc, const GameState& st, uint8_t side,
     const SearchEvalWeights& w, const EnemyThreatMap* threatMap,
@@ -1748,25 +1878,83 @@ inline void planMovementPhase(
   bool useV6Beam = (w.endgameTempoWeight > 0.0);
   int numProfiles = useV6Beam ? 6 : 4;
 
+  struct ProfileEval {
+    int idx;
+    PlanProfileKind prof;
+    double immScore;
+    MovePlan plan;
+    uint8_t flagged[MAX_UNITS];
+    int flaggedCnt;
+  };
+  ProfileEval profEvals[6];
+
   double bestScore = -1e30;
   PlanProfileKind bestProfile = PROF_BALANCED;
   uint8_t bestFlagged[MAX_UNITS];
   int bestFlaggedCnt = 0;
+  bool hasBestEnd = false;
+  GameState bestEndState;
   outCount = 0;
 
-  MovePlan plan;
   for (int p = 0; p < numProfiles; ++p) {
-    rolloutMovementPlan(sc, st, side, PROFILES[p], w, threatMap, nullptr, plan);
-    PostMoveEvalResult ev = evaluatePostMovementWithCombat(sc, plan.endState, side, w, threatMap);
+    profEvals[p].idx = p;
+    profEvals[p].prof = PROFILES[p];
+    rolloutMovementPlan(sc, st, side, PROFILES[p], w, threatMap, nullptr, profEvals[p].plan);
+    PostMoveEvalResult ev =
+        evaluatePostMovementWithCombat(sc, profEvals[p].plan.endState, side, w, threatMap);
+    profEvals[p].immScore = ev.totalScore;
+    profEvals[p].flaggedCnt = ev.flaggedCount;
+    for (int i = 0; i < ev.flaggedCount; ++i) profEvals[p].flagged[i] = ev.flaggedIds[i];
+
     if (ev.totalScore > bestScore) {
       bestScore = ev.totalScore;
-      outCount = plan.count;
-      for (int i = 0; i < plan.count; ++i) outActions[i] = plan.actions[i];
+      outCount = profEvals[p].plan.count;
+      for (int i = 0; i < profEvals[p].plan.count; ++i) outActions[i] = profEvals[p].plan.actions[i];
+      bestEndState = profEvals[p].plan.endState;
+      hasBestEnd = true;
       bestProfile = PROFILES[p];
       bestFlaggedCnt = ev.flaggedCount;
       for (int i = 0; i < ev.flaggedCount; ++i) bestFlagged[i] = ev.flaggedIds[i];
     }
   }
+
+  // Phase 09: Re-rank Top-3 movement plans via true full-turn opponent-reply simulation!
+  if (w.oppReplyWeight > 0.0 && numProfiles >= 2) {
+    int order[6];
+    for (int i = 0; i < numProfiles; ++i) order[i] = i;
+    std::sort(order, order + numProfiles, [&](int a, int b) {
+      if (profEvals[a].immScore != profEvals[b].immScore) {
+        return profEvals[a].immScore > profEvals[b].immScore;
+      }
+      return a < b;
+    });
+    int topK = numProfiles < 3 ? numProfiles : 3;
+    double bestCombined = -1e30;
+    int winIdx = order[0];
+    for (int k = 0; k < topK; ++k) {
+      int pi = order[k];
+      double replySc = evaluateOpponentReplyScore(sc, profEvals[pi].plan.endState, side, w);
+      double combined = profEvals[pi].immScore + replySc * 0.45 * w.oppReplyWeight;
+      if (combined > bestCombined) {
+        bestCombined = combined;
+        winIdx = pi;
+      }
+    }
+    bestScore = profEvals[winIdx].immScore;
+    outCount = profEvals[winIdx].plan.count;
+    for (int i = 0; i < profEvals[winIdx].plan.count; ++i) {
+      outActions[i] = profEvals[winIdx].plan.actions[i];
+    }
+    bestEndState = profEvals[winIdx].plan.endState;
+    hasBestEnd = true;
+    bestProfile = profEvals[winIdx].prof;
+    bestFlaggedCnt = profEvals[winIdx].flaggedCnt;
+    for (int i = 0; i < profEvals[winIdx].flaggedCnt; ++i) {
+      bestFlagged[i] = profEvals[winIdx].flagged[i];
+    }
+  }
+
+  MovePlan plan;
 
   UnitMask acceptedAvoid;
   acceptedAvoid.clear();
@@ -1781,7 +1969,188 @@ inline void planMovementPhase(
       bestScore = ev.totalScore;
       outCount = plan.count;
       for (int k = 0; k < plan.count; ++k) outActions[k] = plan.actions[k];
+      bestEndState = plan.endState;
+      hasBestEnd = true;
       acceptedAvoid.set(bestFlagged[i]);
+    }
+  }
+
+  // Phase 08: Critical-unit coordinate-ascent full-board refinement
+  if (w.unitRefineWeight > 0.0 && hasBestEnd && outCount > 0) {
+    int maxUnitRef = static_cast<int>(std::floor(w.unitRefineWeight * 3.0 + 0.5));
+    if (maxUnitRef < 1) maxUnitRef = 1;
+    if (maxUnitRef > 5) maxUnitRef = 5;
+
+    uint8_t enemy = otherSide(side);
+    auto isNearObj = [&](int hx) -> bool {
+      for (int s = 0; s < 7; ++s) {
+        if (sc.objHex[s] >= 0 && hexDistance(sc, hx, sc.objHex[s]) <= 2) return true;
+      }
+      return false;
+    };
+
+    struct CritUnit {
+      uint8_t uid;
+      double prio;
+    };
+    CritUnit critList[MAX_UNITS];
+    int critCnt = 0;
+    UnitMask seenMoved;
+    seenMoved.clear();
+    for (int i = 0; i < outCount; ++i) {
+      if (outActions[i].type == ACT_MOVE_UNIT && !seenMoved.test(outActions[i].unitId)) {
+        uint8_t uid = outActions[i].unitId;
+        seenMoved.set(uid);
+        const UnitState& u = bestEndState.units[uid];
+        if (!isUnitOnMap(u) || u.phaseStartHex < 0) continue;
+        if (isUnitHeldByMorningFog(sc, bestEndState, uid)) continue;
+        const UnitDef& uDef = sc.units[uid];
+        const ParentDef& pDef = sc.parents[uDef.parentIdx];
+        double prio = static_cast<double>(uDef.combatStrength) * (pDef.isGuard ? 1.5 : 1.0) +
+                      (isNearObj(u.hex) ? 3.0 : 0.0) +
+                      (uDef.type == UTYPE_ARTILLERY ? 1.0 : 0.0);
+        critList[critCnt++] = {uid, prio};
+      }
+    }
+    std::sort(critList, critList + critCnt, [&](const CritUnit& a, const CritUnit& b) {
+      if (a.prio != b.prio) return a.prio > b.prio;
+      return sc.units[a.uid].lexRank < sc.units[b.uid].lexRank;
+    });
+
+    Bitset1088 enemyZoc, enemyOcc;
+    computeZocSet(sc, bestEndState, enemy, enemyZoc);
+    enemyOcc.clear();
+    uint8_t actEn[MAX_UNITS];
+    int actEnCnt = 0;
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (isUnitOnMap(bestEndState.units[i]) && sc.units[i].side == enemy) {
+        actEn[actEnCnt++] = static_cast<uint8_t>(i);
+        enemyOcc.set(bestEndState.units[i].hex);
+      }
+    }
+    UnitMask emptyCluster;
+    emptyCluster.clear();
+    ReachableList rl;
+
+    int lim = maxUnitRef < critCnt ? maxUnitRef : critCnt;
+    for (int ci = 0; ci < lim; ++ci) {
+      uint8_t uid = critList[ci].uid;
+      const UnitState& curU = bestEndState.units[uid];
+      if (!isUnitOnMap(curU) || curU.phaseStartHex < 0) continue;
+      int16_t curDst = curU.hex;
+      int16_t startHex = curU.phaseStartHex;
+      if (startHex == curDst) continue;
+
+      bool startOccupied = false;
+      for (int i = 0; i < sc.numUnits; ++i) {
+        if (i != uid && isUnitOnMap(bestEndState.units[i]) && bestEndState.units[i].hex == startHex) {
+          startOccupied = true;
+          break;
+        }
+      }
+      if (startOccupied) continue;
+
+      GameState trialBase = bestEndState;
+      UnitState& tU = trialBase.units[uid];
+      tU.hex = startHex;
+      tU.mpSpent = tU.phaseStartMpSpent;
+      if (tU.phaseStartMpSpent > 0) tU.flags |= UFLAG_HAS_MOVED;
+      else tU.flags &= static_cast<uint8_t>(~UFLAG_HAS_MOVED);
+      syncObjectiveControl(sc, trialBase);
+
+      computeReachableHexes(sc, trialBase, uid, rl);
+      if (rl.count == 0) continue;
+
+      uint8_t actFr[MAX_UNITS];
+      int actFrCnt = 0;
+      Bitset1088 friendlyOcc, friendlyZoc;
+      friendlyOcc.clear();
+      for (int i = 0; i < sc.numUnits; ++i) {
+        if (isUnitOnMap(trialBase.units[i]) && sc.units[i].side == side) {
+          actFr[actFrCnt++] = static_cast<uint8_t>(i);
+          friendlyOcc.set(trialBase.units[i].hex);
+        }
+      }
+      if (w.retreatCutWeight > 0.0) computeZocSet(sc, trialBase, side, friendlyZoc);
+      CordonSignal cordonBefore = computeCordonSignal(sc, trialBase);
+
+      RolloutMoveCtx ctx{};
+      ctx.enemyZoc = &enemyZoc;
+      ctx.actEn = actEn;
+      ctx.actEnCnt = actEnCnt;
+      ctx.enemyOcc = &enemyOcc;
+      ctx.actFr = actFr;
+      ctx.actFrCnt = actFrCnt;
+      ctx.friendlyOcc = &friendlyOcc;
+      ctx.friendlyZoc = (w.retreatCutWeight > 0.0) ? &friendlyZoc : nullptr;
+      ctx.cordonBefore = cordonBefore;
+      ctx.target = sectorTarget(sc, trialBase, uid, side, cordonBefore.sealedRows,
+                                cordonBefore.trappedSouthCs);
+
+      struct AltCand {
+        int16_t hx;
+        double scVal;
+      };
+      AltCand scoredAlts[MAX_REACHABLE];
+      int altCnt = 0;
+      for (int i = 0; i < rl.count; ++i) {
+        int16_t dstHex = rl.hexes[i];
+        if (dstHex == curDst) continue;
+        double scVal = scoreMoveStep(sc, trialBase, uid, dstHex, side, w, threatMap, emptyCluster,
+                                     false, ctx);
+        scoredAlts[altCnt++] = {dstHex, scVal};
+      }
+      std::sort(scoredAlts, scoredAlts + altCnt, [&](const AltCand& a, const AltCand& b) {
+        if (a.scVal != b.scVal) return a.scVal > b.scVal;
+        return sc.hexIdxToId[a.hx] < sc.hexIdxToId[b.hx];
+      });
+
+      int16_t candHexes[4];
+      int candCnt = 0;
+      int take = altCnt < 3 ? altCnt : 3;
+      for (int i = 0; i < take; ++i) candHexes[candCnt++] = scoredAlts[i].hx;
+      candHexes[candCnt++] = startHex;
+
+      int16_t bestAltHex = -1;
+      double bestAltScore = bestScore + 0.04;
+      GameState bestAltState;
+
+      for (int i = 0; i < candCnt; ++i) {
+        int16_t altHex = candHexes[i];
+        GameState candState = trialBase;
+        if (altHex != startHex) {
+          Action mv{};
+          mv.type = ACT_MOVE_UNIT;
+          mv.unitId = uid;
+          mv.toHex = altHex;
+          applyActionMutating(sc, candState, mv);
+        }
+        PostMoveEvalResult ev = evaluatePostMovementWithCombat(sc, candState, side, w, threatMap);
+        if (ev.totalScore > bestAltScore) {
+          bestAltScore = ev.totalScore;
+          bestAltHex = altHex;
+          bestAltState = candState;
+        }
+      }
+
+      if (bestAltHex >= 0) {
+        bestScore = bestAltScore;
+        bestEndState = bestAltState;
+        int writeIdx = 0;
+        for (int i = 0; i < outCount; ++i) {
+          if (!(outActions[i].type == ACT_MOVE_UNIT && outActions[i].unitId == uid)) {
+            outActions[writeIdx++] = outActions[i];
+          }
+        }
+        outCount = writeIdx;
+        if (bestAltHex != startHex && outCount < MAX_UNITS) {
+          Action mv{};
+          mv.type = ACT_MOVE_UNIT;
+          mv.unitId = uid;
+          mv.toHex = bestAltHex;
+          outActions[outCount++] = mv;
+        }
+      }
     }
   }
 }

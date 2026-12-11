@@ -14,9 +14,11 @@
 import {
   CRT_1979,
   ELEVATION_RANK,
+  ODDS_COLUMNS,
   applyActionMutating,
   areInContact,
   canArtilleryBombardHex,
+  canEnterReinforcement,
   cloneState,
   computeReachableHexes,
   computeVictoryBreakdown,
@@ -27,8 +29,10 @@ import {
   hexRow,
   isDefenseDoubledTerrain,
   isUnitHeldByMorningFog,
+  listLegalActions,
   otherSide,
   previewAttack,
+  syncObjectiveControl,
 } from "@napoleonic/engine";
 import type {
   Action,
@@ -39,7 +43,14 @@ import type {
   Side,
 } from "@napoleonic/engine";
 import type { SimPolicy } from "../types";
-import { evalValueNet, extractValueNetFeatures } from "./value-net";
+import {
+  VALUE_NET_V8,
+  VALUE_NET_V9,
+  evalValueNet,
+  evalValueNetV2,
+  extractValueNetFeatures,
+  extractValueNetV2Features,
+} from "./value-net";
 
 export interface SearchEvalWeights {
   /** Weight on live engine Net VP (from side's perspective) */
@@ -94,6 +105,14 @@ export interface SearchEvalWeights {
   endgameTempoWeight?: number;
   /** Phase 07: Weight on learned 48->64->32->1 neural value network (trained on RTX 5090 CUDA) */
   valueNetWeight?: number;
+  /** Phase 08: Weight on learned 64->128->64->1 tactical neural value network v2 (trained on Phase 07 self-play) */
+  valueNetV8Weight?: number;
+  /** Phase 08: Critical-unit coordinate-ascent full-board refinement in Movement Phase */
+  unitRefineWeight?: number;
+  /** Phase 09: Weight on Generation-3 64->128->64->1 neural value network v3 (trained on Phase 08 self-play) */
+  valueNetV9Weight?: number;
+  /** Phase 09: True full-turn opponent-reply lookahead re-ranking over Top-3 movement plans */
+  oppReplyWeight?: number;
 }
 
 export const DEFAULT_SEARCH_FRENCH_WEIGHTS: SearchEvalWeights = {
@@ -659,6 +678,22 @@ export function evaluateBoardState(
     const feats = extractValueNetFeatures(state, index);
     const nnVal = evalValueNet(feats);
     score += nnVal * sign * 22.0 * valueNetW;
+  }
+
+  // Phase 08: Learned 64-feature Tactical Neural Value Network v2 (64->128->64->1 MLP)
+  const valueNetV8W = w.valueNetV8Weight ?? 0;
+  if (valueNetV8W > 0) {
+    const feats2 = extractValueNetV2Features(state, index);
+    const nnVal2 = evalValueNetV2(feats2, VALUE_NET_V8);
+    score += nnVal2 * sign * 22.0 * valueNetV8W;
+  }
+
+  // Phase 09: Learned 64-feature Generation-3 Neural Value Network v3 (trained on Phase 08 self-play)
+  const valueNetV9W = w.valueNetV9Weight ?? 0;
+  if (valueNetV9W > 0) {
+    const feats3 = extractValueNetV2Features(state, index);
+    const nnVal3 = evalValueNetV2(feats3, VALUE_NET_V9);
+    score += nnVal3 * sign * 22.0 * valueNetV9W;
   }
 
   return score;
@@ -1908,6 +1943,99 @@ function rolloutMovementPlan(
 }
 
 /**
+ * Phase 09 True Full-Turn Opponent-Reply Lookahead:
+ * Deterministically settles our expected combat phase at median die (d6=3),
+ * advances into the opponent's Movement Phase, rolls out the opponent's
+ * coordinated "balanced" movement + expected combat reply, and returns
+ * the resulting full-turn evaluation from OUR perspective (-oppEval.totalScore).
+ */
+function evaluateOpponentReplyScore(
+  postMoveState: GameState,
+  index: ScenarioIndex,
+  side: Side,
+  weights: SearchEvalWeights
+): number {
+  const sim = cloneState(postMoveState, false);
+  const enemy = otherSide(side);
+  const combatPhase = side === "french" ? "french_combat" : "allied_combat";
+  const oppMovePhase = enemy === "french" ? "french_movement" : "allied_movement";
+
+  applyActionMutating(sim, { type: "END_MOVEMENT" }, index);
+
+  for (let step = 0; step < 10 && sim.phase === combatPhase; step++) {
+    if (sim.pendingCombat !== null) {
+      settlePendingCombatInClone(sim, index, weights);
+      continue;
+    }
+    const ob = getRemainingObligations(sim, index);
+    const obAtt = new Set(ob.mustAttackIds);
+    const obDef = new Set(ob.mustDefendIds);
+
+    const legal = listLegalActions(sim, index);
+    let bestAct: Extract<Action, { type: "DECLARE_ATTACK" }> | null = null;
+    let bestRank = -Infinity;
+    let bestCol = 0;
+    for (const a of legal) {
+      if (a.type !== "DECLARE_ATTACK") continue;
+      const p = previewAttack(
+        sim,
+        a.attackerIds,
+        a.bombardIds ?? [],
+        a.defenderIds,
+        a.reduceOddsSteps ?? 0,
+        index
+      );
+      if (!p.legal) continue;
+      const colIdx = ODDS_COLUMNS.indexOf(p.finalColumn);
+      const coversOb =
+        a.attackerIds.some((id) => obAtt.has(id)) || a.defenderIds.some((id) => obDef.has(id));
+      const rank =
+        (coversOb ? 100.0 : 0.0) +
+        (colIdx - 4) * 3.0 +
+        (p.expectedDefenderLoss - p.expectedAttackerLoss * 1.1);
+      if (rank > bestRank) {
+        bestRank = rank;
+        bestAct = a;
+        bestCol = colIdx;
+      }
+    }
+    if (!bestAct) break;
+    if (ob.mustAttackIds.length === 0 && ob.mustDefendIds.length === 0 && bestCol < 4) break;
+    sim.rngState = FIXED_DIE_RNG_STATE[3]!;
+    applyActionMutating(sim, bestAct, index);
+    settlePendingCombatInClone(sim, index, weights);
+  }
+
+  if (sim.phase === combatPhase && sim.pendingCombat === null) {
+    const ob = getRemainingObligations(sim, index);
+    if (ob.mustAttackIds.length === 0 && ob.mustDefendIds.length === 0) {
+      applyActionMutating(sim, { type: "END_COMBAT" }, index);
+    }
+  }
+
+  if (sim.phase === "game_over") {
+    return evaluateBoardState(sim, index, side, weights);
+  }
+  if (sim.phase !== oppMovePhase) {
+    return evaluateBoardState(sim, index, side, weights);
+  }
+
+  // Enter any due opponent reinforcements
+  for (const u of sim.units) {
+    if (u.eliminated || !u.offMap) continue;
+    if (index.unitDefById.get(u.id)!.side !== enemy) continue;
+    const chk = canEnterReinforcement(sim, u, index);
+    if (chk.legal && chk.entryHex !== null) {
+      applyActionMutating(sim, { type: "ENTER_REINFORCEMENT", unitId: u.id, toHex: chk.entryHex }, index);
+    }
+  }
+
+  const oppPlan = rolloutMovementPlan(sim, index, enemy, "balanced", weights, null);
+  const oppEv = evaluatePostMovementWithCombat(oppPlan.endState, index, enemy, weights, null);
+  return -oppEv.totalScore;
+}
+
+/**
  * Phase 05 Joint Movement-Phase Beam Planner:
  * Evaluates 4 diverse coordinated phase plans via true Movement -> Expected Combat 2-ply
  * lookahead, then runs 1-pass local refinement to pull back up to 4 units stuck in bad
@@ -1925,20 +2053,61 @@ function planMovementPhase(
     ? ["balanced", "assault", "caution", "cordon", "preserve", "flank"]
     : ["balanced", "assault", "caution", "cordon"];
 
+  const profEvals: Array<{
+    idx: number;
+    prof: PlanProfileKind;
+    immScore: number;
+    plan: { actions: Action[]; endState: GameState };
+    flagged: string[];
+  }> = [];
+
   let bestActions: Action[] = [];
+  let bestEndState: GameState | null = null;
   let bestScore = -Infinity;
   let bestProfile: PlanProfileKind = "balanced";
   let bestFlagged: string[] = [];
 
-  for (const prof of profiles) {
+  for (let p = 0; p < profiles.length; p++) {
+    const prof = profiles[p]!;
     const plan = rolloutMovementPlan(state, index, side, prof, weights, threatMap);
     const ev = evaluatePostMovementWithCombat(plan.endState, index, side, weights, threatMap);
+    profEvals.push({ idx: p, prof, immScore: ev.totalScore, plan, flagged: ev.flaggedUnitIds });
     if (ev.totalScore > bestScore) {
       bestScore = ev.totalScore;
       bestActions = plan.actions;
+      bestEndState = plan.endState;
       bestProfile = prof;
       bestFlagged = ev.flaggedUnitIds;
     }
+  }
+
+  // Phase 09: Re-rank Top-3 movement plans via true full-turn opponent-reply simulation!
+  const oppReplyW = weights.oppReplyWeight ?? 0;
+  if (oppReplyW > 0 && profEvals.length >= 2) {
+    const order = profEvals.map((_, i) => i).sort((a, b) => {
+      if (profEvals[a]!.immScore !== profEvals[b]!.immScore) {
+        return profEvals[b]!.immScore - profEvals[a]!.immScore;
+      }
+      return a - b;
+    });
+    const topK = Math.min(3, order.length);
+    let bestCombined = -Infinity;
+    let winIdx = order[0]!;
+    for (let k = 0; k < topK; k++) {
+      const pi = order[k]!;
+      const replySc = evaluateOpponentReplyScore(profEvals[pi]!.plan.endState, index, side, weights);
+      const combined = profEvals[pi]!.immScore + replySc * 0.45 * oppReplyW;
+      if (combined > bestCombined) {
+        bestCombined = combined;
+        winIdx = pi;
+      }
+    }
+    const win = profEvals[winIdx]!;
+    bestScore = win.immScore;
+    bestActions = win.plan.actions;
+    bestEndState = win.plan.endState;
+    bestProfile = win.prof;
+    bestFlagged = win.flagged;
   }
 
   // Coordinate refinement: test pulling back flagged units out of bad EZOCs / traps
@@ -1960,7 +2129,166 @@ function planMovementPhase(
     if (ev.totalScore > bestScore + 0.05) {
       bestScore = ev.totalScore;
       bestActions = refined.actions;
+      bestEndState = refined.endState;
       acceptedAvoid.add(uid);
+    }
+  }
+
+  // Phase 08: Critical-unit coordinate-ascent full-board refinement
+  const unitRefineW = weights.unitRefineWeight ?? 0;
+  if (unitRefineW > 0 && bestEndState && bestActions.length > 0) {
+    const maxUnitRef = Math.max(1, Math.min(5, Math.round(unitRefineW * 3)));
+    const enemy = otherSide(side);
+    const obj = index.pack.objectives;
+    const objHexes = [
+      obj.pratzenVillageHex,
+      obj.pratzenSummitHex,
+      obj.santonHex,
+      obj.schlapanitzHex,
+      obj.zuranHex,
+      obj.blasowitzHex,
+      obj.holubitzHex,
+    ];
+    const isNearObj = (hx: HexId): boolean => objHexes.some((oh) => hexDistance(hx, oh) <= 2);
+
+    // Collect distinct moved units in bestActions and rank by tactical criticality
+    const movedIds: string[] = [];
+    const seenMoved = new Set<string>();
+    for (const a of bestActions) {
+      if (a.type === "MOVE_UNIT" && !seenMoved.has(a.unitId)) {
+        seenMoved.add(a.unitId);
+        movedIds.push(a.unitId);
+      }
+    }
+
+    const critList: Array<{ uid: string; prio: number }> = [];
+    for (const uid of movedIds) {
+      const u = bestEndState.units.find((x) => x.id === uid);
+      if (!u || u.eliminated || u.offMap || u.hex === null || u.phaseStartHex === null) continue;
+      if (isUnitHeldByMorningFog(bestEndState, uid)) continue;
+      const uDef = index.unitDefById.get(uid)!;
+      const pDef = index.parentDefById.get(uDef.parentId)!;
+      const prio =
+        uDef.combatStrength * (pDef.tier === "guard" ? 1.5 : 1.0) +
+        (isNearObj(u.hex) ? 3.0 : 0.0) +
+        (uDef.type === "artillery" ? 1.0 : 0.0);
+      critList.push({ uid, prio });
+    }
+    critList.sort((a, b) => {
+      if (a.prio !== b.prio) return b.prio - a.prio;
+      return a.uid < b.uid ? -1 : 1;
+    });
+
+    const enemyZoc = computeZocSet(bestEndState, index, enemy);
+    const activeEnemies = bestEndState.units.filter(
+      (x) => !x.eliminated && !x.offMap && x.hex !== null && index.unitDefById.get(x.id)!.side === enemy
+    );
+    const enemyOcc = new Set<HexId>(activeEnemies.map((e) => e.hex!));
+    const bridgeSet = new Set<HexId>(GOLDBACH_BRIDGEHEADS);
+    const cordonAnchorSet = new Set<HexId>(CORDON_ANCHORS);
+    const emptyCluster = new Set<string>();
+    const retreatCutW = weights.retreatCutWeight ?? 0;
+
+    for (let ci = 0; ci < Math.min(maxUnitRef, critList.length); ci++) {
+      const uid = critList[ci]!.uid;
+      const curU = bestEndState.units.find((x) => x.id === uid);
+      if (!curU || curU.eliminated || curU.offMap || curU.hex === null || curU.phaseStartHex === null) {
+        continue;
+      }
+      const curDst = curU.hex;
+      const startHex = curU.phaseStartHex;
+      if (startHex === curDst) continue;
+
+      // Ensure no other unit currently occupies startHex
+      const startOccupied = bestEndState.units.some(
+        (x) => x.id !== uid && !x.eliminated && !x.offMap && x.hex === startHex
+      );
+      if (startOccupied) continue;
+
+      const trialBase = cloneState(bestEndState, false);
+      const tU = trialBase.units.find((x) => x.id === uid)!;
+      tU.hex = startHex;
+      tU.mpSpent = tU.phaseStartMpSpent;
+      tU.hasMoved = tU.phaseStartMpSpent > 0;
+      syncObjectiveControl(trialBase, index);
+
+      const { costs } = computeReachableHexes(trialBase, tU, index);
+      if (costs.size === 0) continue;
+
+      const activeFriendlies = trialBase.units.filter(
+        (x) => !x.eliminated && !x.offMap && x.hex !== null && index.unitDefById.get(x.id)!.side === side
+      );
+      const cordonBefore = computeCordonSignal(trialBase, index);
+      const ctx: RolloutMoveCtx = {
+        enemyZoc,
+        activeEnemies,
+        enemyOcc,
+        activeFriendlies,
+        friendlyOcc: new Set<HexId>(activeFriendlies.map((f) => f.hex!)),
+        friendlyZoc: retreatCutW > 0 ? computeZocSet(trialBase, index, side) : null,
+        cordonBefore,
+        bridgeSet,
+        cordonAnchorSet,
+        target: sectorTarget(
+          uid,
+          trialBase,
+          index,
+          side,
+          cordonBefore.sealedRows,
+          cordonBefore.trappedSouthCs
+        ),
+      };
+
+      const scoredAlts: Array<{ hx: HexId; sc: number }> = [];
+      for (const dstHex of costs.keys()) {
+        if (dstHex === curDst) continue;
+        const sc = scoreMoveStep(
+          trialBase,
+          uid,
+          dstHex,
+          index,
+          side,
+          weights,
+          threatMap,
+          emptyCluster,
+          false,
+          ctx
+        );
+        scoredAlts.push({ hx: dstHex, sc });
+      }
+      scoredAlts.sort((a, b) => {
+        if (a.sc !== b.sc) return b.sc - a.sc;
+        return a.hx - b.hx;
+      });
+
+      const candHexes: HexId[] = scoredAlts.slice(0, 3).map((x) => x.hx);
+      candHexes.push(startHex); // also test holding position at phaseStartHex
+
+      let bestAltHex: HexId | null = null;
+      let bestAltScore = bestScore + 0.04;
+      let bestAltState: GameState | null = null;
+
+      for (const altHex of candHexes) {
+        const candState = cloneState(trialBase, false);
+        if (altHex !== startHex) {
+          applyActionMutating(candState, { type: "MOVE_UNIT", unitId: uid, toHex: altHex }, index);
+        }
+        const ev = evaluatePostMovementWithCombat(candState, index, side, weights, threatMap);
+        if (ev.totalScore > bestAltScore) {
+          bestAltScore = ev.totalScore;
+          bestAltHex = altHex;
+          bestAltState = candState;
+        }
+      }
+
+      if (bestAltHex !== null && bestAltState !== null) {
+        bestScore = bestAltScore;
+        bestEndState = bestAltState;
+        bestActions = bestActions.filter((a) => !(a.type === "MOVE_UNIT" && a.unitId === uid));
+        if (bestAltHex !== startHex) {
+          bestActions.push({ type: "MOVE_UNIT", unitId: uid, toHex: bestAltHex });
+        }
+      }
     }
   }
 
