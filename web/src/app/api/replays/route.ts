@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 
 export interface CuratedReplayMeta {
+  scenarioId: string;
   phase: string;
   phaseLabel: string;
   file: string;
@@ -16,13 +17,14 @@ export interface CuratedReplayMeta {
   actionCount: number;
 }
 
-const ALLOWED_PHASES: ReadonlyArray<{ dir: string; label: string }> = [
-  { dir: "phase-09-opponent-reply-v9-rsi", label: "Phase 09 (v1.4 · Expectimax v9 Neural + Reply)" },
-  { dir: "phase-07-neural-value-v7-rsi", label: "Phase 07 (v1.4 · Expectimax v7 Neural)" },
-  { dir: "phase-06-counter-reply-v6-rsi", label: "Phase 06 (v1.3 · Expectimax v6)" },
-  { dir: "phase-05b-v1.3-telnitz-rsi", label: "Phase 05b (v1.3 · Expectimax v5)" },
-  { dir: "phase-05-joint-planning-rsi", label: "Phase 05 (v1.2 · Expectimax v5)" },
-  { dir: "phase-04-v1.2-balanced-rsi", label: "Phase 04 (v1.2 · Expectimax v4)" },
+const ALLOWED_PHASES: ReadonlyArray<{ dir: string; label: string; scenarioId: string }> = [
+  { dir: "phase-09-opponent-reply-v9-rsi", label: "Phase 09 (v1.4 · Expectimax v9 Neural + Reply)", scenarioId: "austerlitz" },
+  { dir: "ligny-phase-01-rsi", label: "Ligny Phase 01 (v1.0 · Expectimax + Reply)", scenarioId: "ligny" },
+  { dir: "phase-07-neural-value-v7-rsi", label: "Phase 07 (v1.4 · Expectimax v7 Neural)", scenarioId: "austerlitz" },
+  { dir: "phase-06-counter-reply-v6-rsi", label: "Phase 06 (v1.3 · Expectimax v6)", scenarioId: "austerlitz" },
+  { dir: "phase-05b-v1.3-telnitz-rsi", label: "Phase 05b (v1.3 · Expectimax v5)", scenarioId: "austerlitz" },
+  { dir: "phase-05-joint-planning-rsi", label: "Phase 05 (v1.2 · Expectimax v5)", scenarioId: "austerlitz" },
+  { dir: "phase-04-v1.2-balanced-rsi", label: "Phase 04 (v1.2 · Expectimax v4)", scenarioId: "austerlitz" },
 ];
 
 const FRIENDLY_TITLES: Record<string, string> = {
@@ -82,11 +84,17 @@ export async function GET() {
               }
             }
           }
+          const rawTitle = FRIENDLY_TITLES[file] ?? file.replace(/\.json$/i, "");
+          const title =
+            phase.scenarioId === "ligny" && file === "replay-allied-strategic.json"
+              ? "Prussian Strategic Victory"
+              : rawTitle;
           items.push({
+            scenarioId: phase.scenarioId,
             phase: phase.dir,
             phaseLabel: phase.label,
             file,
-            title: FRIENDLY_TITLES[file] ?? file.replace(/\.json$/i, ""),
+            title,
             seed: typeof raw.seed === "number" ? raw.seed : 1805,
             frenchPolicyId: raw.frenchPolicyId ?? "french",
             alliedPolicyId: raw.alliedPolicyId ?? "allied",

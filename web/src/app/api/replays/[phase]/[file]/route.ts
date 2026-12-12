@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 const ALLOWED_PHASES = new Set([
   "phase-09-opponent-reply-v9-rsi",
+  "ligny-phase-01-rsi",
   "phase-07-neural-value-v7-rsi",
   "phase-06-counter-reply-v6-rsi",
   "phase-05b-v1.3-telnitz-rsi",

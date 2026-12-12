@@ -1,4 +1,5 @@
 import championsData from "./promoted-champions.json" with { type: "json" };
+import lignyChampionsData from "./promoted-ligny-champions.json" with { type: "json" };
 import {
   createExpectimaxPolicy,
   type SearchEvalWeights,
@@ -524,5 +525,24 @@ export function createPromotedAlliedChampion(): SimPolicy {
     PROMOTED_CHAMPIONS.allied.id,
     `${PROMOTED_CHAMPIONS.phase} AL Champion (${PROMOTED_CHAMPIONS.allied.id})`,
     PROMOTED_CHAMPIONS.allied.weights
+  );
+}
+
+export const PROMOTED_LIGNY_CHAMPIONS: PromotedChampionManifest =
+  lignyChampionsData as PromotedChampionManifest;
+
+export function createPromotedLignyFrenchChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    PROMOTED_LIGNY_CHAMPIONS.french.id,
+    `${PROMOTED_LIGNY_CHAMPIONS.phase} FR Champion (${PROMOTED_LIGNY_CHAMPIONS.french.id})`,
+    PROMOTED_LIGNY_CHAMPIONS.french.weights
+  );
+}
+
+export function createPromotedLignyAlliedChampion(): SimPolicy {
+  return createExpectimaxPolicy(
+    PROMOTED_LIGNY_CHAMPIONS.allied.id,
+    `${PROMOTED_LIGNY_CHAMPIONS.phase} PR Champion (${PROMOTED_LIGNY_CHAMPIONS.allied.id})`,
+    PROMOTED_LIGNY_CHAMPIONS.allied.weights
   );
 }

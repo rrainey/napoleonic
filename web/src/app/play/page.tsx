@@ -51,6 +51,8 @@ import {
   createGreedyEvPolicy,
   createPromotedAlliedChampion,
   createPromotedFrenchChampion,
+  createPromotedLignyAlliedChampion,
+  createPromotedLignyFrenchChampion,
   createRandomLegalPolicy,
   createTacticalPolicy,
   type SimPolicy,
@@ -98,15 +100,12 @@ function makePolicy(name: string, side: Side, scenarioId: string): SimPolicy {
     name === "phase04-champion" ||
     name === "phase05-champion"
   ) {
-    if (scenarioId === "austerlitz") {
-      return side === "french" ? createPromotedFrenchChampion() : createPromotedAlliedChampion();
+    if (scenarioId === "ligny") {
+      return side === "french"
+        ? createPromotedLignyFrenchChampion()
+        : createPromotedLignyAlliedChampion();
     }
-    // Non-Austerlitz scenarios use pure scenario-general Expectimax v5 search (no Austerlitz value net)
-    return createExpectimaxPolicy(
-      `expectimax-v5-${side === "french" ? "fr" : "al"}`,
-      `Expectimax v5 (${side})`,
-      side === "french" ? DEFAULT_SEARCH_FRENCH_WEIGHTS : DEFAULT_SEARCH_ALLIED_WEIGHTS
-    );
+    return side === "french" ? createPromotedFrenchChampion() : createPromotedAlliedChampion();
   }
   if (
     name === "expectimax-v5" ||
@@ -680,9 +679,19 @@ function PlayContent() {
                     <Menu.Dropdown>
                       {curatedReplays.length > 0 && (
                         <>
-                          <Menu.Label>Phase 09 Neural+Reply Replays (austerlitz-v1.4)</Menu.Label>
+                          <Menu.Label>
+                            {scenarioId === "ligny"
+                              ? "Ligny Phase 01 Champion Replays (ligny-v1.0)"
+                              : "Phase 09 Neural+Reply Replays (austerlitz-v1.4)"}
+                          </Menu.Label>
                           {curatedReplays
-                            .filter((r) => r.phase === "phase-09-opponent-reply-v9-rsi")
+                            .filter(
+                              (r) =>
+                                r.phase ===
+                                (scenarioId === "ligny"
+                                  ? "ligny-phase-01-rsi"
+                                  : "phase-09-opponent-reply-v9-rsi")
+                            )
                             .map((r) => (
                               <Menu.Item
                                 key={`${r.phase}/${r.file}`}

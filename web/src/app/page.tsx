@@ -31,7 +31,7 @@ const AI_POLICIES = [
   { value: "random-legal", label: "Random Legal (Floor)" },
 ];
 
-const CURATED_REPLAYS = [
+const AUSTERLITZ_REPLAYS = [
   {
     phase: "phase-09-opponent-reply-v9-rsi",
     file: "replay-french-decisive.json",
@@ -66,6 +66,41 @@ const CURATED_REPLAYS = [
   },
 ];
 
+const LIGNY_REPLAYS = [
+  {
+    phase: "ligny-phase-01-rsi",
+    file: "replay-french-decisive.json",
+    title: "French Decisive Breakthrough",
+    badge: "+62 VP",
+    color: "blue",
+    desc: "Seed 812437 · Ligny Phase 01 Champions (v1.0)",
+  },
+  {
+    phase: "ligny-phase-01-rsi",
+    file: "replay-allied-strategic.json",
+    title: "Prussian Strategic Victory",
+    badge: "−38 VP",
+    color: "red",
+    desc: "Seed 810581 · Ligny Phase 01 Champions (v1.0)",
+  },
+  {
+    phase: "ligny-phase-01-rsi",
+    file: "replay-french-tactical.json",
+    title: "French Tactical Victory",
+    badge: "+14 VP",
+    color: "indigo",
+    desc: "Seed 811741 · Ligny Phase 01 Champions (v1.0)",
+  },
+  {
+    phase: "ligny-phase-01-rsi",
+    file: "replay-draw.json",
+    title: "Knife-Edge Draw",
+    badge: "+7 VP Draw",
+    color: "yellow",
+    desc: "Seed 811915 · Ligny Phase 01 Champions (v1.0)",
+  },
+];
+
 export default function HomePage() {
   const router = useRouter();
   const [scenario, setScenario] = useState<ScenarioId>("austerlitz");
@@ -85,19 +120,16 @@ export default function HomePage() {
     .reduce((s, u) => s + u.combatStrength, 0);
   const scenarioPolicies =
     scenario === "ligny"
-      ? AI_POLICIES.filter((p) => p.value !== "promoted-champion")
+      ? [
+          { value: "promoted-champion", label: "Ligny Phase 01 RSI Champion (Expectimax + Reply)" },
+          ...AI_POLICIES.slice(1),
+        ]
       : AI_POLICIES;
+  const curatedReplays = scenario === "ligny" ? LIGNY_REPLAYS : AUSTERLITZ_REPLAYS;
 
   const handleScenarioChange = (next: ScenarioId) => {
     setScenario(next);
     setSeed(next === "ligny" ? 1815 : 1805);
-    if (next === "ligny") {
-      if (frenchPolicy === "promoted-champion") setFrenchPolicy("expectimax-v5");
-      if (alliedPolicy === "promoted-champion") setAlliedPolicy("expectimax-v5");
-    } else {
-      if (frenchPolicy === "expectimax-v5") setFrenchPolicy("promoted-champion");
-      if (alliedPolicy === "expectimax-v5") setAlliedPolicy("promoted-champion");
-    }
   };
 
   const launch = () => {
@@ -233,7 +265,9 @@ export default function HomePage() {
             <Group justify="space-between" align="center">
               <div>
                 <Text size="xs" tt="uppercase" fw={700} c="orange.8">
-                  Curated Battle Replays (Phase 09 · austerlitz-v1.4)
+                  {scenario === "ligny"
+                    ? "Curated Battle Replays (Ligny Phase 01 · ligny-v1.0)"
+                    : "Curated Battle Replays (Phase 09 · austerlitz-v1.4)"}
                 </Text>
                 <Text size="xs" c="dimmed">
                   One-click launch into the turn-by-turn Replay &amp; Game Inspector with VP trajectory, ZOC, and LoC overlays.
@@ -241,9 +275,9 @@ export default function HomePage() {
               </div>
             </Group>
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
-              {CURATED_REPLAYS.map((r) => (
+              {curatedReplays.map((r) => (
                 <Paper
-                  key={r.file}
+                  key={`${r.phase}/${r.file}`}
                   withBorder
                   p="xs"
                   radius="sm"
@@ -251,7 +285,7 @@ export default function HomePage() {
                   style={{ cursor: "pointer" }}
                   onClick={() =>
                     router.push(
-                      `/play?scenario=austerlitz&replay=${encodeURIComponent(`${r.phase}/${r.file}`)}`
+                      `/play?scenario=${scenario}&replay=${encodeURIComponent(`${r.phase}/${r.file}`)}`
                     )
                   }
                 >

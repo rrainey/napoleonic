@@ -1,0 +1,8335 @@
+{
+  "scenarioId": "ligny",
+  "rulesPackVersion": "ligny-v1.0",
+  "rulesHash": "e715460779692fb15f912806f00fc87be9ce3185137f866b142aa7fc17e67013",
+  "seed": 810639,
+  "frenchPolicyId": "lg-fr-p1c-g2-c15",
+  "alliedPolicyId": "lg-pr-p1d-g2-c24",
+  "winner": "draw",
+  "outcome": "draw",
+  "actions": [
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-berthezene",
+      "toHex": 914
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-habert",
+      "toHex": 813
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-lefol",
+      "toHex": 714
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1811
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1415
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 713
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-hulot",
+      "toHex": 2010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-vichery",
+      "toHex": 1911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 1013
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 1912
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-ic",
+      "toHex": 2515
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-chastel",
+      "toHex": 2013
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-delort",
+      "toHex": 1712
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-strolz",
+      "toHex": 1914
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 1014
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-domon",
+      "toHex": 612
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-soult-c",
+      "toHex": 2015
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-subervie",
+      "toHex": 2214
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-maurin",
+      "toHex": 2011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 1115
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 1214
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 1114
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-hvy",
+      "toHex": 916
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-lt",
+      "toHex": 1015
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-habert",
+        "lg-fr-berthezene"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-pirch2"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-pirch2",
+      "toHex": 912
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-habert",
+      "toHex": 913
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jagow",
+      "toHex": 1410
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-henckel",
+      "toHex": 1709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-i",
+      "toHex": 1209
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1609
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 2409
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-brause",
+      "toHex": 1208
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 2209
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-krafft",
+      "toHex": 1210
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-langen",
+      "toHex": 1509
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2510
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-tippel",
+      "toHex": 1110
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1706
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 2309
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jurgass-1",
+      "toHex": 911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-roder-1",
+      "toHex": 1111
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-2",
+      "toHex": 2613
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jurgass-2",
+      "toHex": 611
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-roder-2",
+      "toHex": 1311
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-jurgass-2"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-domon"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-domon",
+      "toHex": 613
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-jurgass-2",
+      "toHex": 612
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-pirch2"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-habert"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1313
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 813
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 1910
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-ic",
+      "toHex": 2412
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-berthezene",
+      "toHex": 1112
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-habert",
+      "toHex": 1011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-lefol",
+      "toHex": 913
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1810
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-hulot",
+      "toHex": 1811
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-vichery",
+      "toHex": 2010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-chastel",
+      "toHex": 1911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-delort",
+      "toHex": 1912
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-strolz",
+      "toHex": 1812
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 1012
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-soult-c",
+      "toHex": 1913
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-subervie",
+      "toHex": 2012
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 912
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 1113
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 1013
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-hvy",
+      "toHex": 812
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-lt",
+      "toHex": 714
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-gd-chas",
+        "lg-fr-gd-hvy"
+      ],
+      "bombardIds": [
+        "lg-fr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-pr-steinmetz"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 811
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-habert"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-jurgass-1"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-jurgass-1",
+      "toHex": 910
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-habert",
+      "toHex": 911
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-girard",
+        "lg-fr-domon"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-jurgass-2"
+      ]
+    },
+    {
+      "type": "CHOOSE_EXCHANGE_LOSSES",
+      "unitIds": [
+        "lg-fr-domon"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-gd-arty"
+      ],
+      "defenderIds": [
+        "lg-pr-roder-2"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-arty-ic"
+      ],
+      "defenderIds": [
+        "lg-pr-hobe-2"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-arty-ic",
+      "toHex": 2313
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-pecheux"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-borcke"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1711
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-arty-iv"
+      ],
+      "defenderIds": [
+        "lg-pr-henckel"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": null
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-berthezene"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-roder-1"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1510
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-henckel",
+      "toHex": 1310
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-i",
+      "toHex": 1009
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 2110
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 1809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-roder-1",
+      "toHex": 1010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-2",
+      "toHex": 2314
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jagow",
+      "toHex": 1111
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-brause",
+      "toHex": 1011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1808
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-krafft",
+      "toHex": 1112
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-langen",
+      "toHex": 1311
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2109
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-tippel",
+      "toHex": 809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1408
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-krafft"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-berthezene"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-krafft",
+      "toHex": 1211
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-berthezene",
+      "toHex": 1112
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-pr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-fr-maurin"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-pr-arty-ii"
+      ],
+      "defenderIds": [
+        "lg-fr-arty-iv"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-hobe-2"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-arty-ic"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-hobe-2",
+      "toHex": 2214
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-roder-1",
+        "lg-pr-jurgass-1"
+      ],
+      "bombardIds": [
+        "lg-pr-arty-i"
+      ],
+      "defenderIds": [
+        "lg-fr-habert"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-brause"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-wathier"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-brause",
+      "toHex": 912
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-lefol",
+      "toHex": 1312
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1810
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1411
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 710
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-hulot",
+      "toHex": 1910
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-vichery",
+      "toHex": 2213
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 914
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 2011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-ic",
+      "toHex": 2211
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-chastel",
+      "toHex": 2114
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-delort",
+      "toHex": 2115
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-strolz",
+      "toHex": 2010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-soult-c",
+      "toHex": 2215
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-subervie",
+      "toHex": 2314
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 1512
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 1412
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-lt",
+      "toHex": 810
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-pecheux"
+      ],
+      "bombardIds": [
+        "lg-fr-arty-iv"
+      ],
+      "defenderIds": [
+        "lg-pr-hobe-1"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 1909
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1809
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-vichery",
+        "lg-fr-soult-c",
+        "lg-fr-subervie",
+        "lg-fr-chastel",
+        "lg-fr-delort"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-hobe-2"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-soult-c",
+      "toHex": 2214
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-habert",
+        "lg-fr-gd-hvy",
+        "lg-fr-wathier"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-brause"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-habert",
+      "toHex": 711
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-gd-hvy",
+      "toHex": 813
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 914
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-brause",
+      "toHex": 811
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-girard",
+        "lg-fr-gd-chas"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-tippel"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-girard",
+      "toHex": 610
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 609
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-gd-arty"
+      ],
+      "defenderIds": [
+        "lg-pr-henckel"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": null
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-lefol"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-krafft"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-krafft",
+      "toHex": 1210
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-gd-lt"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-jurgass-1"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-jurgass-1",
+      "toHex": 909
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-gd-lt",
+      "toHex": 910
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-arty-ic"
+      ],
+      "defenderIds": [
+        "lg-pr-arty-iii"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-arty-ic",
+      "toHex": 2312
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-berthezene"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-jagow"
+      ]
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 2009
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jagow",
+      "toHex": 812
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1708
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-henckel",
+      "toHex": 1608
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-krafft",
+      "toHex": 913
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-langen",
+      "toHex": 1609
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2008
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1807
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-arty-ii",
+        "lg-pr-kampfen",
+        "lg-pr-hobe-1"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-pecheux"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1908
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 1908
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1709
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-arty-i",
+        "lg-pr-roder-1",
+        "lg-pr-tippel",
+        "lg-pr-jurgass-1"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-gd-lt"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-pr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-fr-strolz"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-brause"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-habert"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-krafft"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-wathier"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 1014
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-jagow"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-gd-hvy"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-gd-hvy",
+      "toHex": 714
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "ENTER_REINFORCEMENT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 924
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 921
+    },
+    {
+      "type": "ENTER_REINFORCEMENT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 924
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 922
+    },
+    {
+      "type": "ENTER_REINFORCEMENT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 924
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 923
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1113
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 1013
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 1809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-chastel",
+      "toHex": 2010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-delort",
+      "toHex": 1616
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-hvy",
+      "toHex": 914
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 1114
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-soult-c",
+      "toHex": 2211
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-subervie",
+      "toHex": 2011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-ic",
+      "toHex": 2210
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-lefol",
+      "toHex": 1014
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-hulot",
+      "toHex": 1808
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-vichery",
+      "toHex": 2111
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 713
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 1213
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 1212
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-gd-hvy"
+      ],
+      "bombardIds": [
+        "lg-fr-arty-iii",
+        "lg-fr-gd-arty"
+      ],
+      "defenderIds": [
+        "lg-pr-krafft"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-krafft",
+      "toHex": 912
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-gd-hvy",
+      "toHex": 913
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-arty-iv"
+      ],
+      "defenderIds": [
+        "lg-pr-hobe-1"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 2007
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-hulot"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-luck"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-gd-chas"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-jagow"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-i",
+      "toHex": 1011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 1908
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1808
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-brause",
+      "toHex": 1012
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1909
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2009
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-tippel",
+      "toHex": 812
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1607
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 1807
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jurgass-1",
+      "toHex": 911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-roder-1",
+      "toHex": 1112
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-henckel",
+        "lg-pr-langen",
+        "lg-pr-arty-ii"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-pecheux"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-henckel",
+      "toHex": 1508
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-langen",
+      "toHex": 1510
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1707
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1608
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-borcke",
+        "lg-pr-kampfen"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-hulot"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1809
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-krafft",
+        "lg-pr-brause"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-gd-hvy"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-tippel"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-gd-chas"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 812
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 917
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 813
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 1911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-chastel",
+      "toHex": 1709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-delort",
+      "toHex": 1913
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-hvy",
+      "toHex": 1012
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 913
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 921
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-soult-c",
+      "toHex": 2110
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-subervie",
+      "toHex": 2010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-ic",
+      "toHex": 2011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-lefol",
+      "toHex": 912
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 713
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 818
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-vichery",
+      "toHex": 1912
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 1211
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 1013
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-hulot",
+        "lg-fr-chastel"
+      ],
+      "bombardIds": [
+        "lg-fr-arty-iv",
+        "lg-fr-arty-ic"
+      ],
+      "defenderIds": [
+        "lg-pr-borcke"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-hulot",
+      "toHex": 1809
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-gd-arty"
+      ],
+      "defenderIds": [
+        "lg-pr-brause"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-gd-chas"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-tippel"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-lefol"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-krafft"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-pecheux"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-henckel",
+        "lg-pr-luck"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-henckel",
+      "toHex": 1507
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1606
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-pecheux",
+      "toHex": 1607
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-soult-c"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-stulp"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2110
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-gd-gren",
+        "lg-fr-gd-hvy"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-roder-1"
+      ]
+    },
+    {
+      "type": "CHOOSE_EXCHANGE_LOSSES",
+      "unitIds": [
+        "lg-fr-gd-hvy"
+      ]
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-i",
+      "toHex": 711
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 2009
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 1708
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jurgass-1",
+      "toHex": 1011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jagow",
+      "toHex": 911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1808
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-langen",
+      "toHex": 1608
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2111
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-henckel",
+        "lg-pr-langen",
+        "lg-pr-arty-ii",
+        "lg-pr-luck",
+        "lg-pr-hobe-1"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-pecheux"
+      ]
+    },
+    {
+      "type": "CHOOSE_EXCHANGE_LOSSES",
+      "unitIds": [
+        "lg-pr-langen"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1607
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-kampfen"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-chastel"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-chastel",
+      "toHex": 1609
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1709
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-borcke"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-hulot"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1908
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-pr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-fr-arty-ic"
+      ]
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-jagow",
+        "lg-pr-tippel",
+        "lg-pr-jurgass-1"
+      ],
+      "bombardIds": [
+        "lg-pr-arty-i"
+      ],
+      "defenderIds": [
+        "lg-fr-lefol"
+      ]
+    },
+    {
+      "type": "CHOOSE_EXCHANGE_LOSSES",
+      "unitIds": [
+        "lg-pr-tippel"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-pr-arty-i",
+      "toHex": 610
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-stulp"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-subervie"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2210
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 1120
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1212
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 612
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 2011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-delort",
+      "toHex": 1911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 813
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-subervie",
+      "toHex": 1811
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 812
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 814
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 914
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-vichery",
+      "toHex": 2010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 1113
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 714
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-gd-arty"
+      ],
+      "defenderIds": [
+        "lg-pr-jurgass-1"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": null
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-arty-iv"
+      ],
+      "defenderIds": [
+        "lg-pr-arty-iii"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 2110
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-pr-arty-i"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-pr-arty-i",
+      "toHex": 711
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-hulot",
+        "lg-fr-chastel"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-kampfen"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1809
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-i",
+      "toHex": 810
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 1909
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 1410
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jurgass-1",
+      "toHex": 811
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-jagow",
+      "toHex": 1011
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1711
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-brause",
+      "toHex": 911
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-henckel",
+      "toHex": 1209
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2111
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1310
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-borcke"
+      ],
+      "bombardIds": [
+        "lg-pr-arty-ii"
+      ],
+      "defenderIds": [
+        "lg-fr-subervie"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1811
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-pr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-fr-vichery"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": null
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-stulp"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-arty-iv"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 2012
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-jurgass-1"
+      ],
+      "bombardIds": [
+        "lg-pr-arty-i"
+      ],
+      "defenderIds": [
+        "lg-fr-girard"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-girard",
+      "toHex": 713
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 921
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1013
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 610
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": 1913
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 612
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 812
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 912
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 713
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 813
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 611
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-jeanin"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-jurgass-1"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 811
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-simmer"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-brause"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 812
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-gd-arty"
+      ],
+      "defenderIds": [
+        "lg-pr-jagow"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": null
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [],
+      "bombardIds": [
+        "lg-fr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-pr-arty-i"
+      ]
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": null
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-delort"
+      ],
+      "bombardIds": [
+        "lg-fr-arty-iv"
+      ],
+      "defenderIds": [
+        "lg-pr-borcke"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1911
+    },
+    {
+      "type": "BOMBARD_RETREAT",
+      "unitId": "lg-fr-arty-iv",
+      "toHex": null
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-vichery"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-stulp"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 2010
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1411
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 1809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-hobe-1",
+      "toHex": 1010
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1912
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-henckel",
+      "toHex": 910
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 1812
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1111
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-borcke",
+        "lg-pr-stulp"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-arty-iv"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 1913
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-arty-i",
+        "lg-pr-brause"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-jeanin"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 1120
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1212
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 808
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 608
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 810
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-chas",
+      "toHex": 811
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-gren",
+      "toHex": 913
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 708
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-simmer",
+        "lg-fr-jeanin"
+      ],
+      "bombardIds": [
+        "lg-fr-arty-iii"
+      ],
+      "defenderIds": [
+        "lg-pr-henckel"
+      ]
+    },
+    {
+      "type": "DECLINE_ADVANCE"
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1410
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 1709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1514
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1312
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 1515
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1112
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-kampfen"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-gd-arty"
+      ]
+    },
+    {
+      "type": "CHOOSE_RETREAT",
+      "unitId": "lg-fr-gd-arty",
+      "toHex": 1113
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1212
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 921
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 907
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 807
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 1006
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 1007
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 806
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 805
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-fr-gd-arty"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-pr-kampfen"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1113
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 1809
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1311
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 1114
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 1013
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 1113
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-vi",
+      "toHex": 1120
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-arty-iii",
+      "toHex": 1106
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-girard",
+      "toHex": 1206
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-jeanin",
+      "toHex": 1107
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-simmer",
+      "toHex": 1006
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-wathier",
+      "toHex": 1005
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-fr-gd-yng",
+      "toHex": 1105
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "END_COMBAT"
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-iii",
+      "toHex": 1709
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-arty-ii",
+      "toHex": 1111
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 813
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-kampfen",
+      "toHex": 914
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-stulp",
+      "toHex": 1013
+    },
+    {
+      "type": "MOVE_UNIT",
+      "unitId": "lg-pr-luck",
+      "toHex": 1012
+    },
+    {
+      "type": "END_MOVEMENT"
+    },
+    {
+      "type": "DECLARE_ATTACK",
+      "attackerIds": [
+        "lg-pr-borcke",
+        "lg-pr-kampfen",
+        "lg-pr-luck"
+      ],
+      "bombardIds": [],
+      "defenderIds": [
+        "lg-fr-gd-gren"
+      ]
+    },
+    {
+      "type": "ADVANCE_AFTER_COMBAT",
+      "unitId": "lg-pr-borcke",
+      "toHex": 913
+    },
+    {
+      "type": "END_COMBAT"
+    }
+  ],
+  "finalState": {
+    "scenarioId": "ligny",
+    "rulesPackVersion": "ligny-v1.0",
+    "rulesHash": "e715460779692fb15f912806f00fc87be9ce3185137f866b142aa7fc17e67013",
+    "turn": 10,
+    "phase": "game_over",
+    "rngState": 561128812,
+    "units": [
+      {
+        "id": "lg-fr-lefol",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-habert",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-berthezene",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-girard",
+        "hex": 1206,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1206,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-domon",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-arty-iii",
+        "hex": 1106,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1106,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-pecheux",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-vichery",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-hulot",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-maurin",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-arty-iv",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-gd-gren",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 913,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-gd-chas",
+        "hex": 811,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 811,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-gd-yng",
+        "hex": 1105,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1105,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-gd-hvy",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-gd-lt",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-gd-arty",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-simmer",
+        "hex": 1006,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1006,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-jeanin",
+        "hex": 1107,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1107,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-arty-vi",
+        "hex": 1120,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1120,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-soult-c",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-subervie",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-arty-ic",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-strolz",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-chastel",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-wathier",
+        "hex": 1005,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1005,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-fr-delort",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-steinmetz",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-pirch2",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-jagow",
+        "hex": 1011,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1011,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-henckel",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-arty-i",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-roder-1",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-roder-2",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-tippel",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-krafft",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-brause",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-langen",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-arty-ii",
+        "hex": 1111,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 2,
+        "hasMoved": true,
+        "phaseStartHex": 1311,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-jurgass-1",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-jurgass-2",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-borcke",
+        "hex": 913,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 4,
+        "hasMoved": true,
+        "phaseStartHex": 1114,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": true
+      },
+      {
+        "id": "lg-pr-kampfen",
+        "hex": 914,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 1,
+        "hasMoved": true,
+        "phaseStartHex": 1013,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": true
+      },
+      {
+        "id": "lg-pr-luck",
+        "hex": 1012,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 1,
+        "hasMoved": true,
+        "phaseStartHex": 1112,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": true
+      },
+      {
+        "id": "lg-pr-stulp",
+        "hex": 1013,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 1,
+        "hasMoved": true,
+        "phaseStartHex": 1113,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-arty-iii",
+        "hex": 1709,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 1,
+        "hasMoved": true,
+        "phaseStartHex": 1809,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-hobe-1",
+        "hex": 1010,
+        "offMap": false,
+        "eliminated": false,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": 1010,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      },
+      {
+        "id": "lg-pr-hobe-2",
+        "hex": null,
+        "offMap": false,
+        "eliminated": true,
+        "mpSpent": 0,
+        "hasMoved": false,
+        "phaseStartHex": null,
+        "phaseStartMpSpent": 0,
+        "hasAttacked": false
+      }
+    ],
+    "parents": {
+      "lg_fr_iii": {
+        "id": "lg_fr_iii",
+        "strain": 23,
+        "eliminatedCs": 17,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": false
+      },
+      "lg_fr_iv": {
+        "id": "lg_fr_iv",
+        "strain": 22,
+        "eliminatedCs": 17,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": true
+      },
+      "lg_fr_guard": {
+        "id": "lg_fr_guard",
+        "strain": 22,
+        "eliminatedCs": 15,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": false
+      },
+      "lg_fr_vi": {
+        "id": "lg_fr_vi",
+        "strain": 1,
+        "eliminatedCs": 0,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": false,
+        "shattered": false
+      },
+      "lg_fr_pajol": {
+        "id": "lg_fr_pajol",
+        "strain": 5,
+        "eliminatedCs": 5,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": true
+      },
+      "lg_fr_exelmans": {
+        "id": "lg_fr_exelmans",
+        "strain": 7,
+        "eliminatedCs": 6,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": true
+      },
+      "lg_fr_milhaud": {
+        "id": "lg_fr_milhaud",
+        "strain": 6,
+        "eliminatedCs": 3,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": false
+      },
+      "lg_pr_i": {
+        "id": "lg_pr_i",
+        "strain": 25,
+        "eliminatedCs": 19,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": true
+      },
+      "lg_pr_roder": {
+        "id": "lg_pr_roder",
+        "strain": 5,
+        "eliminatedCs": 5,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": true
+      },
+      "lg_pr_ii": {
+        "id": "lg_pr_ii",
+        "strain": 30,
+        "eliminatedCs": 20,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": true
+      },
+      "lg_pr_jurgass": {
+        "id": "lg_pr_jurgass",
+        "strain": 7,
+        "eliminatedCs": 5,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": true
+      },
+      "lg_pr_iii": {
+        "id": "lg_pr_iii",
+        "strain": 6,
+        "eliminatedCs": 0,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": false,
+        "shattered": false
+      },
+      "lg_pr_hobe": {
+        "id": "lg_pr_hobe",
+        "strain": 6,
+        "eliminatedCs": 2,
+        "maneuverTouched": true,
+        "isolated": false,
+        "demoralized": true,
+        "shattered": false
+      }
+    },
+    "objectiveControl": {
+      "811": "french",
+      "913": "allied",
+      "921": "french",
+      "1106": "allied",
+      "1120": "french",
+      "1206": "allied",
+      "1709": "allied",
+      "1809": "allied",
+      "2003": "allied"
+    },
+    "alliedParentIsolations": 0,
+    "combatMandatory": null,
+    "pendingCombat": null,
+    "attackedDefenderIds": [
+      "lg-fr-gd-gren"
+    ],
+    "outcome": "draw",
+    "winner": "draw",
+    "options": {
+      "seed": 810639,
+      "recordEvents": true,
+      "morningFogHold": true
+    },
+    "events": [
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-berthezene",
+          "fromHex": 815,
+          "toHex": 914,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-habert",
+          "fromHex": 1015,
+          "toHex": 813,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-lefol",
+          "fromHex": 915,
+          "toHex": 714,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1612,
+          "toHex": 1811,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1417,
+          "toHex": 1415,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 613,
+          "toHex": 713,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-hulot",
+          "fromHex": 1912,
+          "toHex": 2010,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-vichery",
+          "fromHex": 1712,
+          "toHex": 1911,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 916,
+          "toHex": 1013,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 1713,
+          "toHex": 1912,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-ic",
+          "fromHex": 2617,
+          "toHex": 2515,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-chastel",
+          "fromHex": 2315,
+          "toHex": 2013,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-delort",
+          "fromHex": 1615,
+          "toHex": 1712,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-strolz",
+          "fromHex": 2215,
+          "toHex": 1914,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 1515,
+          "toHex": 1014,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-domon",
+          "fromHex": 513,
+          "toHex": 612,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-soult-c",
+          "fromHex": 2517,
+          "toHex": 2015,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-subervie",
+          "fromHex": 2717,
+          "toHex": 2214,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-maurin",
+          "fromHex": 2012,
+          "toHex": 2011,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 1318,
+          "toHex": 1115,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 1218,
+          "toHex": 1214,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 1118,
+          "toHex": 1114,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-hvy",
+          "fromHex": 1219,
+          "toHex": 916,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-lt",
+          "fromHex": 1319,
+          "toHex": 1015,
+          "cost": 6
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-habert",
+            "lg-fr-berthezene"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-pirch2"
+          ],
+          "column": "1-1",
+          "die": 4,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-pirch2",
+          "fromHex": 913,
+          "toHex": 912
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-habert",
+          "fromHex": 813,
+          "toHex": 913
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jagow",
+          "fromHex": 1709,
+          "toHex": 1410,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-henckel",
+          "fromHex": 1809,
+          "toHex": 1709,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-i",
+          "fromHex": 1307,
+          "toHex": 1209,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1606,
+          "toHex": 1609,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 2708,
+          "toHex": 2409,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 2110,
+          "toHex": 1809,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-brause",
+          "fromHex": 1506,
+          "toHex": 1208,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 2610,
+          "toHex": 2209,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-krafft",
+          "fromHex": 1206,
+          "toHex": 1210,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-langen",
+          "fromHex": 1706,
+          "toHex": 1509,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2909,
+          "toHex": 2510,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-tippel",
+          "fromHex": 1106,
+          "toHex": 1110,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 2003,
+          "toHex": 1706,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 2811,
+          "toHex": 2309,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jurgass-1",
+          "fromHex": 608,
+          "toHex": 911,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-roder-1",
+          "fromHex": 1408,
+          "toHex": 1111,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-2",
+          "fromHex": 3112,
+          "toHex": 2613,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jurgass-2",
+          "fromHex": 807,
+          "toHex": 611,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-roder-2",
+          "fromHex": 1508,
+          "toHex": 1311,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-jurgass-2"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-domon"
+          ],
+          "column": "1-1",
+          "die": 3,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-domon",
+          "fromHex": 612,
+          "toHex": 613
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-jurgass-2",
+          "fromHex": 611,
+          "toHex": 612
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-pirch2"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-habert"
+          ],
+          "column": "1-2",
+          "die": 6,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 1,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1415,
+          "toHex": 1313,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 1013,
+          "toHex": 813,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 1912,
+          "toHex": 1910,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-ic",
+          "fromHex": 2515,
+          "toHex": 2412,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-berthezene",
+          "fromHex": 914,
+          "toHex": 1112,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-habert",
+          "fromHex": 913,
+          "toHex": 1011,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-lefol",
+          "fromHex": 714,
+          "toHex": 913,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1811,
+          "toHex": 1810,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-hulot",
+          "fromHex": 2010,
+          "toHex": 1811,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-vichery",
+          "fromHex": 1911,
+          "toHex": 2010,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-chastel",
+          "fromHex": 2013,
+          "toHex": 1911,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-delort",
+          "fromHex": 1712,
+          "toHex": 1912,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-strolz",
+          "fromHex": 1914,
+          "toHex": 1812,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 1014,
+          "toHex": 1012,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-soult-c",
+          "fromHex": 2015,
+          "toHex": 1913,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-subervie",
+          "fromHex": 2214,
+          "toHex": 2012,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 1115,
+          "toHex": 912,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 1214,
+          "toHex": 1113,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 1114,
+          "toHex": 1013,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-hvy",
+          "fromHex": 916,
+          "toHex": 812,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-lt",
+          "fromHex": 1015,
+          "toHex": 714,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-gd-chas",
+            "lg-fr-gd-hvy"
+          ],
+          "bombardIds": [
+            "lg-fr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-pr-steinmetz"
+          ],
+          "column": "1-1",
+          "die": 1,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 912,
+          "toHex": 811
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-habert"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-jurgass-1"
+          ],
+          "column": "1-1",
+          "die": 4,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-jurgass-1",
+          "fromHex": 911,
+          "toHex": 910
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-habert",
+          "fromHex": 1011,
+          "toHex": 911
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-girard",
+            "lg-fr-domon"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-jurgass-2"
+          ],
+          "column": "3-1",
+          "die": 5,
+          "result": "Ee"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "EXCHANGE_LOSSES",
+        "detail": {
+          "unitIds": [
+            "lg-fr-domon"
+          ],
+          "lostCs": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-gd-arty"
+          ],
+          "defenderIds": [
+            "lg-pr-roder-2"
+          ],
+          "column": "2-1",
+          "die": 1,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-arty-ic"
+          ],
+          "defenderIds": [
+            "lg-pr-hobe-2"
+          ],
+          "column": "1-2",
+          "die": 4,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "BOMBARD_RETREAT",
+        "detail": {
+          "unitId": "lg-fr-arty-ic",
+          "toHex": 2313
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-pecheux"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-borcke"
+          ],
+          "column": "1-2",
+          "die": 3,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1810,
+          "toHex": 1711
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-arty-iv"
+          ],
+          "defenderIds": [
+            "lg-pr-henckel"
+          ],
+          "column": "1-3",
+          "die": 6,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-berthezene"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-roder-1"
+          ],
+          "column": "1-2",
+          "die": 4,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1809,
+          "toHex": 1510,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-henckel",
+          "fromHex": 1709,
+          "toHex": 1310,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-i",
+          "fromHex": 1209,
+          "toHex": 1009,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1609,
+          "toHex": 1709,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 2409,
+          "toHex": 2110,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 2309,
+          "toHex": 1809,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-roder-1",
+          "fromHex": 1111,
+          "toHex": 1010,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-2",
+          "fromHex": 2613,
+          "toHex": 2314,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jagow",
+          "fromHex": 1410,
+          "toHex": 1111,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-brause",
+          "fromHex": 1208,
+          "toHex": 1011,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 2209,
+          "toHex": 1808,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-krafft",
+          "fromHex": 1210,
+          "toHex": 1112,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-langen",
+          "fromHex": 1509,
+          "toHex": 1311,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2510,
+          "toHex": 2109,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-tippel",
+          "fromHex": 1110,
+          "toHex": 809,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1706,
+          "toHex": 1408,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-krafft"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-berthezene"
+          ],
+          "column": "1-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-krafft",
+          "fromHex": 1112,
+          "toHex": 1211
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-berthezene",
+          "fromHex": 1012,
+          "toHex": 1112
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-pr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-fr-maurin"
+          ],
+          "column": "3-1",
+          "die": 2,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-pr-arty-ii"
+          ],
+          "defenderIds": [
+            "lg-fr-arty-iv"
+          ],
+          "column": "1-1",
+          "die": 3,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-hobe-2"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-arty-ic"
+          ],
+          "column": "2-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-hobe-2",
+          "fromHex": 2314,
+          "toHex": 2214
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-roder-1",
+            "lg-pr-jurgass-1"
+          ],
+          "bombardIds": [
+            "lg-pr-arty-i"
+          ],
+          "defenderIds": [
+            "lg-fr-habert"
+          ],
+          "column": "1-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-brause"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-wathier"
+          ],
+          "column": "1-1",
+          "die": 3,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-brause",
+          "fromHex": 1011,
+          "toHex": 912
+        }
+      },
+      {
+        "turn": 2,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-lefol",
+          "fromHex": 914,
+          "toHex": 1312,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1711,
+          "toHex": 1810,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1313,
+          "toHex": 1411,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 713,
+          "toHex": 710,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-hulot",
+          "fromHex": 1811,
+          "toHex": 1910,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-vichery",
+          "fromHex": 2011,
+          "toHex": 2213,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 813,
+          "toHex": 914,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 2010,
+          "toHex": 2011,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-ic",
+          "fromHex": 2313,
+          "toHex": 2211,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-chastel",
+          "fromHex": 1911,
+          "toHex": 2114,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-delort",
+          "fromHex": 1912,
+          "toHex": 2115,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-strolz",
+          "fromHex": 1812,
+          "toHex": 2010,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-soult-c",
+          "fromHex": 1913,
+          "toHex": 2215,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-subervie",
+          "fromHex": 2012,
+          "toHex": 2314,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 711,
+          "toHex": 709,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 1113,
+          "toHex": 1512,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 1013,
+          "toHex": 1412,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-lt",
+          "fromHex": 714,
+          "toHex": 810,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-pecheux"
+          ],
+          "bombardIds": [
+            "lg-fr-arty-iv"
+          ],
+          "defenderIds": [
+            "lg-pr-hobe-1"
+          ],
+          "column": "1-1",
+          "die": 4,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 1809,
+          "toHex": 1909
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1810,
+          "toHex": 1809
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-vichery",
+            "lg-fr-soult-c",
+            "lg-fr-subervie",
+            "lg-fr-chastel",
+            "lg-fr-delort"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-hobe-2"
+          ],
+          "column": "6-1",
+          "die": 6,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-soult-c",
+          "fromHex": 2215,
+          "toHex": 2214
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-habert",
+            "lg-fr-gd-hvy",
+            "lg-fr-wathier"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-brause"
+          ],
+          "column": "2-1",
+          "die": 5,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-habert",
+          "fromHex": 811,
+          "toHex": 711
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-gd-hvy",
+          "fromHex": 812,
+          "toHex": 813
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 913,
+          "toHex": 914
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-brause",
+          "fromHex": 912,
+          "toHex": 811
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-girard",
+            "lg-fr-gd-chas"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-tippel"
+          ],
+          "column": "2-1",
+          "die": 5,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 710,
+          "toHex": 610
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 709,
+          "toHex": 609
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-gd-arty"
+          ],
+          "defenderIds": [
+            "lg-pr-henckel"
+          ],
+          "column": "1-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-lefol"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-krafft"
+          ],
+          "column": "1-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-krafft",
+          "fromHex": 1211,
+          "toHex": 1210
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-gd-lt"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-jurgass-1"
+          ],
+          "column": "1-1",
+          "die": 4,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-jurgass-1",
+          "fromHex": 910,
+          "toHex": 909
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-gd-lt",
+          "fromHex": 810,
+          "toHex": 910
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-arty-ic"
+          ],
+          "defenderIds": [
+            "lg-pr-arty-iii"
+          ],
+          "column": "1-5",
+          "die": 3,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "BOMBARD_RETREAT",
+        "detail": {
+          "unitId": "lg-fr-arty-ic",
+          "toHex": 2312
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-berthezene"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-jagow"
+          ],
+          "column": "1-2",
+          "die": 5,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 2110,
+          "toHex": 2009,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jagow",
+          "fromHex": 1111,
+          "toHex": 812,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1510,
+          "toHex": 1708,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-henckel",
+          "fromHex": 1310,
+          "toHex": 1608,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-krafft",
+          "fromHex": 1210,
+          "toHex": 913,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-langen",
+          "fromHex": 1311,
+          "toHex": 1609,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2109,
+          "toHex": 2008,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1408,
+          "toHex": 1807,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-arty-ii",
+            "lg-pr-kampfen",
+            "lg-pr-hobe-1"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-pecheux"
+          ],
+          "column": "1-1",
+          "die": 5,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1808,
+          "toHex": 1908
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 1909,
+          "toHex": 1908
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1809,
+          "toHex": 1709
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-arty-i",
+            "lg-pr-roder-1",
+            "lg-pr-tippel",
+            "lg-pr-jurgass-1"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-gd-lt"
+          ],
+          "column": "6-1",
+          "die": 5,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-pr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-fr-strolz"
+          ],
+          "column": "1-1",
+          "die": 1,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-brause"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-habert"
+          ],
+          "column": "2-1",
+          "die": 1,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-krafft"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-wathier"
+          ],
+          "column": "1-1",
+          "die": 4,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 914,
+          "toHex": 1014
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-jagow"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-gd-hvy"
+          ],
+          "column": "1-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-gd-hvy",
+          "fromHex": 813,
+          "toHex": 714
+        }
+      },
+      {
+        "turn": 3,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "ENTER_REINFORCEMENT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "entryHex": 924
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 924,
+          "toHex": 921,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "ENTER_REINFORCEMENT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "entryHex": 924
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 924,
+          "toHex": 922,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "ENTER_REINFORCEMENT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "entryHex": 924
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "fromHex": 924,
+          "toHex": 923,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1411,
+          "toHex": 1113,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 814,
+          "toHex": 1013,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 2011,
+          "toHex": 1809,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-chastel",
+          "fromHex": 2114,
+          "toHex": 2010,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-delort",
+          "fromHex": 2115,
+          "toHex": 1616,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-hvy",
+          "fromHex": 714,
+          "toHex": 914,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 1014,
+          "toHex": 1114,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-soult-c",
+          "fromHex": 2214,
+          "toHex": 2211,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-subervie",
+          "fromHex": 2314,
+          "toHex": 2011,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-ic",
+          "fromHex": 2312,
+          "toHex": 2210,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-lefol",
+          "fromHex": 1312,
+          "toHex": 1014,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-hulot",
+          "fromHex": 1910,
+          "toHex": 1808,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-vichery",
+          "fromHex": 2213,
+          "toHex": 2111,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 609,
+          "toHex": 713,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 1512,
+          "toHex": 1213,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 1412,
+          "toHex": 1212,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-gd-hvy"
+          ],
+          "bombardIds": [
+            "lg-fr-arty-iii",
+            "lg-fr-gd-arty"
+          ],
+          "defenderIds": [
+            "lg-pr-krafft"
+          ],
+          "column": "1-1",
+          "die": 3,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-krafft",
+          "fromHex": 913,
+          "toHex": 912
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-gd-hvy",
+          "fromHex": 914,
+          "toHex": 913
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-arty-iv"
+          ],
+          "defenderIds": [
+            "lg-pr-hobe-1"
+          ],
+          "column": "2-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 1908,
+          "toHex": 2007
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-hulot"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-luck"
+          ],
+          "column": "1-1",
+          "die": 5,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-gd-chas"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-jagow"
+          ],
+          "column": "2-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-i",
+          "fromHex": 1009,
+          "toHex": 1011,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 2009,
+          "toHex": 1908,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1607,
+          "toHex": 1808,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-brause",
+          "fromHex": 810,
+          "toHex": 1012,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1907,
+          "toHex": 1909,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2008,
+          "toHex": 2009,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-tippel",
+          "fromHex": 809,
+          "toHex": 812,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1807,
+          "toHex": 1607,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 2007,
+          "toHex": 1807,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jurgass-1",
+          "fromHex": 909,
+          "toHex": 911,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-roder-1",
+          "fromHex": 1010,
+          "toHex": 1112,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-henckel",
+            "lg-pr-langen",
+            "lg-pr-arty-ii"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-pecheux"
+          ],
+          "column": "1-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-henckel",
+          "fromHex": 1608,
+          "toHex": 1508
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-langen",
+          "fromHex": 1609,
+          "toHex": 1510
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1708,
+          "toHex": 1707
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1709,
+          "toHex": 1608
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-borcke",
+            "lg-pr-kampfen"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-hulot"
+          ],
+          "column": "1-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1808,
+          "toHex": 1809
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-krafft",
+            "lg-pr-brause"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-gd-hvy"
+          ],
+          "column": "1-1",
+          "die": 5,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-tippel"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-gd-chas"
+          ],
+          "column": "1-2",
+          "die": 3,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 713,
+          "toHex": 812
+        }
+      },
+      {
+        "turn": 4,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 921,
+          "toHex": 917,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 1013,
+          "toHex": 813,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 1711,
+          "toHex": 1911,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-chastel",
+          "fromHex": 2010,
+          "toHex": 1709,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-delort",
+          "fromHex": 1616,
+          "toHex": 1913,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-hvy",
+          "fromHex": 913,
+          "toHex": 1012,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 1114,
+          "toHex": 913,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "fromHex": 923,
+          "toHex": 921,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-soult-c",
+          "fromHex": 2211,
+          "toHex": 2110,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-subervie",
+          "fromHex": 2011,
+          "toHex": 2010,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-ic",
+          "fromHex": 2210,
+          "toHex": 2011,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-lefol",
+          "fromHex": 1014,
+          "toHex": 912,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 610,
+          "toHex": 713,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 922,
+          "toHex": 818,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-vichery",
+          "fromHex": 2111,
+          "toHex": 1912,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 1213,
+          "toHex": 1211,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 1212,
+          "toHex": 1013,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-hulot",
+            "lg-fr-chastel"
+          ],
+          "bombardIds": [
+            "lg-fr-arty-iv",
+            "lg-fr-arty-ic"
+          ],
+          "defenderIds": [
+            "lg-pr-borcke"
+          ],
+          "column": "1-1",
+          "die": 4,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-hulot",
+          "fromHex": 1810,
+          "toHex": 1809
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-gd-arty"
+          ],
+          "defenderIds": [
+            "lg-pr-brause"
+          ],
+          "column": "1-2",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-gd-chas"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-tippel"
+          ],
+          "column": "1-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-lefol"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-krafft"
+          ],
+          "column": "1-1",
+          "die": 1,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-pecheux"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-henckel",
+            "lg-pr-luck"
+          ],
+          "column": "1-2",
+          "die": 1,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-henckel",
+          "fromHex": 1508,
+          "toHex": 1507
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1607,
+          "toHex": 1606
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-pecheux",
+          "fromHex": 1608,
+          "toHex": 1607
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-soult-c"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-stulp"
+          ],
+          "column": "1-3",
+          "die": 4,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2009,
+          "toHex": 2110
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-gd-gren",
+            "lg-fr-gd-hvy"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-roder-1"
+          ],
+          "column": "3-1",
+          "die": 6,
+          "result": "Ee"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "EXCHANGE_LOSSES",
+        "detail": {
+          "unitIds": [
+            "lg-fr-gd-hvy"
+          ],
+          "lostCs": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-i",
+          "fromHex": 910,
+          "toHex": 711,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 1908,
+          "toHex": 2009,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 1807,
+          "toHex": 1708,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jurgass-1",
+          "fromHex": 809,
+          "toHex": 1011,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jagow",
+          "fromHex": 810,
+          "toHex": 911,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 2008,
+          "toHex": 1808,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-langen",
+          "fromHex": 1510,
+          "toHex": 1608,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2110,
+          "toHex": 2111,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-henckel",
+            "lg-pr-langen",
+            "lg-pr-arty-ii",
+            "lg-pr-luck",
+            "lg-pr-hobe-1"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-pecheux"
+          ],
+          "column": "3-1",
+          "die": 5,
+          "result": "Ee"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "EXCHANGE_LOSSES",
+        "detail": {
+          "unitIds": [
+            "lg-pr-langen"
+          ],
+          "lostCs": 5
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1606,
+          "toHex": 1607
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-kampfen"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-chastel"
+          ],
+          "column": "1-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-chastel",
+          "fromHex": 1709,
+          "toHex": 1609
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1808,
+          "toHex": 1709
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-borcke"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-hulot"
+          ],
+          "column": "1-1",
+          "die": 5,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1909,
+          "toHex": 1908
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-pr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-fr-arty-ic"
+          ],
+          "column": "3-1",
+          "die": 2,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-jagow",
+            "lg-pr-tippel",
+            "lg-pr-jurgass-1"
+          ],
+          "bombardIds": [
+            "lg-pr-arty-i"
+          ],
+          "defenderIds": [
+            "lg-fr-lefol"
+          ],
+          "column": "3-1",
+          "die": 5,
+          "result": "Ee"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "EXCHANGE_LOSSES",
+        "detail": {
+          "unitIds": [
+            "lg-pr-tippel"
+          ],
+          "lostCs": 5
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "BOMBARD_RETREAT",
+        "detail": {
+          "unitId": "lg-pr-arty-i",
+          "toHex": 610
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-stulp"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-subervie"
+          ],
+          "column": "2-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2111,
+          "toHex": 2210
+        }
+      },
+      {
+        "turn": 5,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "fromHex": 921,
+          "toHex": 1120,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1113,
+          "toHex": 1212,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 813,
+          "toHex": 612,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 1911,
+          "toHex": 2011,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-delort",
+          "fromHex": 1913,
+          "toHex": 1911,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 914,
+          "toHex": 813,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-subervie",
+          "fromHex": 2010,
+          "toHex": 1811,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 713,
+          "toHex": 812,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 818,
+          "toHex": 814,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 917,
+          "toHex": 914,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-vichery",
+          "fromHex": 1912,
+          "toHex": 2010,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 1211,
+          "toHex": 1113,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 1013,
+          "toHex": 714,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-gd-arty"
+          ],
+          "defenderIds": [
+            "lg-pr-jurgass-1"
+          ],
+          "column": "1-1",
+          "die": 5,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-arty-iv"
+          ],
+          "defenderIds": [
+            "lg-pr-arty-iii"
+          ],
+          "column": "1-2",
+          "die": 1,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 2009,
+          "toHex": 2110
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-pr-arty-i"
+          ],
+          "column": "1-3",
+          "die": 1,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-pr-arty-i",
+          "fromHex": 610,
+          "toHex": 711
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-hulot",
+            "lg-fr-chastel"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-kampfen"
+          ],
+          "column": "1-3",
+          "die": 4,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1709,
+          "toHex": 1809
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1809,
+          "toHex": 1709,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-i",
+          "fromHex": 711,
+          "toHex": 810,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1707,
+          "toHex": 1809,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 2110,
+          "toHex": 1909,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 1708,
+          "toHex": 1410,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jurgass-1",
+          "fromHex": 1011,
+          "toHex": 811,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-jagow",
+          "fromHex": 911,
+          "toHex": 1011,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1908,
+          "toHex": 1711,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-brause",
+          "fromHex": 1010,
+          "toHex": 911,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-henckel",
+          "fromHex": 1507,
+          "toHex": 1209,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2210,
+          "toHex": 2111,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1607,
+          "toHex": 1310,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-borcke"
+          ],
+          "bombardIds": [
+            "lg-pr-arty-ii"
+          ],
+          "defenderIds": [
+            "lg-fr-subervie"
+          ],
+          "column": "4-1",
+          "die": 2,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1711,
+          "toHex": 1811
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-pr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-fr-vichery"
+          ],
+          "column": "1-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-stulp"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-arty-iv"
+          ],
+          "column": "1-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 2011,
+          "toHex": 2012
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-jurgass-1"
+          ],
+          "bombardIds": [
+            "lg-pr-arty-i"
+          ],
+          "defenderIds": [
+            "lg-fr-girard"
+          ],
+          "column": "1-1",
+          "die": 3,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 812,
+          "toHex": 713
+        }
+      },
+      {
+        "turn": 6,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "fromHex": 1120,
+          "toHex": 921,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1212,
+          "toHex": 1013,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 612,
+          "toHex": 610,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iv",
+          "fromHex": 2012,
+          "toHex": 1913,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 713,
+          "toHex": 612,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 814,
+          "toHex": 812,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 914,
+          "toHex": 912,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 813,
+          "toHex": 713,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 1113,
+          "toHex": 813,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 714,
+          "toHex": 611,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-jeanin"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-jurgass-1"
+          ],
+          "column": "1-1",
+          "die": 1,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 812,
+          "toHex": 811
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-simmer"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-brause"
+          ],
+          "column": "1-1",
+          "die": 6,
+          "result": "Ar"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 912,
+          "toHex": 812
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-gd-arty"
+          ],
+          "defenderIds": [
+            "lg-pr-jagow"
+          ],
+          "column": "1-2",
+          "die": 5,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [],
+          "bombardIds": [
+            "lg-fr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-pr-arty-i"
+          ],
+          "column": "1-2",
+          "die": 5,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-delort"
+          ],
+          "bombardIds": [
+            "lg-fr-arty-iv"
+          ],
+          "defenderIds": [
+            "lg-pr-borcke"
+          ],
+          "column": "1-2",
+          "die": 6,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1811,
+          "toHex": 1911
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-vichery"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-stulp"
+          ],
+          "column": "1-3",
+          "die": 4,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2111,
+          "toHex": 2010
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1709,
+          "toHex": 1411,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1809,
+          "toHex": 1709,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 1909,
+          "toHex": 1809,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-hobe-1",
+          "fromHex": 1410,
+          "toHex": 1010,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1911,
+          "toHex": 1912,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-henckel",
+          "fromHex": 1209,
+          "toHex": 910,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 2010,
+          "toHex": 1812,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1310,
+          "toHex": 1111,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-borcke",
+            "lg-pr-stulp"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-arty-iv"
+          ],
+          "column": "4-1",
+          "die": 1,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 1812,
+          "toHex": 1913
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-arty-i",
+            "lg-pr-brause"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-jeanin"
+          ],
+          "column": "1-2",
+          "die": 5,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 7,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "fromHex": 921,
+          "toHex": 1120,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1013,
+          "toHex": 1212,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 610,
+          "toHex": 808,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 713,
+          "toHex": 709,
+          "cost": 5
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 612,
+          "toHex": 608,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 811,
+          "toHex": 809,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 812,
+          "toHex": 810,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-chas",
+          "fromHex": 913,
+          "toHex": 811,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-gren",
+          "fromHex": 813,
+          "toHex": 913,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 611,
+          "toHex": 708,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-simmer",
+            "lg-fr-jeanin"
+          ],
+          "bombardIds": [
+            "lg-fr-arty-iii"
+          ],
+          "defenderIds": [
+            "lg-pr-henckel"
+          ],
+          "column": "3-1",
+          "die": 2,
+          "result": "De"
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1709,
+          "toHex": 1410,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 1809,
+          "toHex": 1709,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1912,
+          "toHex": 1514,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1411,
+          "toHex": 1312,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 1913,
+          "toHex": 1515,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1111,
+          "toHex": 1112,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-kampfen"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-gd-arty"
+          ],
+          "column": "2-1",
+          "die": 4,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_combat",
+        "type": "RETREAT",
+        "detail": {
+          "unitId": "lg-fr-gd-arty",
+          "fromHex": 1212,
+          "toHex": 1113
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1312,
+          "toHex": 1212
+        }
+      },
+      {
+        "turn": 8,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "fromHex": 1120,
+          "toHex": 921,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 808,
+          "toHex": 907,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 608,
+          "toHex": 807,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 809,
+          "toHex": 1006,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 810,
+          "toHex": 1007,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 709,
+          "toHex": 806,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 708,
+          "toHex": 805,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-fr-gd-arty"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-pr-kampfen"
+          ],
+          "column": "1-3",
+          "die": 3,
+          "result": "Ae"
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1212,
+          "toHex": 1113
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 1709,
+          "toHex": 1809,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1410,
+          "toHex": 1311,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1514,
+          "toHex": 1114,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1113,
+          "toHex": 1013,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 1515,
+          "toHex": 1113,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 9,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-vi",
+          "fromHex": 921,
+          "toHex": 1120,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-arty-iii",
+          "fromHex": 907,
+          "toHex": 1106,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-girard",
+          "fromHex": 807,
+          "toHex": 1206,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-jeanin",
+          "fromHex": 1006,
+          "toHex": 1107,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-simmer",
+          "fromHex": 1007,
+          "toHex": 1006,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-wathier",
+          "fromHex": 806,
+          "toHex": 1005,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-fr-gd-yng",
+          "fromHex": 805,
+          "toHex": 1105,
+          "cost": 3
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "french_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "french"
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-iii",
+          "fromHex": 1809,
+          "toHex": 1709,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-arty-ii",
+          "fromHex": 1311,
+          "toHex": 1111,
+          "cost": 2
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 1114,
+          "toHex": 813,
+          "cost": 4
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-kampfen",
+          "fromHex": 1013,
+          "toHex": 914,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-stulp",
+          "fromHex": 1113,
+          "toHex": 1013,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_movement",
+        "type": "MOVE_UNIT",
+        "detail": {
+          "unitId": "lg-pr-luck",
+          "fromHex": 1112,
+          "toHex": 1012,
+          "cost": 1
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_combat",
+        "type": "END_MOVEMENT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_combat",
+        "type": "COMBAT",
+        "detail": {
+          "attackerIds": [
+            "lg-pr-borcke",
+            "lg-pr-kampfen",
+            "lg-pr-luck"
+          ],
+          "bombardIds": [],
+          "defenderIds": [
+            "lg-fr-gd-gren"
+          ],
+          "column": "2-1",
+          "die": 2,
+          "result": "Dr"
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_combat",
+        "type": "ADVANCE",
+        "detail": {
+          "unitId": "lg-pr-borcke",
+          "fromHex": 813,
+          "toHex": 913
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "allied_combat",
+        "type": "END_COMBAT",
+        "detail": {
+          "side": "allied"
+        }
+      },
+      {
+        "turn": 10,
+        "phase": "game_over",
+        "type": "GAME_OVER",
+        "detail": {
+          "frenchVp": 127,
+          "alliedVp": 129,
+          "netVp": -2,
+          "outcome": "draw",
+          "winner": "draw"
+        }
+      }
+    ]
+  }
+}
