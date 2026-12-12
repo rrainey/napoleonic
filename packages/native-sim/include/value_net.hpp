@@ -242,9 +242,14 @@ inline void extractValueNetFeatures(
   out[42] = static_cast<double>(alPratzenProx) / 50.0;
   out[43] = static_cast<double>(frElev) / 40.0;
   out[44] = static_cast<double>(alElev) / 40.0;
-  out[45] = static_cast<double>(sealedRows) / 8.0;
-  double trCap = static_cast<double>(trappedSouthCs) / 36.0;
-  out[46] = trCap < 1.0 ? trCap : 1.0;
+  if (sc.useGenericScoring && sc.numObjSlots >= 9) {
+    out[45] = (st.objControl[7] == SIDE_FRENCH) ? 1.0 : -1.0;
+    out[46] = (st.objControl[8] == SIDE_FRENCH) ? 1.0 : -1.0;
+  } else {
+    out[45] = static_cast<double>(sealedRows) / 8.0;
+    double trCap = static_cast<double>(trappedSouthCs) / 36.0;
+    out[46] = trCap < 1.0 ? trCap : 1.0;
+  }
   out[47] = static_cast<double>(frDefTer - alDefTer) / 30.0;
 }
 

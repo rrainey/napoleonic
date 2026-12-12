@@ -46,6 +46,7 @@ import type { SimPolicy } from "../types";
 import {
   VALUE_NET_V8,
   VALUE_NET_V9,
+  VALUE_NET_LIGNY_P2,
   evalValueNet,
   evalValueNetV2,
   extractValueNetFeatures,
@@ -723,7 +724,8 @@ export function evaluateBoardState(
   const valueNetV9W = w.valueNetV9Weight ?? 0;
   if (valueNetV9W > 0) {
     const feats3 = extractValueNetV2Features(state, index);
-    const nnVal3 = evalValueNetV2(feats3, VALUE_NET_V9);
+    const netV9 = index.pack.scenarioId === "ligny" ? VALUE_NET_LIGNY_P2 : VALUE_NET_V9;
+    const nnVal3 = evalValueNetV2(feats3, netV9);
     score += nnVal3 * sign * 22.0 * valueNetV9W;
   }
 

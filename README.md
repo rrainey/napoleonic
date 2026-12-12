@@ -7,7 +7,7 @@ This project extends the ruleset and RSI research methodology developed in earli
 ## Playable Scenarios
 
 - **The Battle of Austerlitz (`austerlitz-v1.4`, 2 December 1805):** `31 × 34` grid (`400 m/hex`), `63` units (`98` French CS vs. `110` Allied CS) across `16` Parent Formations, `10` hourly turns (`07:00–16:00`), Goldbach/Litava streams, Pratzen Heights elevation, full Print-and-Play kit, and Phase 09 neural + opponent-reply RSI champions.
-- **The Battle of Ligny (`ligny-v1.0`, 16 June 1815):** `34 × 24` grid (`300 m/hex`, Copernicus GLO-90 DEM relief), `48` units (`94` French CS vs. `86` Prussian CS, including Turn-4 Lobau VI Corps reinforcements) across `13` Parent Formations, `10` turns (`14:30–21:15`), Ligne Brook (`6` stone bridges & `2` fords), fortified brook villages, asymmetric Namur–Nivelles Plateau / Wavre LoC victory conditions, and Ligny Phase 01 RSI champions with curated replays.
+- **The Battle of Ligny (`ligny-v1.0`, 16 June 1815):** `34 × 24` grid (`300 m/hex`, Copernicus GLO-90 DEM relief), `48` units (`94` French CS vs. `86` Prussian CS, including Turn-4 Lobau VI Corps reinforcements) across `13` Parent Formations, `10` turns (`14:30–21:15`), Ligne Brook (`6` stone bridges & `2` fords), fortified brook villages, asymmetric Namur–Nivelles Plateau / Wavre LoC victory conditions, and Ligny Phase 02 neural + opponent-reply RSI champions with curated replays.
 
 ## Quickstart
 

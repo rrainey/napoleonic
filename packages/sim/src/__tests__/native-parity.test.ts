@@ -20,6 +20,7 @@ import {
   type ParallelGameJob,
 } from "../parallel/pool";
 import promoted from "../policies/promoted-champions.json";
+import promotedLigny from "../policies/promoted-ligny-champions.json";
 
 function assertMatchExact(actual: MatchResult, expected: MatchResult, label: string): void {
   expect(actual.seed, `${label} seed`).toBe(expected.seed);
@@ -367,6 +368,21 @@ describe("Native C++20 & CUDA Parity vs Canonical TypeScript Engine", () => {
             french: { kind: "expectimax", id: "exp-fr", name: "Exp FR", weights: DEFAULT_SEARCH_FRENCH_WEIGHTS },
             allied: { kind: "expectimax", id: "exp-al", name: "Exp AL", weights: DEFAULT_SEARCH_ALLIED_WEIGHTS },
           })),
+          ...seeds.slice(0, 3).map((seed): ParallelGameJob => ({
+            seed,
+            french: {
+              kind: "expectimax",
+              id: promotedLigny.french.id,
+              name: promotedLigny.french.id,
+              weights: promotedLigny.french.weights,
+            },
+            allied: {
+              kind: "expectimax",
+              id: promotedLigny.allied.id,
+              name: promotedLigny.allied.id,
+              weights: promotedLigny.allied.weights,
+            },
+          })),
         ];
 
         const nativeRes = await pool.runJobs(fastJobs);
@@ -404,6 +420,24 @@ describe("Native C++20 & CUDA Parity vs Canonical TypeScript Engine", () => {
               lignyIndex
             ),
             `Ligny expectimax-v5 seed=${seeds[i]}`
+          );
+          assertMatchExact(
+            nativeRes[3 * seeds.length + 3 + i]!,
+            playGame(
+              createExpectimaxPolicy(
+                promotedLigny.french.id,
+                promotedLigny.french.id,
+                promotedLigny.french.weights
+              ),
+              createExpectimaxPolicy(
+                promotedLigny.allied.id,
+                promotedLigny.allied.id,
+                promotedLigny.allied.weights
+              ),
+              seeds[i]!,
+              lignyIndex
+            ),
+            `Ligny Phase 02 Neural Champion seed=${seeds[i]}`
           );
         }
       } finally {

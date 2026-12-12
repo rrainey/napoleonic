@@ -1,0 +1,403 @@
+{
+  "phase": "ligny-phase-02-neural-rsi",
+  "scenarioId": "ligny",
+  "rulesPackVersion": "ligny-v1.0",
+  "rulesHash": "e715460779692fb15f912806f00fc87be9ce3185137f866b142aa7fc17e67013",
+  "valueNet": {
+    "file": "packages/sim/src/policies/value-net-ligny-p2.json",
+    "architecture": [
+      64,
+      128,
+      64,
+      1
+    ],
+    "params": 16641,
+    "games": 12000,
+    "samples": 468000,
+    "bestEpoch": 9,
+    "valMse": 0.327,
+    "valR2": 0.609,
+    "valAcc": 0.824
+  },
+  "completedAt": "2026-12-12T19:27:30.414Z",
+  "frenchChampion": {
+    "id": "lg-fr-p2a-g3-c15",
+    "side": "french",
+    "generation": 3,
+    "parentId": "lg-fr-p2a-g1-c2",
+    "rulesPackVersion": "ligny-v1.0",
+    "rulesHash": "e715460779692fb15f912806f00fc87be9ce3185137f866b142aa7fc17e67013",
+    "weights": {
+      "vpWeight": 1.9674,
+      "csBalanceWeight": 0.8273,
+      "strainWeight": 0.643,
+      "objectiveWeight": 0.5194,
+      "concentrationWeight": 2.5341,
+      "elevationWeight": 0.8844,
+      "terrainWeight": 0.7528,
+      "operationalThrustWeight": 0.4958,
+      "badOddsPenalty": 0.9693,
+      "optionalCombatThreshold": 0.1339,
+      "topKCombat": 8,
+      "cordonWeight": 0,
+      "bridgeDefenseWeight": 0,
+      "cohesionProtectWeight": 1.3459,
+      "threatAvoidWeight": 1.1826,
+      "retreatCutWeight": 0.5209,
+      "flankGuardWeight": 1.6611,
+      "combinedArmsGateWeight": 0.3835,
+      "moveEvalWeight": 0.45,
+      "jointPlanWeight": 0.9723,
+      "combatOrderWeight": 1,
+      "objGuardWeight": 1.3089,
+      "valueNetWeight": 0,
+      "valueNetV8Weight": 0,
+      "valueNetV9Weight": 1.5,
+      "unitRefineWeight": 0,
+      "counterReplyWeight": 1.2375,
+      "voluntaryOddsWeight": 0.3867,
+      "endgameTempoWeight": 0.8155,
+      "oppReplyWeight": 0.3178
+    },
+    "holdoutScore": 0.7662114763693464,
+    "holdoutWinRate": 0.6625,
+    "holdoutMeanSignedVp": 49.1
+  },
+  "alliedChampion": {
+    "id": "lg-pr-p2b-g7-c13",
+    "side": "allied",
+    "generation": 7,
+    "parentId": "lg-pr-p2b-g5-c4",
+    "rulesPackVersion": "ligny-v1.0",
+    "rulesHash": "e715460779692fb15f912806f00fc87be9ce3185137f866b142aa7fc17e67013",
+    "weights": {
+      "vpWeight": 1.7749,
+      "csBalanceWeight": 1.2532,
+      "strainWeight": 0.6573,
+      "objectiveWeight": 1.5857,
+      "concentrationWeight": 0.9717,
+      "elevationWeight": 0.6331,
+      "terrainWeight": 0.4189,
+      "operationalThrustWeight": 2.3298,
+      "badOddsPenalty": 1.6467,
+      "optionalCombatThreshold": 0.0443,
+      "topKCombat": 8,
+      "cordonWeight": 0,
+      "bridgeDefenseWeight": 0,
+      "cohesionProtectWeight": 1.127,
+      "threatAvoidWeight": 0.8298,
+      "retreatCutWeight": 2.4633,
+      "flankGuardWeight": 0.2,
+      "combinedArmsGateWeight": 0.236,
+      "moveEvalWeight": 0.355,
+      "jointPlanWeight": 1.15,
+      "combatOrderWeight": 1,
+      "objGuardWeight": 1.2447,
+      "valueNetWeight": 0,
+      "valueNetV8Weight": 0,
+      "valueNetV9Weight": 1.594,
+      "unitRefineWeight": 0,
+      "counterReplyWeight": 0.7473,
+      "voluntaryOddsWeight": 0.451,
+      "endgameTempoWeight": 0.7947,
+      "oppReplyWeight": 0.5536
+    },
+    "holdoutScore": 0.4943673553061503,
+    "holdoutWinRate": 0.475,
+    "holdoutMeanSignedVp": -11.81875
+  },
+  "stages": {
+    "stage2A_french": {
+      "id": "lg-fr-p2a-g3-c15",
+      "side": "french",
+      "generation": 3,
+      "parentId": "lg-fr-p2a-g1-c2",
+      "weights": {
+        "vpWeight": 1.9674,
+        "csBalanceWeight": 0.8273,
+        "strainWeight": 0.643,
+        "objectiveWeight": 0.5194,
+        "concentrationWeight": 2.5341,
+        "elevationWeight": 0.8844,
+        "terrainWeight": 0.7528,
+        "operationalThrustWeight": 0.4958,
+        "badOddsPenalty": 0.9693,
+        "optionalCombatThreshold": 0.1339,
+        "topKCombat": 8,
+        "cordonWeight": 0,
+        "bridgeDefenseWeight": 0,
+        "cohesionProtectWeight": 1.3459,
+        "threatAvoidWeight": 1.1826,
+        "retreatCutWeight": 0.5209,
+        "flankGuardWeight": 1.6611,
+        "combinedArmsGateWeight": 0.3835,
+        "moveEvalWeight": 0.45,
+        "jointPlanWeight": 0.9723,
+        "combatOrderWeight": 1,
+        "objGuardWeight": 1.3089,
+        "valueNetWeight": 0,
+        "valueNetV8Weight": 0,
+        "valueNetV9Weight": 1.5,
+        "unitRefineWeight": 0,
+        "counterReplyWeight": 1.2375,
+        "voluntaryOddsWeight": 0.3867,
+        "endgameTempoWeight": 0.8155,
+        "oppReplyWeight": 0.3178
+      },
+      "holdoutScore": 0.7662114763693464,
+      "holdoutWinRate": 0.6625,
+      "holdoutMeanSignedVp": 49.1,
+      "history": [
+        {
+          "gen": 1,
+          "promoted": true,
+          "id": "lg-fr-p2a-g1-c2",
+          "holdoutScore": 0.7627817265306465,
+          "holdoutWinRate": 0.65625,
+          "holdoutVp": 52.80625
+        },
+        {
+          "gen": 2,
+          "promoted": false,
+          "id": "lg-fr-p2a-g1-c2",
+          "holdoutScore": 0.7627817265306465,
+          "holdoutWinRate": 0.65625,
+          "holdoutVp": 52.80625
+        },
+        {
+          "gen": 3,
+          "promoted": true,
+          "id": "lg-fr-p2a-g3-c15",
+          "holdoutScore": 0.7662114763693464,
+          "holdoutWinRate": 0.6625,
+          "holdoutVp": 49.1
+        },
+        {
+          "gen": 4,
+          "promoted": false,
+          "id": "lg-fr-p2a-g3-c15",
+          "holdoutScore": 0.7662114763693464,
+          "holdoutWinRate": 0.6625,
+          "holdoutVp": 49.1
+        },
+        {
+          "gen": 5,
+          "promoted": false,
+          "id": "lg-fr-p2a-g3-c15",
+          "holdoutScore": 0.7662114763693464,
+          "holdoutWinRate": 0.6625,
+          "holdoutVp": 49.1
+        },
+        {
+          "gen": 6,
+          "promoted": false,
+          "id": "lg-fr-p2a-g3-c15",
+          "holdoutScore": 0.7662114763693464,
+          "holdoutWinRate": 0.6625,
+          "holdoutVp": 49.1
+        },
+        {
+          "gen": 7,
+          "promoted": false,
+          "id": "lg-fr-p2a-g3-c15",
+          "holdoutScore": 0.7662114763693464,
+          "holdoutWinRate": 0.6625,
+          "holdoutVp": 49.1
+        },
+        {
+          "gen": 8,
+          "promoted": false,
+          "id": "lg-fr-p2a-g3-c15",
+          "holdoutScore": 0.7662114763693464,
+          "holdoutWinRate": 0.6625,
+          "holdoutVp": 49.1
+        }
+      ]
+    },
+    "stage2B_prussian": {
+      "id": "lg-pr-p2b-g7-c13",
+      "side": "allied",
+      "generation": 7,
+      "parentId": "lg-pr-p2b-g5-c4",
+      "weights": {
+        "vpWeight": 1.7749,
+        "csBalanceWeight": 1.2532,
+        "strainWeight": 0.6573,
+        "objectiveWeight": 1.5857,
+        "concentrationWeight": 0.9717,
+        "elevationWeight": 0.6331,
+        "terrainWeight": 0.4189,
+        "operationalThrustWeight": 2.3298,
+        "badOddsPenalty": 1.6467,
+        "optionalCombatThreshold": 0.0443,
+        "topKCombat": 8,
+        "cordonWeight": 0,
+        "bridgeDefenseWeight": 0,
+        "cohesionProtectWeight": 1.127,
+        "threatAvoidWeight": 0.8298,
+        "retreatCutWeight": 2.4633,
+        "flankGuardWeight": 0.2,
+        "combinedArmsGateWeight": 0.236,
+        "moveEvalWeight": 0.355,
+        "jointPlanWeight": 1.15,
+        "combatOrderWeight": 1,
+        "objGuardWeight": 1.2447,
+        "valueNetWeight": 0,
+        "valueNetV8Weight": 0,
+        "valueNetV9Weight": 1.594,
+        "unitRefineWeight": 0,
+        "counterReplyWeight": 0.7473,
+        "voluntaryOddsWeight": 0.451,
+        "endgameTempoWeight": 0.7947,
+        "oppReplyWeight": 0.5536
+      },
+      "holdoutScore": 0.4943673553061503,
+      "holdoutWinRate": 0.475,
+      "holdoutMeanSignedVp": -11.81875,
+      "history": [
+        {
+          "gen": 1,
+          "promoted": true,
+          "id": "lg-pr-p2b-g1-c6",
+          "holdoutScore": 0.39185952221284237,
+          "holdoutWinRate": 0.41875,
+          "holdoutVp": -32.19375
+        },
+        {
+          "gen": 2,
+          "promoted": true,
+          "id": "lg-pr-p2b-g2-c3",
+          "holdoutScore": 0.41087445124186395,
+          "holdoutWinRate": 0.425,
+          "holdoutVp": -29.5125
+        },
+        {
+          "gen": 3,
+          "promoted": true,
+          "id": "lg-pr-p2b-g3-c5",
+          "holdoutScore": 0.4309165341173169,
+          "holdoutWinRate": 0.44375,
+          "holdoutVp": -25.35
+        },
+        {
+          "gen": 4,
+          "promoted": true,
+          "id": "lg-pr-p2b-g4-c9",
+          "holdoutScore": 0.4328093009668619,
+          "holdoutWinRate": 0.44375,
+          "holdoutVp": -21.38125
+        },
+        {
+          "gen": 5,
+          "promoted": true,
+          "id": "lg-pr-p2b-g5-c4",
+          "holdoutScore": 0.49202953590602566,
+          "holdoutWinRate": 0.48125,
+          "holdoutVp": -16.55
+        },
+        {
+          "gen": 6,
+          "promoted": false,
+          "id": "lg-pr-p2b-g5-c4",
+          "holdoutScore": 0.49202953590602566,
+          "holdoutWinRate": 0.48125,
+          "holdoutVp": -16.55
+        },
+        {
+          "gen": 7,
+          "promoted": true,
+          "id": "lg-pr-p2b-g7-c13",
+          "holdoutScore": 0.4943673553061503,
+          "holdoutWinRate": 0.475,
+          "holdoutVp": -11.81875
+        },
+        {
+          "gen": 8,
+          "promoted": false,
+          "id": "lg-pr-p2b-g7-c13",
+          "holdoutScore": 0.4943673553061503,
+          "holdoutWinRate": 0.475,
+          "holdoutVp": -11.81875
+        }
+      ]
+    }
+  },
+  "validation1600": {
+    "p1Mirror": {
+      "games": 1600,
+      "fr": 0.505625,
+      "dr": 0.026875,
+      "pr": 0.4675,
+      "meanNetVp": 14.8775
+    },
+    "p2FrVsP1Pr": {
+      "games": 1600,
+      "fr": 0.623125,
+      "dr": 0.034375,
+      "pr": 0.3425,
+      "meanNetVp": 46.82875,
+      "mcnemarB": 460,
+      "mcnemarC": 272,
+      "mcnemarP": 4.817864673984816e-12
+    },
+    "p1FrVsP2Pr": {
+      "games": 1600,
+      "fr": 0.43375,
+      "dr": 0.02875,
+      "pr": 0.5375,
+      "meanNetVp": 1.66375,
+      "mcnemarB": 414,
+      "mcnemarC": 302,
+      "mcnemarP": 0.00003351997174080823
+    },
+    "p2Mirror": {
+      "games": 1600,
+      "fr": 0.581875,
+      "dr": 0.03125,
+      "pr": 0.386875,
+      "meanNetVp": 31.92625
+    },
+    "p2FrVsBasePr": {
+      "games": 1600,
+      "fr": 0.59625,
+      "dr": 0.02625,
+      "pr": 0.3775,
+      "meanNetVp": 38.070625
+    },
+    "baseFrVsP2Pr": {
+      "games": 1600,
+      "fr": 0.335,
+      "dr": 0.03125,
+      "pr": 0.63375,
+      "meanNetVp": -30.61625
+    },
+    "p2FrVsTactical": {
+      "games": 400,
+      "fr": 0.845,
+      "dr": 0.025,
+      "pr": 0.13,
+      "meanNetVp": 104.305
+    },
+    "tacticalVsP2Pr": {
+      "games": 400,
+      "fr": 0.11,
+      "dr": 0.0125,
+      "pr": 0.8775,
+      "meanNetVp": -104.265
+    },
+    "p2FrVsGreedy": {
+      "games": 400,
+      "fr": 0.9875,
+      "dr": 0.01,
+      "pr": 0.0025,
+      "meanNetVp": 145.5025
+    },
+    "greedyVsP2Pr": {
+      "games": 400,
+      "fr": 0.025,
+      "dr": 0.0075,
+      "pr": 0.9675,
+      "meanNetVp": -111.675
+    }
+  }
+}

@@ -20,6 +20,7 @@ import type { GameState, HexId, ScenarioIndex } from "@napoleonic/engine";
 import valueNetJson from "./value-net-v7.json" with { type: "json" };
 import valueNetV8Json from "./value-net-v8.json" with { type: "json" };
 import valueNetV9Json from "./value-net-v9.json" with { type: "json" };
+import valueNetLignyP2Json from "./value-net-ligny-p2.json" with { type: "json" };
 
 export const VALUE_NET_IN = 48;
 export const VALUE_NET_H1 = 64;
@@ -49,6 +50,7 @@ export interface ValueNetArtifact {
 export const VALUE_NET_V7: ValueNetArtifact = valueNetJson as ValueNetArtifact;
 export const VALUE_NET_V8: ValueNetArtifact = valueNetV8Json as ValueNetArtifact;
 export const VALUE_NET_V9: ValueNetArtifact = valueNetV9Json as ValueNetArtifact;
+export const VALUE_NET_LIGNY_P2: ValueNetArtifact = valueNetLignyP2Json as ValueNetArtifact;
 
 const PRATZEN_AUGEZD_CORDON: readonly HexId[] = [
   1520, 1521, 1422, 1423, 1424, 1425, 1426, 1427,
@@ -79,17 +81,25 @@ export function extractValueNetFeatures(
   out[5] = vc.frenchVp / 80.0;
   out[6] = vc.alliedVp / 80.0;
 
-  const objHexes = [
-    obj.pratzenVillageHex,
-    obj.pratzenSummitHex,
-    obj.santonHex,
-    obj.schlapanitzHex,
-    obj.zuranHex,
-    obj.blasowitzHex,
-    obj.holubitzHex,
-  ];
-  for (let s = 0; s < 7; s++) {
-    out[7 + s] = state.objectiveControl[objHexes[s]!] === "french" ? 1.0 : -1.0;
+  if (index.pack.scoring) {
+    const ohexes = index.pack.scoring.objectiveHexes;
+    for (let s = 0; s < 7; s++) {
+      const hx = ohexes[s]?.hex;
+      out[7 + s] = hx !== undefined && state.objectiveControl[hx] === "french" ? 1.0 : -1.0;
+    }
+  } else {
+    const objHexes = [
+      obj.pratzenVillageHex,
+      obj.pratzenSummitHex,
+      obj.santonHex,
+      obj.schlapanitzHex,
+      obj.zuranHex,
+      obj.blasowitzHex,
+      obj.holubitzHex,
+    ];
+    for (let s = 0; s < 7; s++) {
+      out[7 + s] = state.objectiveControl[objHexes[s]!] === "french" ? 1.0 : -1.0;
+    }
   }
   out[14] = vc.brunnRoadCut ? 1.0 : 0.0;
   const isoNorm = (state.alliedParentIsolations ?? 0) / 6.0;
@@ -254,7 +264,7 @@ export function extractValueNetFeatures(
 
   // 5. Spatial & Operational Features (12)
   let sealedRows = 0;
-  if (trappedSouthCs > 0) {
+  if (!index.pack.scoring && trappedSouthCs > 0) {
     for (const ch of PRATZEN_AUGEZD_CORDON) {
       if (frHexes.has(ch) || (frZoc.has(ch) && !alRoadHexes.has(ch))) sealedRows++;
     }
@@ -269,9 +279,14 @@ export function extractValueNetFeatures(
   out[42] = alPratzenProx / 50.0;
   out[43] = frElev / 40.0;
   out[44] = alElev / 40.0;
-  out[45] = sealedRows / 8.0;
-  const trCap = trappedSouthCs / 36.0;
-  out[46] = trCap < 1.0 ? trCap : 1.0;
+  if (index.pack.scoring && index.pack.scoring.objectiveHexes.length >= 9) {
+    out[45] = state.objectiveControl[index.pack.scoring.objectiveHexes[7]!.hex] === "french" ? 1.0 : -1.0;
+    out[46] = state.objectiveControl[index.pack.scoring.objectiveHexes[8]!.hex] === "french" ? 1.0 : -1.0;
+  } else {
+    out[45] = sealedRows / 8.0;
+    const trCap = trappedSouthCs / 36.0;
+    out[46] = trCap < 1.0 ? trCap : 1.0;
+  }
   out[47] = (frDefTer - alDefTer) / 30.0;
 
   return out;
