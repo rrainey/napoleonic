@@ -24,7 +24,7 @@ export type Phase =
 export type HexId = number; // col * 100 + row (1-based)
 export type Direction = "N" | "NE" | "SE" | "S" | "SW" | "NW";
 export type EdgeSide = "north" | "south" | "east" | "west";
-export type ObjectiveTag = "pratzen" | "allied_obj" | "french_obj";
+export type ObjectiveTag = "pratzen" | "primary_obj" | "allied_obj" | "french_obj";
 export type ParentTier = "minor" | "major" | "guard";
 export type CombatResultCode = "Ae" | "Ar" | "Ee" | "Dr" | "De";
 
@@ -62,7 +62,7 @@ export interface HexDef {
 export interface StreamEdgeDef {
   from: HexId;
   to: HexId;
-  stream: "goldbach" | "litava";
+  stream: "goldbach" | "litava" | "ligne" | (string & {});
   crossing: "none" | "bridge" | "ford";
   crossingName?: string;
 }
@@ -123,6 +123,40 @@ export interface VictoryConfig {
   drawMinNetVp: number;
 }
 
+export interface ObjectiveHexDef {
+  hex: HexId;
+  label: string;
+  initialOwner: Side;
+  tag: ObjectiveTag;
+}
+
+export interface ObjectiveRuleDef {
+  id: string;
+  label: string;
+  hexes: HexId[];
+  /** "all" = every hex owned by side; "any" = >=1 hex owned by side; "partial" = >=1 but < all owned by side */
+  mode: "all" | "any" | "partial";
+  side: Side;
+  vp: number;
+  requireLiveUndemoralizedOccupant?: boolean;
+}
+
+export interface PenetrationZoneRuleDef {
+  label: string;
+  side: Side;
+  unitTypes: UnitType[];
+  hexes: HexId[];
+  capVp: number;
+}
+
+export interface ScenarioScoringConfig {
+  objectiveHexes: ObjectiveHexDef[];
+  objectiveRules: ObjectiveRuleDef[];
+  penetrationZone?: PenetrationZoneRuleDef;
+  decisiveGuardParentId?: string;
+  decisiveBlockerRuleId?: string;
+}
+
 export interface ScenarioPack {
   scenarioId: string;
   title: string;
@@ -133,8 +167,12 @@ export interface ScenarioPack {
   rows: number;
   turns: number;
   turnHours: string[];
+  frenchLabel?: string;
+  alliedLabel?: string;
   objectives: ObjectivesConfig;
   victoryConfig: VictoryConfig;
+  /** Optional generic scenario scoring schema (used by Ligny and future scenarios; Austerlitz v1.4 keeps legacy path). */
+  scoring?: ScenarioScoringConfig;
   parents: ParentDef[];
   units: UnitDef[];
   hexes: HexDef[];

@@ -6,6 +6,7 @@ import type {
   Elevation,
   HexDef,
   HexId,
+  ObjectiveHexDef,
   ParentDef,
   ScenarioPack,
   Side,
@@ -34,7 +35,9 @@ export interface ScenarioIndex {
   parentDefById: Map<string, ParentDef>;
   unitIdsByParent: Map<string, string[]>;
   westBankGoldbachSet: Set<HexId>;
+  penetrationHexSet: Set<HexId>;
   objectiveHexIds: Set<HexId>;
+  objectiveHexList: ObjectiveHexDef[];
   getStreamCrossing(a: HexId, b: HexId): "none" | "bridge" | "ford" | null;
   isImpassableStreamEdge(a: HexId, b: HexId): boolean;
   projectsZocAcrossEdge(a: HexId, b: HexId, unitType?: UnitType): boolean;
@@ -85,15 +88,21 @@ export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
   }
 
   const westBankGoldbachSet = new Set<HexId>(pack.objectives.goldbachWestBankHexes);
-  const objectiveHexIds = new Set<HexId>([
-    pack.objectives.pratzenVillageHex,
-    pack.objectives.pratzenSummitHex,
-    pack.objectives.santonHex,
-    pack.objectives.schlapanitzHex,
-    pack.objectives.zuranHex,
-    pack.objectives.blasowitzHex,
-    pack.objectives.holubitzHex,
-  ]);
+  const penetrationHexSet = new Set<HexId>(
+    pack.scoring?.penetrationZone?.hexes ?? pack.objectives.goldbachWestBankHexes
+  );
+  const objectiveHexList: ObjectiveHexDef[] = pack.scoring
+    ? pack.scoring.objectiveHexes
+    : [
+        { hex: pack.objectives.pratzenVillageHex, label: "Pratzen", initialOwner: "allied", tag: "pratzen" },
+        { hex: pack.objectives.pratzenSummitHex, label: "Pratzen Summit", initialOwner: "allied", tag: "pratzen" },
+        { hex: pack.objectives.santonHex, label: "Santon", initialOwner: "french", tag: "allied_obj" },
+        { hex: pack.objectives.schlapanitzHex, label: "Schlapanitz", initialOwner: "french", tag: "allied_obj" },
+        { hex: pack.objectives.zuranHex, label: "Zuran", initialOwner: "french", tag: "allied_obj" },
+        { hex: pack.objectives.blasowitzHex, label: "Blasowitz", initialOwner: "allied", tag: "french_obj" },
+        { hex: pack.objectives.holubitzHex, label: "Holubitz", initialOwner: "allied", tag: "french_obj" },
+      ];
+  const objectiveHexIds = new Set<HexId>(objectiveHexList.map((o) => o.hex));
 
   const getStreamCrossing = (
     a: HexId,
@@ -172,7 +181,9 @@ export function buildScenarioIndex(pack: ScenarioPack): ScenarioIndex {
     parentDefById,
     unitIdsByParent,
     westBankGoldbachSet,
+    penetrationHexSet,
     objectiveHexIds,
+    objectiveHexList,
     getStreamCrossing,
     isImpassableStreamEdge,
     projectsZocAcrossEdge,

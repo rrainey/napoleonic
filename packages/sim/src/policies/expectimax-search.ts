@@ -183,6 +183,9 @@ function computeCordonSignal(
   state: GameState,
   index: ScenarioIndex
 ): { sealedRows: number; trappedSouthCs: number; pressure: number } {
+  if (index.pack.scoring) {
+    return { sealedRows: 0, trappedSouthCs: 0, pressure: 0 };
+  }
   let trappedSouthCs = 0;
   const frHexes = new Set<HexId>();
   const alRoadHexes = new Set<HexId>();
@@ -360,8 +363,9 @@ export function evaluateBoardState(
   }
   score += (alStrainRatio - frStrainRatio) * sign * 0.25 * w.strainWeight;
 
-  // Positional shaping: Pratzen proximity, Crest control, Augezd pocket pressure, west-bank advance
+  // Positional shaping: scenario objectives, Crest control, operational thrust
   const obj = index.pack.objectives;
+  const scoring = index.pack.scoring;
   let posFr = 0;
   let posAl = 0;
   for (const u of state.units) {
@@ -370,6 +374,28 @@ export function evaluateBoardState(
     const hDef = index.hexById.get(u.hex)!;
     const elevVal = ELEVATION_RANK[hDef.elevation] * 0.35 * w.elevationWeight;
     const terVal = (isDefenseDoubledTerrain(hDef.terrain) ? 0.35 : 0) * w.terrainWeight;
+
+    if (scoring) {
+      // Generic multi-scenario objective proximity (Ligny, Salamanca, etc.)
+      let minObjD = 99;
+      for (const o of scoring.objectiveHexes) {
+        if (o.tag !== "primary_obj" && o.tag !== "pratzen") continue;
+        const d = hexDistance(u.hex, o.hex);
+        if (d < minObjD) minObjD = d;
+      }
+      if (def.side === "french") {
+        posFr += elevVal + terVal + Math.max(0, 12 - minObjD) * 0.08 * w.objectiveWeight;
+        if (def.type === "artillery" && hDef.elevation === "crest") {
+          posFr += 0.7 * w.elevationWeight;
+        }
+      } else {
+        posAl += elevVal + terVal + Math.max(0, 10 - minObjD) * 0.06 * w.objectiveWeight;
+        if (def.type === "artillery" && hDef.elevation === "crest") {
+          posAl += 0.7 * w.elevationWeight;
+        }
+      }
+      continue;
+    }
 
     if (def.side === "french") {
       const dPratzen = Math.min(
@@ -411,14 +437,14 @@ export function evaluateBoardState(
   }
   score += (posFr - posAl) * sign;
 
-  // Phase 02: Smooth Pratzen-Augezd LoC cordon signal (symmetric: FR seals, AL breaks/escapes)
-  if (cordonW > 0 && state.turn >= 3) {
+  // Phase 02: Smooth Pratzen-Augezd LoC cordon signal (Austerlitz only)
+  if (!scoring && cordonW > 0 && state.turn >= 3) {
     const cordon = computeCordonSignal(state, index);
     score += cordon.pressure * sign * cordonW;
   }
 
-  // Phase 02: Goldbach bridgehead defense vs west-bank penetration
-  if (bridgeW > 0 && state.turn <= 7) {
+  // Phase 02: Goldbach bridgehead defense vs west-bank penetration (Austerlitz only)
+  if (!scoring && bridgeW > 0 && state.turn <= 7) {
     let bridgeScore = 0;
     const frOcc = new Set<HexId>();
     const alInfHexes: HexId[] = [];
@@ -464,15 +490,20 @@ export function evaluateBoardState(
   // Phase 05: General unscreened VP objective guard, Guard shatter avoidance, and Southern Pocket closing
   const objGuardW = w.objGuardWeight ?? 0;
   if (objGuardW > 0) {
-    const objList: Array<{ hex: HexId; vp: number }> = [
-      { hex: obj.pratzenVillageHex, vp: 10 },
-      { hex: obj.pratzenSummitHex, vp: 10 },
-      { hex: obj.santonHex, vp: 6 },
-      { hex: obj.schlapanitzHex, vp: 6 },
-      { hex: obj.zuranHex, vp: 5 },
-      { hex: obj.blasowitzHex, vp: 3 },
-      { hex: obj.holubitzHex, vp: 3 },
-    ];
+    const objList: Array<{ hex: HexId; vp: number }> = scoring
+      ? scoring.objectiveHexes.map((o) => ({
+          hex: o.hex,
+          vp: o.tag === "primary_obj" || o.tag === "pratzen" ? 10 : 6,
+        }))
+      : [
+          { hex: obj.pratzenVillageHex, vp: 10 },
+          { hex: obj.pratzenSummitHex, vp: 10 },
+          { hex: obj.santonHex, vp: 6 },
+          { hex: obj.schlapanitzHex, vp: 6 },
+          { hex: obj.zuranHex, vp: 5 },
+          { hex: obj.blasowitzHex, vp: 3 },
+          { hex: obj.holubitzHex, vp: 3 },
+        ];
     const frOcc = new Set<HexId>();
     const alOcc = new Set<HexId>();
     const frManeuver: Array<{ hex: HexId; ma: number }> = [];
@@ -935,6 +966,45 @@ function sectorTarget(
   cordonSealedRows: number,
   trappedSouthCs: number
 ): HexId {
+  if (index.pack.scoring) {
+    const uState = state.units.find((u) => u.id === unitId);
+    const curHex =
+      uState?.hex ?? index.unitDefById.get(unitId)?.entryHex ?? index.pack.scoring.objectiveHexes[0]!.hex;
+    const ohexes = index.pack.scoring.objectiveHexes;
+    if (side === "french") {
+      let bestHex = ohexes[0]!.hex;
+      let bestD = Infinity;
+      for (const o of ohexes) {
+        const owner = state.objectiveControl[o.hex] ?? o.initialOwner;
+        if (owner === "french") continue;
+        const d = hexDistance(curHex, o.hex);
+        if (d < bestD) {
+          bestD = d;
+          bestHex = o.hex;
+        }
+      }
+      return bestHex;
+    } else {
+      let bestLost = -1;
+      let bestLostD = Infinity;
+      let bestGuard = ohexes[0]!.hex;
+      let bestGuardD = Infinity;
+      for (const o of ohexes) {
+        if (o.initialOwner !== "allied") continue;
+        const owner = state.objectiveControl[o.hex] ?? o.initialOwner;
+        const d = hexDistance(curHex, o.hex);
+        if (owner !== "allied" && d < bestLostD) {
+          bestLostD = d;
+          bestLost = o.hex;
+        }
+        if (d < bestGuardD) {
+          bestGuardD = d;
+          bestGuard = o.hex;
+        }
+      }
+      return bestLost >= 0 ? bestLost : bestGuard;
+    }
+  }
   const obj = index.pack.objectives;
   const uDef = index.unitDefById.get(unitId)!;
   const pid = uDef.parentId;
@@ -1099,6 +1169,11 @@ function evaluatePostMovementWithCombat(
   const enemyOcc = new Set<HexId>(activeEnemies.map((e) => e.hex!));
 
   const objVpValue = (hx: HexId): number => {
+    if (index.pack.scoring) {
+      const o = index.pack.scoring.objectiveHexes.find((x) => x.hex === hx);
+      if (!o) return 0;
+      return o.tag === "primary_obj" || o.tag === "pratzen" ? 10 : 6;
+    }
     if (hx === obj.pratzenVillageHex || hx === obj.pratzenSummitHex) return 10;
     if (hx === obj.santonHex || hx === obj.schlapanitzHex) return 6;
     if (hx === obj.zuranHex) return 5;
@@ -1435,6 +1510,7 @@ function scoreMoveStep(
     score += 2.6 * weights.objectiveWeight;
   }
   if (
+    !index.pack.scoring &&
     side === "allied" &&
     uDef.type === "infantry" &&
     index.westBankGoldbachSet.has(dstHex) &&
@@ -1442,16 +1518,27 @@ function scoreMoveStep(
   ) {
     score += 3.0 * weights.operationalThrustWeight;
   }
+  if (
+    index.pack.scoring?.penetrationZone &&
+    side === index.pack.scoring.penetrationZone.side &&
+    index.pack.scoring.penetrationZone.unitTypes.includes(uDef.type) &&
+    index.penetrationHexSet.has(dstHex) &&
+    !index.penetrationHexSet.has(curHex)
+  ) {
+    score += 2.6 * weights.operationalThrustWeight;
+  }
 
   // Phase 05: Objective garrison discipline — don't vacate a threatened friendly VP objective
   // (e.g., Santon, Schlapanitz, Zuran, Pratzen) if an enemy maneuver unit can capture it!
   if (objGuardW > 0) {
     const isCriticalObj = (hx: HexId) =>
-      hx === obj.santonHex ||
-      hx === obj.schlapanitzHex ||
-      hx === obj.zuranHex ||
-      hx === obj.pratzenVillageHex ||
-      hx === obj.pratzenSummitHex;
+      index.pack.scoring
+        ? index.objectiveHexIds.has(hx)
+        : hx === obj.santonHex ||
+          hx === obj.schlapanitzHex ||
+          hx === obj.zuranHex ||
+          hx === obj.pratzenVillageHex ||
+          hx === obj.pratzenSummitHex;
     if (isCriticalObj(curHex) && !isCriticalObj(dstHex)) {
       const otherCovers = activeFriendlies.some(
         (f) => f.id !== u.id && (f.hex === curHex || areInContact(f.hex!, curHex, index))
@@ -1870,8 +1957,8 @@ function rolloutMovementPlan(
     (x) => !x.eliminated && !x.offMap && x.hex !== null && index.unitDefById.get(x.id)!.side === enemy
   );
   const enemyOcc = new Set<HexId>(activeEnemies.map((e) => e.hex!));
-  const bridgeSet = new Set<HexId>(GOLDBACH_BRIDGEHEADS);
-  const cordonAnchorSet = new Set<HexId>(CORDON_ANCHORS);
+  const bridgeSet = new Set<HexId>(index.pack.scoring ? [] : GOLDBACH_BRIDGEHEADS);
+  const cordonAnchorSet = new Set<HexId>(index.pack.scoring ? [] : CORDON_ANCHORS);
   const retreatCutW = pw.retreatCutWeight ?? 0;
 
   for (const uid of movableIds) {
@@ -2959,7 +3046,12 @@ export function createExpectimaxPolicy(
             const dpSt = state.parents[dDef.parentId]!;
 
             // Objective capture priority in pre-ranking
-            if (du.hex === obj.pratzenVillageHex || du.hex === obj.pratzenSummitHex) {
+            if (index.pack.scoring) {
+              const oDef = index.pack.scoring.objectiveHexes.find((x) => x.hex === du.hex);
+              if (oDef) {
+                quickEv += (oDef.tag === "primary_obj" || oDef.tag === "pratzen" ? 2.2 : 1.4) * deDrProb;
+              }
+            } else if (du.hex === obj.pratzenVillageHex || du.hex === obj.pratzenSummitHex) {
               quickEv += 2.2 * deDrProb;
             } else if (
               du.hex === obj.santonHex ||

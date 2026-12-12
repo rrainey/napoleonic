@@ -71,6 +71,8 @@ function hexFill(h: HexDef): string {
 function unitColors(nationality: string): { bg: string; fg: string; border: string } {
   if (nationality === "french") return { bg: "#FFFFFF", fg: "#1B4F9C", border: "#7CA7D9" };
   if (nationality === "austrian") return { bg: "#F2C200", fg: "#1A1A1A", border: "#111111" };
+  if (nationality === "prussian") return { bg: "#1E3A5F", fg: "#F8FAFC", border: "#94A3B8" };
+  if (nationality === "british") return { bg: "#B91C1C", fg: "#FFFFFF", border: "#111111" };
   return { bg: "#16613C", fg: "#FFFFFF", border: "#111111" };
 }
 
@@ -326,7 +328,7 @@ export function HexBoard({
             const pts = hexPointsStr(cx, cy);
             const reachCost = reachableCosts.get(h.id);
             const isAdv = advanceHexes.has(h.id);
-            const isWestBank = showWestBank && h.westBankGoldbach;
+            const isWestBank = showWestBank && index.penetrationHexSet.has(h.id);
 
             return (
               <g
@@ -559,50 +561,65 @@ export function HexBoard({
         </g>
 
         {/* LoC Supply Edge Banners (when LoC Inspector Overlay is active) */}
-        {locSets && (
-          <g id="loc-edge-bars" pointerEvents="none">
-            {/* West edge: French LoC */}
-            <rect x={8} y={PAD_Y} width={7} height={height - PAD_Y * 2} rx={3} fill="#2563eb" opacity={0.65} />
-            <text
-              x={11.5}
-              y={height / 2}
-              textAnchor="middle"
-              fontSize={8}
-              fontWeight={800}
-              fill="#1d4ed8"
-              transform={`rotate(-90 11.5 ${height / 2})`}
-              dy={-8}
-            >
-              FRENCH LoC EDGE (WEST)
-            </text>
-            {/* East edge: Allied LoC */}
-            <rect x={width - 15} y={PAD_Y} width={7} height={height - PAD_Y * 2} rx={3} fill="#059669" opacity={0.65} />
-            <text
-              x={width - 11.5}
-              y={height / 2}
-              textAnchor="middle"
-              fontSize={8}
-              fontWeight={800}
-              fill="#047857"
-              transform={`rotate(90 ${width - 11.5} ${height / 2})`}
-              dy={-8}
-            >
-              ALLIED LoC EDGE (EAST)
-            </text>
-            {/* South edge: Allied LoC */}
-            <rect x={PAD_X} y={height - 15} width={width - PAD_X * 2} height={7} rx={3} fill="#059669" opacity={0.65} />
-            <text
-              x={width / 2}
-              y={height - 20}
-              textAnchor="middle"
-              fontSize={8}
-              fontWeight={800}
-              fill="#047857"
-            >
-              ALLIED LoC EDGE (SOUTH)
-            </text>
-          </g>
-        )}
+        {locSets && (() => {
+          const frEdge = index.pack.objectives.frenchLocEdge;
+          const alEdges = index.pack.objectives.alliedLocEdges;
+          const alLabel = (index.pack.alliedLabel ?? "Allied").toUpperCase();
+          const renderEdgeBar = (
+            edge: "north" | "south" | "east" | "west",
+            fill: string,
+            textFill: string,
+            label: string,
+            key: string
+          ) => {
+            if (edge === "west") {
+              return (
+                <g key={key}>
+                  <rect x={8} y={PAD_Y} width={7} height={height - PAD_Y * 2} rx={3} fill={fill} opacity={0.65} />
+                  <text x={11.5} y={height / 2} textAnchor="middle" fontSize={8} fontWeight={800} fill={textFill} transform={`rotate(-90 11.5 ${height / 2})`} dy={-8}>
+                    {label}
+                  </text>
+                </g>
+              );
+            }
+            if (edge === "east") {
+              return (
+                <g key={key}>
+                  <rect x={width - 15} y={PAD_Y} width={7} height={height - PAD_Y * 2} rx={3} fill={fill} opacity={0.65} />
+                  <text x={width - 11.5} y={height / 2} textAnchor="middle" fontSize={8} fontWeight={800} fill={textFill} transform={`rotate(90 ${width - 11.5} ${height / 2})`} dy={-8}>
+                    {label}
+                  </text>
+                </g>
+              );
+            }
+            if (edge === "north") {
+              return (
+                <g key={key}>
+                  <rect x={PAD_X} y={8} width={width - PAD_X * 2} height={7} rx={3} fill={fill} opacity={0.65} />
+                  <text x={width / 2} y={24} textAnchor="middle" fontSize={8} fontWeight={800} fill={textFill}>
+                    {label}
+                  </text>
+                </g>
+              );
+            }
+            return (
+              <g key={key}>
+                <rect x={PAD_X} y={height - 15} width={width - PAD_X * 2} height={7} rx={3} fill={fill} opacity={0.65} />
+                <text x={width / 2} y={height - 20} textAnchor="middle" fontSize={8} fontWeight={800} fill={textFill}>
+                  {label}
+                </text>
+              </g>
+            );
+          };
+          return (
+            <g id="loc-edge-bars" pointerEvents="none">
+              {renderEdgeBar(frEdge, "#2563eb", "#1d4ed8", `FRENCH LoC EDGE (${frEdge.toUpperCase()})`, `fr-${frEdge}`)}
+              {alEdges.map((ae) =>
+                renderEdgeBar(ae, "#059669", "#047857", `${alLabel} LoC EDGE (${ae.toUpperCase()})`, `al-${ae}`)
+              )}
+            </g>
+          );
+        })()}
 
         {/* Roads (smooth cubic-Bezier curves matching the standalone cartographic maps) */}
         <g
@@ -635,18 +652,21 @@ export function HexBoard({
               .map((h) => {
                 const [cx, cy] = hexCenter(h.col, h.row);
                 const owner = state.objectiveControl[h.id];
-                const ringColor =
-                  h.objectiveTag === "pratzen"
-                    ? "#d97706"
-                    : h.objectiveTag === "allied_obj"
-                      ? "#dc2626"
-                      : "#1d4ed8";
+                const isPrimary = h.objectiveTag === "pratzen" || h.objectiveTag === "primary_obj";
+                const alShort = index.pack.alliedLabel === "Prussian" ? "PR" : "AL";
+                const ringColor = isPrimary
+                  ? "#d97706"
+                  : h.objectiveTag === "allied_obj"
+                    ? "#dc2626"
+                    : "#1d4ed8";
                 const tagText =
                   h.objectiveTag === "pratzen"
                     ? "★ PRATZEN"
-                    : h.objectiveTag === "allied_obj"
-                      ? "◆ AL OBJ"
-                      : "◆ FR OBJ";
+                    : h.objectiveTag === "primary_obj"
+                      ? "★ KEY OBJ"
+                      : h.objectiveTag === "allied_obj"
+                        ? `◆ ${alShort} OBJ`
+                        : "◆ FR OBJ";
                 return (
                   <g key={`vc-${h.id}`}>
                     <polygon
@@ -654,7 +674,7 @@ export function HexBoard({
                       fill="none"
                       stroke={ringColor}
                       strokeWidth={2.6}
-                      strokeDasharray={h.objectiveTag === "pratzen" ? undefined : "4 2"}
+                      strokeDasharray={isPrimary ? undefined : "4 2"}
                     />
                     <rect
                       x={cx - 21}

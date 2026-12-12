@@ -28,6 +28,8 @@ function armShort(type: UnitType): string {
 function natAccent(nationality: Nationality): { dot: string; border: string } {
   if (nationality === "french") return { dot: "#1B4F9C", border: "#93b4dc" };
   if (nationality === "austrian") return { dot: "#d9a900", border: "#d9a900" };
+  if (nationality === "prussian") return { dot: "#1E3A5F", border: "#64748b" };
+  if (nationality === "british") return { dot: "#b91c1c", border: "#f87171" };
   return { dot: "#16613C", border: "#2f855a" };
 }
 
@@ -133,7 +135,7 @@ export function OrderOfBattlePanel({
                 },
                 {
                   value: "allied",
-                  label: `Allied (${summary.allied.aliveCs}/${summary.allied.startCs} CS)`,
+                  label: `${index.pack.alliedLabel ?? "Allied"} (${summary.allied.aliveCs}/${summary.allied.startCs} CS)`,
                 },
               ]}
             />
@@ -144,7 +146,7 @@ export function OrderOfBattlePanel({
                 {activeSummary.destroyed > 0 ? ` · ${activeSummary.destroyed} destroyed` : ""}
               </Text>
               <Text size="10px" c={activeSummary.demorParents > 0 ? "red.7" : "dimmed"} fw={600}>
-                {activeSummary.demorParents}/8 formations demoralized
+                {activeSummary.demorParents}/{parentsForSide.length} formations demoralized
               </Text>
             </Group>
 

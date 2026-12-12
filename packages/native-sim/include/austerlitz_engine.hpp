@@ -119,7 +119,9 @@ constexpr uint8_t PFLAG_ISOLATED = 1u << 1;
 constexpr uint8_t PFLAG_DEMORALIZED = 1u << 2;
 constexpr uint8_t PFLAG_SHATTERED = 1u << 3;
 
-// Objective slots (0..6)
+// Objective slots (0..6 legacy Austerlitz; up to 16 for generic ScenarioPack.scoring)
+constexpr int MAX_OBJ_SLOTS = 16;
+constexpr int MAX_OBJ_RULES = 16;
 constexpr int OBJ_PRATZEN_VILLAGE = 0;
 constexpr int OBJ_PRATZEN_SUMMIT = 1;
 constexpr int OBJ_SANTON = 2;
@@ -127,6 +129,24 @@ constexpr int OBJ_SCHLAPANITZ = 3;
 constexpr int OBJ_ZURAN = 4;
 constexpr int OBJ_BLASOWITZ = 5;
 constexpr int OBJ_HOLUBITZ = 6;
+
+enum ObjRuleMode : uint8_t {
+  OBJ_MODE_ALL = 0,
+  OBJ_MODE_ANY = 1,
+  OBJ_MODE_PARTIAL = 2
+};
+
+struct GenericObjRule {
+  uint8_t mode;
+  uint8_t side;
+  int16_t vp;
+  uint8_t requireLive;
+  uint8_t isDecisiveBlocker;
+  uint8_t hexCount;
+  uint8_t _pad;
+  int16_t hexIdx[4];
+  int8_t objSlot[4];
+};
 
 // Fixed bitset for up to 1088 hexes
 struct Bitset1088 {
@@ -237,6 +257,19 @@ struct ScenarioData {
   int16_t objHex[7];
   VictoryConfig vc;
 
+  // Generic data-driven scoring (used when ScenarioPack.scoring is present, e.g. Ligny)
+  uint8_t useGenericScoring;
+  uint8_t numObjSlots;
+  uint8_t numObjRules;
+  uint8_t penSide;
+  uint8_t penTypeMask; // bit 0=inf, bit 1=cav, bit 2=arty
+  uint8_t _gpad;
+  int16_t penCapVp;
+  int16_t genericObjHex[MAX_OBJ_SLOTS];
+  uint8_t objInitOwner[MAX_OBJ_SLOTS];
+  uint8_t objHeuristicVp[MAX_OBJ_SLOTS];
+  GenericObjRule objRules[MAX_OBJ_RULES];
+
   // Dynamic tactical anchor indices (resolved from data.json hex IDs at load time, -1 if absent)
   int16_t cordonHexes[8];    // 1520,1521,1422,1423,1424,1425,1426,1427
   int16_t cordonAnchors[3];  // 1520,1423,1426
@@ -306,8 +339,7 @@ struct GameState {
 
   UnitState units[MAX_UNITS];
   ParentState parents[MAX_PARENTS];
-  uint8_t objControl[7];
-  uint8_t _pad2;
+  uint8_t objControl[MAX_OBJ_SLOTS];
 
   uint8_t mustAttackList[MAX_UNITS];
   uint8_t mustDefendList[MAX_UNITS];
@@ -776,52 +808,137 @@ HD_FN VictoryBreakdown computeVictoryBreakdown(
     }
   }
 
-  vb.pratzenVillageOwner = st.objControl[OBJ_PRATZEN_VILLAGE];
-  vb.pratzenSummitOwner = st.objControl[OBJ_PRATZEN_SUMMIT];
-  vb.santonOwner = st.objControl[OBJ_SANTON];
-  vb.schlapanitzOwner = st.objControl[OBJ_SCHLAPANITZ];
-  vb.zuranOwner = st.objControl[OBJ_ZURAN];
-  vb.blasowitzOwner = st.objControl[OBJ_BLASOWITZ];
-  vb.holubitzOwner = st.objControl[OBJ_HOLUBITZ];
-
-  if (vb.pratzenVillageOwner == SIDE_FRENCH && vb.pratzenSummitOwner == SIDE_FRENCH) {
-    frenchVp += sc.vc.pratzenBothFrenchVp;
-  } else if (vb.pratzenVillageOwner == SIDE_FRENCH || vb.pratzenSummitOwner == SIDE_FRENCH) {
-    frenchVp += sc.vc.pratzenOneFrenchVp;
-  } else {
-    alliedVp += sc.vc.pratzenBothAlliedVp;
-  }
-
-  int westBankAlliedInfCs = 0;
-  for (int i = 0; i < sc.numUnits; ++i) {
-    if (!isUnitOnMap(st.units[i])) continue;
-    const UnitDef& uDef = sc.units[i];
-    if (uDef.side != SIDE_ALLIED || uDef.type != UTYPE_INFANTRY) continue;
-    if (!(sc.hexFlags[st.units[i].hex] & HFLAG_WEST_BANK)) continue;
-    if (st.parents[uDef.parentIdx].flags & PFLAG_DEMORALIZED) continue;
-    if (pocketed.test(i)) continue;
-    westBankAlliedInfCs += uDef.combatStrength;
-  }
-  vb.westBankAlliedInfCs = westBankAlliedInfCs;
-  int westBankVp =
-      westBankAlliedInfCs < sc.vc.westBankInfCsCapVp ? westBankAlliedInfCs : sc.vc.westBankInfCsCapVp;
-  alliedVp += westBankVp;
-
   bool brunnRoadCut = false;
-  for (int i = 0; i < sc.numUnits; ++i) {
-    if (!isUnitOnMap(st.units[i])) continue;
-    int h = st.units[i].hex;
-    if (h != sc.objHex[OBJ_SCHLAPANITZ] && h != sc.objHex[OBJ_ZURAN]) continue;
-    const UnitDef& uDef = sc.units[i];
-    if (uDef.side == SIDE_ALLIED && !(st.parents[uDef.parentIdx].flags & PFLAG_DEMORALIZED)) {
-      brunnRoadCut = true;
-      break;
+  if (sc.useGenericScoring) {
+    vb.pratzenVillageOwner = SIDE_ALLIED;
+    vb.pratzenSummitOwner = SIDE_ALLIED;
+    vb.santonOwner = SIDE_FRENCH;
+    vb.schlapanitzOwner = SIDE_FRENCH;
+    vb.zuranOwner = SIDE_FRENCH;
+    vb.blasowitzOwner = SIDE_ALLIED;
+    vb.holubitzOwner = SIDE_ALLIED;
+
+    for (int r = 0; r < sc.numObjRules; ++r) {
+      const GenericObjRule& rule = sc.objRules[r];
+      bool triggered = false;
+      if (rule.requireLive) {
+        int liveMatch = 0;
+        for (int i = 0; i < sc.numUnits; ++i) {
+          if (!isUnitOnMap(st.units[i])) continue;
+          int h = st.units[i].hex;
+          bool inRule = false;
+          for (int k = 0; k < rule.hexCount; ++k) {
+            if (rule.hexIdx[k] == h) {
+              inRule = true;
+              break;
+            }
+          }
+          if (!inRule) continue;
+          const UnitDef& uDef = sc.units[i];
+          if (uDef.side == rule.side && !(st.parents[uDef.parentIdx].flags & PFLAG_DEMORALIZED)) {
+            liveMatch++;
+          }
+        }
+        if (rule.mode == OBJ_MODE_ALL) triggered = (liveMatch >= rule.hexCount);
+        else if (rule.mode == OBJ_MODE_PARTIAL) triggered = (liveMatch > 0 && liveMatch < rule.hexCount);
+        else triggered = (liveMatch > 0);
+      } else {
+        int count = 0;
+        for (int k = 0; k < rule.hexCount; ++k) {
+          int slot = rule.objSlot[k];
+          uint8_t owner = (slot >= 0) ? st.objControl[slot] : static_cast<uint8_t>(SIDE_ALLIED);
+          if (owner == rule.side) count++;
+        }
+        if (rule.mode == OBJ_MODE_ALL) triggered = (count == rule.hexCount);
+        else if (rule.mode == OBJ_MODE_PARTIAL) triggered = (count > 0 && count < rule.hexCount);
+        else triggered = (count > 0);
+      }
+      if (triggered) {
+        if (rule.side == SIDE_FRENCH) frenchVp += rule.vp;
+        else alliedVp += rule.vp;
+        if (rule.isDecisiveBlocker) brunnRoadCut = true;
+      }
     }
-  }
-  if (brunnRoadCut) alliedVp += sc.vc.schlapanitzOrZuranAlliedVp;
-  if (vb.santonOwner == SIDE_ALLIED) alliedVp += sc.vc.santonAlliedVp;
-  if (vb.blasowitzOwner == SIDE_FRENCH && vb.holubitzOwner == SIDE_FRENCH) {
-    frenchVp += sc.vc.blasowitzAndHolubitzFrenchVp;
+
+    int zoneCs = 0;
+    if (sc.penCapVp > 0) {
+      UnitMask penPocketed;
+      if (sc.penSide == SIDE_FRENCH) {
+        penPocketed.clear();
+        if (includePocketCheck) {
+          Bitset1088 frSupplied;
+          computeSuppliedHexes(sc, st, SIDE_FRENCH, frSupplied);
+          for (int i = 0; i < sc.numUnits; ++i) {
+            if (!isUnitOnMap(st.units[i])) continue;
+            if (sc.units[i].side != SIDE_FRENCH) continue;
+            if (!isUnitInSupply(sc, st.units[i].hex, frSupplied)) penPocketed.set(i);
+          }
+        }
+      } else {
+        penPocketed = pocketed;
+      }
+      for (int i = 0; i < sc.numUnits; ++i) {
+        if (!isUnitOnMap(st.units[i])) continue;
+        const UnitDef& uDef = sc.units[i];
+        if (uDef.side != sc.penSide) continue;
+        if (!(sc.penTypeMask & (1u << uDef.type))) continue;
+        if (!(sc.hexFlags[st.units[i].hex] & HFLAG_WEST_BANK)) continue;
+        if (st.parents[uDef.parentIdx].flags & PFLAG_DEMORALIZED) continue;
+        if (penPocketed.test(i)) continue;
+        zoneCs += uDef.combatStrength;
+      }
+      int zoneVp = zoneCs < sc.penCapVp ? zoneCs : sc.penCapVp;
+      if (sc.penSide == SIDE_FRENCH) frenchVp += zoneVp;
+      else alliedVp += zoneVp;
+    }
+    vb.westBankAlliedInfCs = zoneCs;
+  } else {
+    vb.pratzenVillageOwner = st.objControl[OBJ_PRATZEN_VILLAGE];
+    vb.pratzenSummitOwner = st.objControl[OBJ_PRATZEN_SUMMIT];
+    vb.santonOwner = st.objControl[OBJ_SANTON];
+    vb.schlapanitzOwner = st.objControl[OBJ_SCHLAPANITZ];
+    vb.zuranOwner = st.objControl[OBJ_ZURAN];
+    vb.blasowitzOwner = st.objControl[OBJ_BLASOWITZ];
+    vb.holubitzOwner = st.objControl[OBJ_HOLUBITZ];
+
+    if (vb.pratzenVillageOwner == SIDE_FRENCH && vb.pratzenSummitOwner == SIDE_FRENCH) {
+      frenchVp += sc.vc.pratzenBothFrenchVp;
+    } else if (vb.pratzenVillageOwner == SIDE_FRENCH || vb.pratzenSummitOwner == SIDE_FRENCH) {
+      frenchVp += sc.vc.pratzenOneFrenchVp;
+    } else {
+      alliedVp += sc.vc.pratzenBothAlliedVp;
+    }
+
+    int westBankAlliedInfCs = 0;
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (!isUnitOnMap(st.units[i])) continue;
+      const UnitDef& uDef = sc.units[i];
+      if (uDef.side != SIDE_ALLIED || uDef.type != UTYPE_INFANTRY) continue;
+      if (!(sc.hexFlags[st.units[i].hex] & HFLAG_WEST_BANK)) continue;
+      if (st.parents[uDef.parentIdx].flags & PFLAG_DEMORALIZED) continue;
+      if (pocketed.test(i)) continue;
+      westBankAlliedInfCs += uDef.combatStrength;
+    }
+    vb.westBankAlliedInfCs = westBankAlliedInfCs;
+    int westBankVp =
+        westBankAlliedInfCs < sc.vc.westBankInfCsCapVp ? westBankAlliedInfCs : sc.vc.westBankInfCsCapVp;
+    alliedVp += westBankVp;
+
+    for (int i = 0; i < sc.numUnits; ++i) {
+      if (!isUnitOnMap(st.units[i])) continue;
+      int h = st.units[i].hex;
+      if (h != sc.objHex[OBJ_SCHLAPANITZ] && h != sc.objHex[OBJ_ZURAN]) continue;
+      const UnitDef& uDef = sc.units[i];
+      if (uDef.side == SIDE_ALLIED && !(st.parents[uDef.parentIdx].flags & PFLAG_DEMORALIZED)) {
+        brunnRoadCut = true;
+        break;
+      }
+    }
+    if (brunnRoadCut) alliedVp += sc.vc.schlapanitzOrZuranAlliedVp;
+    if (vb.santonOwner == SIDE_ALLIED) alliedVp += sc.vc.santonAlliedVp;
+    if (vb.blasowitzOwner == SIDE_FRENCH && vb.holubitzOwner == SIDE_FRENCH) {
+      frenchVp += sc.vc.blasowitzAndHolubitzFrenchVp;
+    }
   }
 
   vb.frenchVp = frenchVp;
@@ -2111,13 +2228,19 @@ HD inline void createInitialState(
     u.flags = (sc.units[i].setupHex < 0) ? UFLAG_OFF_MAP : 0;
   }
 
-  st.objControl[OBJ_PRATZEN_VILLAGE] = SIDE_ALLIED;
-  st.objControl[OBJ_PRATZEN_SUMMIT] = SIDE_ALLIED;
-  st.objControl[OBJ_BLASOWITZ] = SIDE_ALLIED;
-  st.objControl[OBJ_HOLUBITZ] = SIDE_ALLIED;
-  st.objControl[OBJ_SANTON] = SIDE_FRENCH;
-  st.objControl[OBJ_SCHLAPANITZ] = SIDE_FRENCH;
-  st.objControl[OBJ_ZURAN] = SIDE_FRENCH;
+  if (sc.useGenericScoring) {
+    for (int s = 0; s < sc.numObjSlots; ++s) {
+      st.objControl[s] = sc.objInitOwner[s];
+    }
+  } else {
+    st.objControl[OBJ_PRATZEN_VILLAGE] = SIDE_ALLIED;
+    st.objControl[OBJ_PRATZEN_SUMMIT] = SIDE_ALLIED;
+    st.objControl[OBJ_BLASOWITZ] = SIDE_ALLIED;
+    st.objControl[OBJ_HOLUBITZ] = SIDE_ALLIED;
+    st.objControl[OBJ_SANTON] = SIDE_FRENCH;
+    st.objControl[OBJ_SCHLAPANITZ] = SIDE_FRENCH;
+    st.objControl[OBJ_ZURAN] = SIDE_FRENCH;
+  }
 
   applyStartOfTurnIsolation(sc, st, SIDE_FRENCH);
 }

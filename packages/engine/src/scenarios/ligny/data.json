@@ -1,0 +1,8865 @@
+{
+  "scenarioId": "ligny",
+  "title": "Battle of Ligny (16 June 1815)",
+  "rulesPackVersion": "ligny-v1.0",
+  "rulesHash": "e715460779692fb15f912806f00fc87be9ce3185137f866b142aa7fc17e67013",
+  "hexScaleMeters": 300,
+  "cols": 34,
+  "rows": 24,
+  "turns": 10,
+  "turnHours": [
+    "14:30",
+    "15:15",
+    "16:00",
+    "16:45",
+    "17:30",
+    "18:15",
+    "19:00",
+    "19:45",
+    "20:30",
+    "21:15"
+  ],
+  "frenchLabel": "French",
+  "alliedLabel": "Prussian",
+  "objectives": {
+    "pratzenVillageHex": 1709,
+    "pratzenSummitHex": 1809,
+    "santonHex": 1120,
+    "schlapanitzHex": 921,
+    "zuranHex": 1120,
+    "blasowitzHex": 1106,
+    "holubitzHex": 2003,
+    "goldbachWestBankHexes": [
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807,
+      901,
+      902,
+      903,
+      904,
+      905,
+      906,
+      907,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1201,
+      1202,
+      1203,
+      1204,
+      1205,
+      1206,
+      1207,
+      1301,
+      1302,
+      1303,
+      1304,
+      1305,
+      1306,
+      1307,
+      1401,
+      1402,
+      1403,
+      1404,
+      1405,
+      1406,
+      1407,
+      1501,
+      1502,
+      1503,
+      1504,
+      1505,
+      1506,
+      1507,
+      1601,
+      1602,
+      1603,
+      1604,
+      1605,
+      1606,
+      1607,
+      1701,
+      1702,
+      1703,
+      1704,
+      1705,
+      1706,
+      1707,
+      1801,
+      1802,
+      1803,
+      1804,
+      1805,
+      1806,
+      1807,
+      1901,
+      1902,
+      1903,
+      1904,
+      1905,
+      1906,
+      1907,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2101,
+      2102,
+      2103,
+      2104,
+      2105,
+      2106,
+      2107,
+      2201,
+      2202,
+      2203,
+      2204,
+      2205,
+      2206,
+      2207,
+      2301,
+      2302,
+      2303,
+      2304,
+      2305,
+      2306,
+      2307,
+      2401,
+      2402,
+      2403,
+      2404,
+      2405,
+      2406,
+      2407,
+      2501,
+      2502,
+      2503,
+      2504,
+      2505,
+      2506,
+      2507,
+      2601,
+      2602,
+      2603,
+      2604,
+      2605,
+      2606,
+      2607,
+      2701,
+      2702,
+      2703,
+      2704,
+      2705,
+      2706,
+      2707,
+      2801,
+      2802,
+      2803,
+      2804,
+      2805,
+      2806,
+      2807
+    ],
+    "frenchLocEdge": "south",
+    "alliedLocEdges": [
+      "north",
+      "east"
+    ]
+  },
+  "victoryConfig": {
+    "pratzenBothFrenchVp": 12,
+    "pratzenOneFrenchVp": 5,
+    "pratzenBothAlliedVp": 4,
+    "westBankInfCsCapVp": 10,
+    "pocketCsMultiplier": 1.5,
+    "alliedIsolationParentVp": 3,
+    "alliedIsolationCapVp": 12,
+    "schlapanitzOrZuranAlliedVp": 10,
+    "santonAlliedVp": 6,
+    "blasowitzAndHolubitzFrenchVp": 10,
+    "frenchDecisiveNetVp": 22,
+    "frenchTacticalNetVp": 8,
+    "drawMinNetVp": -2
+  },
+  "scoring": {
+    "objectiveHexes": [
+      {
+        "hex": 1709,
+        "label": "Ligny (Church)",
+        "initialOwner": "allied",
+        "tag": "primary_obj"
+      },
+      {
+        "hex": 1809,
+        "label": "Ligny (Ch\u00e2teau)",
+        "initialOwner": "allied",
+        "tag": "primary_obj"
+      },
+      {
+        "hex": 913,
+        "label": "Saint-Amand",
+        "initialOwner": "allied",
+        "tag": "primary_obj"
+      },
+      {
+        "hex": 811,
+        "label": "St-Amand-la-Haye",
+        "initialOwner": "allied",
+        "tag": "primary_obj"
+      },
+      {
+        "hex": 1106,
+        "label": "Brye",
+        "initialOwner": "allied",
+        "tag": "primary_obj"
+      },
+      {
+        "hex": 1206,
+        "label": "Bussy Mill",
+        "initialOwner": "allied",
+        "tag": "primary_obj"
+      },
+      {
+        "hex": 2003,
+        "label": "Sombreffe",
+        "initialOwner": "allied",
+        "tag": "french_obj"
+      },
+      {
+        "hex": 921,
+        "label": "Fleurus",
+        "initialOwner": "french",
+        "tag": "allied_obj"
+      },
+      {
+        "hex": 1120,
+        "label": "Moulin Naveau",
+        "initialOwner": "french",
+        "tag": "allied_obj"
+      }
+    ],
+    "objectiveRules": [
+      {
+        "id": "ligny_both_fr",
+        "label": "Ligny Village (Church & Ch\u00e2teau)",
+        "hexes": [
+          1709,
+          1809
+        ],
+        "mode": "all",
+        "side": "french",
+        "vp": 12
+      },
+      {
+        "id": "ligny_one_fr",
+        "label": "Ligny Village (one strongpoint)",
+        "hexes": [
+          1709,
+          1809
+        ],
+        "mode": "partial",
+        "side": "french",
+        "vp": 5
+      },
+      {
+        "id": "ligny_held_pr",
+        "label": "Ligny Village held intact",
+        "hexes": [
+          1709,
+          1809
+        ],
+        "mode": "all",
+        "side": "allied",
+        "vp": 4
+      },
+      {
+        "id": "stamand_both_fr",
+        "label": "Saint-Amand & La Haye captured",
+        "hexes": [
+          913,
+          811
+        ],
+        "mode": "all",
+        "side": "french",
+        "vp": 10
+      },
+      {
+        "id": "stamand_one_fr",
+        "label": "Saint-Amand sector (one village)",
+        "hexes": [
+          913,
+          811
+        ],
+        "mode": "partial",
+        "side": "french",
+        "vp": 4
+      },
+      {
+        "id": "stamand_held_pr",
+        "label": "Saint-Amand & La Haye held",
+        "hexes": [
+          913,
+          811
+        ],
+        "mode": "all",
+        "side": "allied",
+        "vp": 3
+      },
+      {
+        "id": "brye_bussy_both_fr",
+        "label": "Brye & Bussy Mill (Wavre road cut)",
+        "hexes": [
+          1106,
+          1206
+        ],
+        "mode": "all",
+        "side": "french",
+        "vp": 14
+      },
+      {
+        "id": "brye_bussy_one_fr",
+        "label": "Brye / Bussy Ridge reached",
+        "hexes": [
+          1106,
+          1206
+        ],
+        "mode": "partial",
+        "side": "french",
+        "vp": 7
+      },
+      {
+        "id": "sombreffe_fr",
+        "label": "Sombreffe Crossroads captured",
+        "hexes": [
+          2003
+        ],
+        "mode": "all",
+        "side": "french",
+        "vp": 8
+      },
+      {
+        "id": "fleurus_cut_pr",
+        "label": "Fleurus / Moulin Naveau seized",
+        "hexes": [
+          921,
+          1120
+        ],
+        "mode": "any",
+        "side": "allied",
+        "vp": 10,
+        "requireLiveUndemoralizedOccupant": true
+      }
+    ],
+    "penetrationZone": {
+      "label": "Namur\u2013Nivelles Plateau Breakthrough",
+      "side": "french",
+      "unitTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "hexes": [
+        601,
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        801,
+        802,
+        803,
+        804,
+        805,
+        806,
+        807,
+        901,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1101,
+        1102,
+        1103,
+        1104,
+        1105,
+        1106,
+        1107,
+        1201,
+        1202,
+        1203,
+        1204,
+        1205,
+        1206,
+        1207,
+        1301,
+        1302,
+        1303,
+        1304,
+        1305,
+        1306,
+        1307,
+        1401,
+        1402,
+        1403,
+        1404,
+        1405,
+        1406,
+        1407,
+        1501,
+        1502,
+        1503,
+        1504,
+        1505,
+        1506,
+        1507,
+        1601,
+        1602,
+        1603,
+        1604,
+        1605,
+        1606,
+        1607,
+        1701,
+        1702,
+        1703,
+        1704,
+        1705,
+        1706,
+        1707,
+        1801,
+        1802,
+        1803,
+        1804,
+        1805,
+        1806,
+        1807,
+        1901,
+        1902,
+        1903,
+        1904,
+        1905,
+        1906,
+        1907,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2101,
+        2102,
+        2103,
+        2104,
+        2105,
+        2106,
+        2107,
+        2201,
+        2202,
+        2203,
+        2204,
+        2205,
+        2206,
+        2207,
+        2301,
+        2302,
+        2303,
+        2304,
+        2305,
+        2306,
+        2307,
+        2401,
+        2402,
+        2403,
+        2404,
+        2405,
+        2406,
+        2407,
+        2501,
+        2502,
+        2503,
+        2504,
+        2505,
+        2506,
+        2507,
+        2601,
+        2602,
+        2603,
+        2604,
+        2605,
+        2606,
+        2607,
+        2701,
+        2702,
+        2703,
+        2704,
+        2705,
+        2706,
+        2707,
+        2801,
+        2802,
+        2803,
+        2804,
+        2805,
+        2806,
+        2807
+      ],
+      "capVp": 10
+    },
+    "decisiveGuardParentId": "lg_fr_guard",
+    "decisiveBlockerRuleId": "fleurus_cut_pr"
+  },
+  "parents": [
+    {
+      "id": "lg_fr_iii",
+      "name": "III Corps (Vandamme & Girard)",
+      "shortLabel": "III CORPS",
+      "side": "french",
+      "tier": "major",
+      "startingCs": 24,
+      "cohesionThreshold": 10,
+      "demoralizeVp": 6,
+      "shatterVp": 12
+    },
+    {
+      "id": "lg_fr_iv",
+      "name": "IV Corps (G\u00e9rard)",
+      "shortLabel": "IV CORPS",
+      "side": "french",
+      "tier": "major",
+      "startingCs": 17,
+      "cohesionThreshold": 7,
+      "demoralizeVp": 6,
+      "shatterVp": 12
+    },
+    {
+      "id": "lg_fr_guard",
+      "name": "Imperial Guard (Drouot / Friant)",
+      "shortLabel": "IMP GUARD",
+      "side": "french",
+      "tier": "guard",
+      "startingCs": 26,
+      "cohesionThreshold": 11,
+      "demoralizeVp": 10,
+      "shatterVp": 18
+    },
+    {
+      "id": "lg_fr_vi",
+      "name": "VI Corps (Lobau)",
+      "shortLabel": "VI CORPS",
+      "side": "french",
+      "tier": "minor",
+      "startingCs": 10,
+      "cohesionThreshold": 5,
+      "demoralizeVp": 4,
+      "shatterVp": 8
+    },
+    {
+      "id": "lg_fr_pajol",
+      "name": "I Cavalry Corps (Pajol)",
+      "shortLabel": "I CAV",
+      "side": "french",
+      "tier": "minor",
+      "startingCs": 5,
+      "cohesionThreshold": 3,
+      "demoralizeVp": 4,
+      "shatterVp": 8
+    },
+    {
+      "id": "lg_fr_exelmans",
+      "name": "II Cavalry Corps (Exelmans)",
+      "shortLabel": "II CAV",
+      "side": "french",
+      "tier": "minor",
+      "startingCs": 6,
+      "cohesionThreshold": 3,
+      "demoralizeVp": 4,
+      "shatterVp": 8
+    },
+    {
+      "id": "lg_fr_milhaud",
+      "name": "IV Cavalry Corps (Milhaud)",
+      "shortLabel": "IV CAV",
+      "side": "french",
+      "tier": "minor",
+      "startingCs": 6,
+      "cohesionThreshold": 3,
+      "demoralizeVp": 4,
+      "shatterVp": 8
+    },
+    {
+      "id": "lg_pr_i",
+      "name": "Prussian I Corps (Zieten)",
+      "shortLabel": "I CORPS",
+      "side": "allied",
+      "tier": "major",
+      "startingCs": 25,
+      "cohesionThreshold": 10,
+      "demoralizeVp": 6,
+      "shatterVp": 12
+    },
+    {
+      "id": "lg_pr_roder",
+      "name": "I Corps Reserve Cavalry (R\u00f6der)",
+      "shortLabel": "R\u00d6DER CAV",
+      "side": "allied",
+      "tier": "minor",
+      "startingCs": 5,
+      "cohesionThreshold": 3,
+      "demoralizeVp": 4,
+      "shatterVp": 8
+    },
+    {
+      "id": "lg_pr_ii",
+      "name": "Prussian II Corps (Pirch I)",
+      "shortLabel": "II CORPS",
+      "side": "allied",
+      "tier": "major",
+      "startingCs": 24,
+      "cohesionThreshold": 10,
+      "demoralizeVp": 6,
+      "shatterVp": 12
+    },
+    {
+      "id": "lg_pr_jurgass",
+      "name": "II Corps Reserve Cavalry (J\u00fcrgass)",
+      "shortLabel": "J\u00dcRGASS",
+      "side": "allied",
+      "tier": "minor",
+      "startingCs": 5,
+      "cohesionThreshold": 3,
+      "demoralizeVp": 4,
+      "shatterVp": 8
+    },
+    {
+      "id": "lg_pr_iii",
+      "name": "Prussian III Corps (Thielemann)",
+      "shortLabel": "III CORPS",
+      "side": "allied",
+      "tier": "major",
+      "startingCs": 22,
+      "cohesionThreshold": 9,
+      "demoralizeVp": 6,
+      "shatterVp": 12
+    },
+    {
+      "id": "lg_pr_hobe",
+      "name": "III Corps Reserve Cavalry (Hobe)",
+      "shortLabel": "HOBE CAV",
+      "side": "allied",
+      "tier": "minor",
+      "startingCs": 5,
+      "cohesionThreshold": 3,
+      "demoralizeVp": 4,
+      "shatterVp": 8
+    }
+  ],
+  "units": [
+    {
+      "id": "lg-fr-lefol",
+      "designation": "Lefol 8/III",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_fr_iii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 915,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-habert",
+      "designation": "Habert 10/III",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_fr_iii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1015,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-berthezene",
+      "designation": "Berthez\u00e8ne",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_fr_iii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 815,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-girard",
+      "designation": "Girard 7/II",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_fr_iii",
+      "combatStrength": 4,
+      "movementAllowance": 4,
+      "setupHex": 613,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-domon",
+      "designation": "Domon Cav",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "III",
+      "parentId": "lg_fr_iii",
+      "combatStrength": 2,
+      "movementAllowance": 5,
+      "setupHex": 513,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-arty-iii",
+      "designation": "III Arty",
+      "nationality": "french",
+      "side": "french",
+      "type": "artillery",
+      "echelon": "III",
+      "parentId": "lg_fr_iii",
+      "combatStrength": 3,
+      "movementAllowance": 3,
+      "setupHex": 916,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-pecheux",
+      "designation": "P\u00eacheux 12",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "IV",
+      "parentId": "lg_fr_iv",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1612,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-vichery",
+      "designation": "Vichery 13",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "IV",
+      "parentId": "lg_fr_iv",
+      "combatStrength": 4,
+      "movementAllowance": 4,
+      "setupHex": 1712,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-hulot",
+      "designation": "Hulot 14",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "IV",
+      "parentId": "lg_fr_iv",
+      "combatStrength": 4,
+      "movementAllowance": 4,
+      "setupHex": 1912,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-maurin",
+      "designation": "Maurin Cav",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "IV",
+      "parentId": "lg_fr_iv",
+      "combatStrength": 1,
+      "movementAllowance": 5,
+      "setupHex": 2012,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-arty-iv",
+      "designation": "IV Arty",
+      "nationality": "french",
+      "side": "french",
+      "type": "artillery",
+      "echelon": "IV",
+      "parentId": "lg_fr_iv",
+      "combatStrength": 3,
+      "movementAllowance": 3,
+      "setupHex": 1713,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-gd-gren",
+      "designation": "Old Gd Gren",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "GD",
+      "parentId": "lg_fr_guard",
+      "combatStrength": 6,
+      "movementAllowance": 4,
+      "setupHex": 1218,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-gd-chas",
+      "designation": "Old Gd Chas",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "GD",
+      "parentId": "lg_fr_guard",
+      "combatStrength": 6,
+      "movementAllowance": 4,
+      "setupHex": 1318,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-gd-yng",
+      "designation": "Young Guard",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "GD",
+      "parentId": "lg_fr_guard",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1118,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-gd-hvy",
+      "designation": "Gd Hvy Cav",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "GD",
+      "parentId": "lg_fr_guard",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 1219,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-gd-lt",
+      "designation": "Gd Lt Cav",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "GD",
+      "parentId": "lg_fr_guard",
+      "combatStrength": 2,
+      "movementAllowance": 6,
+      "setupHex": 1319,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-gd-arty",
+      "designation": "Guard Arty",
+      "nationality": "french",
+      "side": "french",
+      "type": "artillery",
+      "echelon": "GD",
+      "parentId": "lg_fr_guard",
+      "combatStrength": 4,
+      "movementAllowance": 3,
+      "setupHex": 1417,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-simmer",
+      "designation": "Simmer 19",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "VI",
+      "parentId": "lg_fr_vi",
+      "combatStrength": 4,
+      "movementAllowance": 4,
+      "setupHex": null,
+      "entryTurn": 4,
+      "entryHex": 924
+    },
+    {
+      "id": "lg-fr-jeanin",
+      "designation": "Jeanin 20",
+      "nationality": "french",
+      "side": "french",
+      "type": "infantry",
+      "echelon": "VI",
+      "parentId": "lg_fr_vi",
+      "combatStrength": 4,
+      "movementAllowance": 4,
+      "setupHex": null,
+      "entryTurn": 4,
+      "entryHex": 924
+    },
+    {
+      "id": "lg-fr-arty-vi",
+      "designation": "VI Arty",
+      "nationality": "french",
+      "side": "french",
+      "type": "artillery",
+      "echelon": "VI",
+      "parentId": "lg_fr_vi",
+      "combatStrength": 2,
+      "movementAllowance": 3,
+      "setupHex": null,
+      "entryTurn": 4,
+      "entryHex": 924
+    },
+    {
+      "id": "lg-fr-soult-c",
+      "designation": "Soult 4C",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "IC",
+      "parentId": "lg_fr_pajol",
+      "combatStrength": 2,
+      "movementAllowance": 5,
+      "setupHex": 2517,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-subervie",
+      "designation": "Subervie 5C",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "IC",
+      "parentId": "lg_fr_pajol",
+      "combatStrength": 2,
+      "movementAllowance": 5,
+      "setupHex": 2717,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-arty-ic",
+      "designation": "Pajol H.Art",
+      "nationality": "french",
+      "side": "french",
+      "type": "artillery",
+      "echelon": "IC",
+      "parentId": "lg_fr_pajol",
+      "combatStrength": 1,
+      "movementAllowance": 3,
+      "setupHex": 2617,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-strolz",
+      "designation": "Strolz 9C",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "IIC",
+      "parentId": "lg_fr_exelmans",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 2215,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-chastel",
+      "designation": "Chastel 10C",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "IIC",
+      "parentId": "lg_fr_exelmans",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 2315,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-wathier",
+      "designation": "Wathier 13C",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "IVC",
+      "parentId": "lg_fr_milhaud",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 1515,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-fr-delort",
+      "designation": "Delort 14C",
+      "nationality": "french",
+      "side": "french",
+      "type": "cavalry",
+      "echelon": "IVC",
+      "parentId": "lg_fr_milhaud",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 1615,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-steinmetz",
+      "designation": "1/I Steinm.",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "I",
+      "parentId": "lg_pr_i",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 811,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-pirch2",
+      "designation": "2/I Pirch II",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "I",
+      "parentId": "lg_pr_i",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 913,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-jagow",
+      "designation": "3/I Jagow",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "I",
+      "parentId": "lg_pr_i",
+      "combatStrength": 6,
+      "movementAllowance": 4,
+      "setupHex": 1709,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-henckel",
+      "designation": "4/I Henckel",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "I",
+      "parentId": "lg_pr_i",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1809,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-arty-i",
+      "designation": "I Arty",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "artillery",
+      "echelon": "I",
+      "parentId": "lg_pr_i",
+      "combatStrength": 4,
+      "movementAllowance": 3,
+      "setupHex": 1307,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-roder-1",
+      "designation": "R\u00f6der Drag",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "cavalry",
+      "echelon": "I",
+      "parentId": "lg_pr_roder",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 1408,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-roder-2",
+      "designation": "R\u00f6der Uhl",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "cavalry",
+      "echelon": "I",
+      "parentId": "lg_pr_roder",
+      "combatStrength": 2,
+      "movementAllowance": 5,
+      "setupHex": 1508,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-tippel",
+      "designation": "5/II Tippel.",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "II",
+      "parentId": "lg_pr_ii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1106,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-krafft",
+      "designation": "6/II Krafft",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "II",
+      "parentId": "lg_pr_ii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1206,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-brause",
+      "designation": "7/II Brause",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "II",
+      "parentId": "lg_pr_ii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1506,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-langen",
+      "designation": "8/II Langen",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "II",
+      "parentId": "lg_pr_ii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 1706,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-arty-ii",
+      "designation": "II Arty",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "artillery",
+      "echelon": "II",
+      "parentId": "lg_pr_ii",
+      "combatStrength": 4,
+      "movementAllowance": 3,
+      "setupHex": 1606,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-jurgass-1",
+      "designation": "J\u00fcrgass Cav",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "cavalry",
+      "echelon": "II",
+      "parentId": "lg_pr_jurgass",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 608,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-jurgass-2",
+      "designation": "J\u00fcrgass Ldw",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "cavalry",
+      "echelon": "II",
+      "parentId": "lg_pr_jurgass",
+      "combatStrength": 2,
+      "movementAllowance": 5,
+      "setupHex": 807,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-borcke",
+      "designation": "9/III Borcke",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_pr_iii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 2110,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-kampfen",
+      "designation": "10/III K\u00e4mpf",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_pr_iii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 2610,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-luck",
+      "designation": "11/III Luck",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_pr_iii",
+      "combatStrength": 4,
+      "movementAllowance": 4,
+      "setupHex": 2003,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-stulp",
+      "designation": "12/III St\u00fclp",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "infantry",
+      "echelon": "III",
+      "parentId": "lg_pr_iii",
+      "combatStrength": 5,
+      "movementAllowance": 4,
+      "setupHex": 2909,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-arty-iii",
+      "designation": "III Arty",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "artillery",
+      "echelon": "III",
+      "parentId": "lg_pr_iii",
+      "combatStrength": 3,
+      "movementAllowance": 3,
+      "setupHex": 2708,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-hobe-1",
+      "designation": "Hobe Uhlans",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "cavalry",
+      "echelon": "III",
+      "parentId": "lg_pr_hobe",
+      "combatStrength": 3,
+      "movementAllowance": 5,
+      "setupHex": 2811,
+      "entryTurn": null,
+      "entryHex": null
+    },
+    {
+      "id": "lg-pr-hobe-2",
+      "designation": "Hobe Ldw",
+      "nationality": "prussian",
+      "side": "allied",
+      "type": "cavalry",
+      "echelon": "III",
+      "parentId": "lg_pr_hobe",
+      "combatStrength": 2,
+      "movementAllowance": 5,
+      "setupHex": 3112,
+      "entryTurn": null,
+      "entryHex": null
+    }
+  ],
+  "hexes": [
+    {
+      "id": 101,
+      "col": 1,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 102,
+      "col": 1,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 103,
+      "col": 1,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 104,
+      "col": 1,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 105,
+      "col": 1,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 106,
+      "col": 1,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0,
+      "roadNeighbors": [
+        206
+      ]
+    },
+    {
+      "id": 107,
+      "col": 1,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 108,
+      "col": 1,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 109,
+      "col": 1,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 110,
+      "col": 1,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 111,
+      "col": 1,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 112,
+      "col": 1,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 113,
+      "col": 1,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 114,
+      "col": 1,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 115,
+      "col": 1,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 116,
+      "col": 1,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 117,
+      "col": 1,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 118,
+      "col": 1,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 119,
+      "col": 1,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 120,
+      "col": 1,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 121,
+      "col": 1,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 122,
+      "col": 1,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 123,
+      "col": 1,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 124,
+      "col": 1,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 201,
+      "col": 2,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 202,
+      "col": 2,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 203,
+      "col": 2,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 204,
+      "col": 2,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 205,
+      "col": 2,
+      "row": 5,
+      "terrain": "woods",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 206,
+      "col": 2,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 142.0,
+      "roadNeighbors": [
+        106,
+        306
+      ]
+    },
+    {
+      "id": 207,
+      "col": 2,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 208,
+      "col": 2,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 209,
+      "col": 2,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 210,
+      "col": 2,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 211,
+      "col": 2,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 212,
+      "col": 2,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 213,
+      "col": 2,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 214,
+      "col": 2,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 215,
+      "col": 2,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 216,
+      "col": 2,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 217,
+      "col": 2,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 218,
+      "col": 2,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 219,
+      "col": 2,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 220,
+      "col": 2,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 221,
+      "col": 2,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 222,
+      "col": 2,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 223,
+      "col": 2,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 224,
+      "col": 2,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 301,
+      "col": 3,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 302,
+      "col": 3,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 303,
+      "col": 3,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 304,
+      "col": 3,
+      "row": 4,
+      "terrain": "woods",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 305,
+      "col": 3,
+      "row": 5,
+      "terrain": "woods",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 306,
+      "col": 3,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0,
+      "roadNeighbors": [
+        206,
+        406
+      ]
+    },
+    {
+      "id": 307,
+      "col": 3,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 308,
+      "col": 3,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 309,
+      "col": 3,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 310,
+      "col": 3,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 311,
+      "col": 3,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 312,
+      "col": 3,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 313,
+      "col": 3,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 314,
+      "col": 3,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 315,
+      "col": 3,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 316,
+      "col": 3,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 317,
+      "col": 3,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 318,
+      "col": 3,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 319,
+      "col": 3,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 320,
+      "col": 3,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 321,
+      "col": 3,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 322,
+      "col": 3,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 323,
+      "col": 3,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 324,
+      "col": 3,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 401,
+      "col": 4,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 402,
+      "col": 4,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 403,
+      "col": 4,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 404,
+      "col": 4,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 405,
+      "col": 4,
+      "row": 5,
+      "terrain": "woods",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 406,
+      "col": 4,
+      "row": 6,
+      "terrain": "building",
+      "elevation": "low",
+      "elevationMeters": 142.0,
+      "label": "Wagnel\u00e9e",
+      "roadNeighbors": [
+        306,
+        407,
+        506
+      ]
+    },
+    {
+      "id": 407,
+      "col": 4,
+      "row": 7,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 141.0,
+      "roadNeighbors": [
+        406,
+        508
+      ]
+    },
+    {
+      "id": 408,
+      "col": 4,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 409,
+      "col": 4,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 410,
+      "col": 4,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 411,
+      "col": 4,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 412,
+      "col": 4,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 413,
+      "col": 4,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 414,
+      "col": 4,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 415,
+      "col": 4,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 416,
+      "col": 4,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 417,
+      "col": 4,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 418,
+      "col": 4,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 419,
+      "col": 4,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 420,
+      "col": 4,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 421,
+      "col": 4,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 422,
+      "col": 4,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 423,
+      "col": 4,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 164.0
+    },
+    {
+      "id": 424,
+      "col": 4,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 166.0
+    },
+    {
+      "id": 501,
+      "col": 5,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 502,
+      "col": 5,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 503,
+      "col": 5,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 504,
+      "col": 5,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 505,
+      "col": 5,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 506,
+      "col": 5,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0,
+      "roadNeighbors": [
+        406,
+        605
+      ]
+    },
+    {
+      "id": 507,
+      "col": 5,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 508,
+      "col": 5,
+      "row": 8,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "roadNeighbors": [
+        407,
+        509
+      ]
+    },
+    {
+      "id": 509,
+      "col": 5,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "roadNeighbors": [
+        508,
+        609
+      ]
+    },
+    {
+      "id": 510,
+      "col": 5,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 511,
+      "col": 5,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 512,
+      "col": 5,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 513,
+      "col": 5,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 514,
+      "col": 5,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 515,
+      "col": 5,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 516,
+      "col": 5,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 517,
+      "col": 5,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 518,
+      "col": 5,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 519,
+      "col": 5,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 520,
+      "col": 5,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 521,
+      "col": 5,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 522,
+      "col": 5,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 523,
+      "col": 5,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 524,
+      "col": 5,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 601,
+      "col": 6,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 602,
+      "col": 6,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 603,
+      "col": 6,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 604,
+      "col": 6,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 605,
+      "col": 6,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 155.0,
+      "roadNeighbors": [
+        506,
+        706
+      ]
+    },
+    {
+      "id": 606,
+      "col": 6,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 607,
+      "col": 6,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 608,
+      "col": 6,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 609,
+      "col": 6,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 139.0,
+      "roadNeighbors": [
+        509,
+        610
+      ]
+    },
+    {
+      "id": 610,
+      "col": 6,
+      "row": 10,
+      "terrain": "building",
+      "elevation": "low",
+      "elevationMeters": 144.0,
+      "label": "Hameau",
+      "roadNeighbors": [
+        609,
+        711
+      ]
+    },
+    {
+      "id": 611,
+      "col": 6,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 612,
+      "col": 6,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 613,
+      "col": 6,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 614,
+      "col": 6,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 615,
+      "col": 6,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 616,
+      "col": 6,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 617,
+      "col": 6,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 618,
+      "col": 6,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 619,
+      "col": 6,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 620,
+      "col": 6,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 621,
+      "col": 6,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 622,
+      "col": 6,
+      "row": 22,
+      "terrain": "woods",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 623,
+      "col": 6,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 624,
+      "col": 6,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 701,
+      "col": 7,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 702,
+      "col": 7,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 703,
+      "col": 7,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 704,
+      "col": 7,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 705,
+      "col": 7,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 706,
+      "col": 7,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        605,
+        805
+      ]
+    },
+    {
+      "id": 707,
+      "col": 7,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 708,
+      "col": 7,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 709,
+      "col": 7,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 710,
+      "col": 7,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 711,
+      "col": 7,
+      "row": 11,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 139.0,
+      "roadNeighbors": [
+        610,
+        811
+      ]
+    },
+    {
+      "id": 712,
+      "col": 7,
+      "row": 12,
+      "terrain": "woods",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 713,
+      "col": 7,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 714,
+      "col": 7,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 715,
+      "col": 7,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 137.0
+    },
+    {
+      "id": 716,
+      "col": 7,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 717,
+      "col": 7,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 718,
+      "col": 7,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 719,
+      "col": 7,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 720,
+      "col": 7,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 721,
+      "col": 7,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 722,
+      "col": 7,
+      "row": 22,
+      "terrain": "woods",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 723,
+      "col": 7,
+      "row": 23,
+      "terrain": "woods",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 724,
+      "col": 7,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 801,
+      "col": 8,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 802,
+      "col": 8,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 803,
+      "col": 8,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 804,
+      "col": 8,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 805,
+      "col": 8,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0,
+      "roadNeighbors": [
+        706,
+        906
+      ]
+    },
+    {
+      "id": 806,
+      "col": 8,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 807,
+      "col": 8,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 808,
+      "col": 8,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 809,
+      "col": 8,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 141.0,
+      "roadNeighbors": [
+        810,
+        909
+      ]
+    },
+    {
+      "id": 810,
+      "col": 8,
+      "row": 10,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 138.0,
+      "roadNeighbors": [
+        809,
+        811
+      ]
+    },
+    {
+      "id": 811,
+      "col": 8,
+      "row": 11,
+      "terrain": "walled",
+      "elevation": "low",
+      "elevationMeters": 137.0,
+      "label": "St-Amand-la-Haye",
+      "roadNeighbors": [
+        711,
+        810,
+        812
+      ],
+      "objectiveTag": "primary_obj"
+    },
+    {
+      "id": 812,
+      "col": 8,
+      "row": 12,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 136.0,
+      "roadNeighbors": [
+        811,
+        913
+      ]
+    },
+    {
+      "id": 813,
+      "col": 8,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 814,
+      "col": 8,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 815,
+      "col": 8,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 816,
+      "col": 8,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 817,
+      "col": 8,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 818,
+      "col": 8,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 819,
+      "col": 8,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 820,
+      "col": 8,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 821,
+      "col": 8,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 822,
+      "col": 8,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 823,
+      "col": 8,
+      "row": 23,
+      "terrain": "woods",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 824,
+      "col": 8,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 164.0
+    },
+    {
+      "id": 901,
+      "col": 9,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 902,
+      "col": 9,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 903,
+      "col": 9,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 904,
+      "col": 9,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 905,
+      "col": 9,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 906,
+      "col": 9,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 155.0,
+      "roadNeighbors": [
+        805,
+        1005
+      ]
+    },
+    {
+      "id": 907,
+      "col": 9,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 908,
+      "col": 9,
+      "row": 8,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0,
+      "roadNeighbors": [
+        909,
+        1007
+      ]
+    },
+    {
+      "id": 909,
+      "col": 9,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 140.0,
+      "roadNeighbors": [
+        809,
+        908
+      ]
+    },
+    {
+      "id": 910,
+      "col": 9,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 911,
+      "col": 9,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 912,
+      "col": 9,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 913,
+      "col": 9,
+      "row": 13,
+      "terrain": "walled",
+      "elevation": "low",
+      "elevationMeters": 136.0,
+      "label": "Saint-Amand",
+      "roadNeighbors": [
+        812,
+        914
+      ],
+      "objectiveTag": "primary_obj"
+    },
+    {
+      "id": 914,
+      "col": 9,
+      "row": 14,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 139.0,
+      "roadNeighbors": [
+        913,
+        915
+      ]
+    },
+    {
+      "id": 915,
+      "col": 9,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 144.0,
+      "roadNeighbors": [
+        914,
+        916
+      ]
+    },
+    {
+      "id": 916,
+      "col": 9,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0,
+      "roadNeighbors": [
+        915,
+        917
+      ]
+    },
+    {
+      "id": 917,
+      "col": 9,
+      "row": 17,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0,
+      "roadNeighbors": [
+        916,
+        918
+      ]
+    },
+    {
+      "id": 918,
+      "col": 9,
+      "row": 18,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "roadNeighbors": [
+        917,
+        919
+      ]
+    },
+    {
+      "id": 919,
+      "col": 9,
+      "row": 19,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        918,
+        920
+      ]
+    },
+    {
+      "id": 920,
+      "col": 9,
+      "row": 20,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        919,
+        921
+      ]
+    },
+    {
+      "id": 921,
+      "col": 9,
+      "row": 21,
+      "terrain": "building",
+      "elevation": "crest",
+      "elevationMeters": 155.0,
+      "label": "Fleurus",
+      "roadNeighbors": [
+        920,
+        922,
+        1020
+      ],
+      "objectiveTag": "allied_obj"
+    },
+    {
+      "id": 922,
+      "col": 9,
+      "row": 22,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 160.0,
+      "roadNeighbors": [
+        921,
+        923
+      ]
+    },
+    {
+      "id": 923,
+      "col": 9,
+      "row": 23,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 163.0,
+      "roadNeighbors": [
+        922,
+        924
+      ]
+    },
+    {
+      "id": 924,
+      "col": 9,
+      "row": 24,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 165.0,
+      "roadNeighbors": [
+        923
+      ]
+    },
+    {
+      "id": 1001,
+      "col": 10,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1002,
+      "col": 10,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1003,
+      "col": 10,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1004,
+      "col": 10,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 1005,
+      "col": 10,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0,
+      "roadNeighbors": [
+        906,
+        1106
+      ]
+    },
+    {
+      "id": 1006,
+      "col": 10,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        1007,
+        1106
+      ]
+    },
+    {
+      "id": 1007,
+      "col": 10,
+      "row": 7,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 144.0,
+      "roadNeighbors": [
+        908,
+        1006
+      ]
+    },
+    {
+      "id": 1008,
+      "col": 10,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 1009,
+      "col": 10,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 1010,
+      "col": 10,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 1011,
+      "col": 10,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1012,
+      "col": 10,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 1013,
+      "col": 10,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 135.0
+    },
+    {
+      "id": 1014,
+      "col": 10,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 1015,
+      "col": 10,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 1016,
+      "col": 10,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 1017,
+      "col": 10,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1018,
+      "col": 10,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1019,
+      "col": 10,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1020,
+      "col": 10,
+      "row": 20,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 160.0,
+      "roadNeighbors": [
+        921,
+        1120
+      ]
+    },
+    {
+      "id": 1021,
+      "col": 10,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 1022,
+      "col": 10,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 1023,
+      "col": 10,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 1024,
+      "col": 10,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 1101,
+      "col": 11,
+      "row": 1,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 146.0,
+      "roadNeighbors": [
+        1102
+      ]
+    },
+    {
+      "id": 1102,
+      "col": 11,
+      "row": 2,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0,
+      "roadNeighbors": [
+        1101,
+        1103
+      ]
+    },
+    {
+      "id": 1103,
+      "col": 11,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0,
+      "roadNeighbors": [
+        1102,
+        1104
+      ]
+    },
+    {
+      "id": 1104,
+      "col": 11,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0,
+      "roadNeighbors": [
+        1103,
+        1105
+      ]
+    },
+    {
+      "id": 1105,
+      "col": 11,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0,
+      "roadNeighbors": [
+        1104,
+        1106
+      ]
+    },
+    {
+      "id": 1106,
+      "col": 11,
+      "row": 6,
+      "terrain": "building",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0,
+      "label": "Brye",
+      "roadNeighbors": [
+        1005,
+        1006,
+        1105,
+        1205,
+        1206
+      ],
+      "objectiveTag": "primary_obj"
+    },
+    {
+      "id": 1107,
+      "col": 11,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1108,
+      "col": 11,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1109,
+      "col": 11,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 1110,
+      "col": 11,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 1111,
+      "col": 11,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1112,
+      "col": 11,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 1113,
+      "col": 11,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 1114,
+      "col": 11,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 135.0
+    },
+    {
+      "id": 1115,
+      "col": 11,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 1116,
+      "col": 11,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 1117,
+      "col": 11,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 1118,
+      "col": 11,
+      "row": 18,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        1119,
+        1217
+      ]
+    },
+    {
+      "id": 1119,
+      "col": 11,
+      "row": 19,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0,
+      "roadNeighbors": [
+        1118,
+        1120
+      ]
+    },
+    {
+      "id": 1120,
+      "col": 11,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0,
+      "label": "Moulin Naveau",
+      "roadNeighbors": [
+        1020,
+        1119,
+        1219
+      ],
+      "objectiveTag": "allied_obj"
+    },
+    {
+      "id": 1121,
+      "col": 11,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1122,
+      "col": 11,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 1123,
+      "col": 11,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 1124,
+      "col": 11,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 1201,
+      "col": 12,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1202,
+      "col": 12,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1203,
+      "col": 12,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1204,
+      "col": 12,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1205,
+      "col": 12,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        1106,
+        1305
+      ]
+    },
+    {
+      "id": 1206,
+      "col": 12,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 153.0,
+      "label": "Bussy Mill",
+      "roadNeighbors": [
+        1106,
+        1307
+      ],
+      "objectiveTag": "primary_obj"
+    },
+    {
+      "id": 1207,
+      "col": 12,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1208,
+      "col": 12,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1209,
+      "col": 12,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 1210,
+      "col": 12,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 1211,
+      "col": 12,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 127.0
+    },
+    {
+      "id": 1212,
+      "col": 12,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 135.0
+    },
+    {
+      "id": 1213,
+      "col": 12,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 1214,
+      "col": 12,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 1215,
+      "col": 12,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 1216,
+      "col": 12,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 142.0,
+      "roadNeighbors": [
+        1217,
+        1316
+      ]
+    },
+    {
+      "id": 1217,
+      "col": 12,
+      "row": 17,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 143.0,
+      "roadNeighbors": [
+        1118,
+        1216
+      ]
+    },
+    {
+      "id": 1218,
+      "col": 12,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 1219,
+      "col": 12,
+      "row": 19,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0,
+      "roadNeighbors": [
+        1120,
+        1319
+      ]
+    },
+    {
+      "id": 1220,
+      "col": 12,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1221,
+      "col": 12,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 1222,
+      "col": 12,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1223,
+      "col": 12,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1224,
+      "col": 12,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 1301,
+      "col": 13,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1302,
+      "col": 13,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 1303,
+      "col": 13,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1304,
+      "col": 13,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 1305,
+      "col": 13,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0,
+      "roadNeighbors": [
+        1205,
+        1404
+      ]
+    },
+    {
+      "id": 1306,
+      "col": 13,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1307,
+      "col": 13,
+      "row": 7,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 156.0,
+      "roadNeighbors": [
+        1206,
+        1407
+      ]
+    },
+    {
+      "id": 1308,
+      "col": 13,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1309,
+      "col": 13,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 1310,
+      "col": 13,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 1311,
+      "col": 13,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1312,
+      "col": 13,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 137.0
+    },
+    {
+      "id": 1313,
+      "col": 13,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 1314,
+      "col": 13,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1315,
+      "col": 13,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        1316,
+        1414
+      ]
+    },
+    {
+      "id": 1316,
+      "col": 13,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        1216,
+        1315
+      ]
+    },
+    {
+      "id": 1317,
+      "col": 13,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 1318,
+      "col": 13,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 1319,
+      "col": 13,
+      "row": 19,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0,
+      "roadNeighbors": [
+        1219,
+        1418
+      ]
+    },
+    {
+      "id": 1320,
+      "col": 13,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1321,
+      "col": 13,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1322,
+      "col": 13,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1323,
+      "col": 13,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1324,
+      "col": 13,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 1401,
+      "col": 14,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1402,
+      "col": 14,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1403,
+      "col": 14,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1404,
+      "col": 14,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 156.0,
+      "roadNeighbors": [
+        1305,
+        1504
+      ]
+    },
+    {
+      "id": 1405,
+      "col": 14,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1406,
+      "col": 14,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1407,
+      "col": 14,
+      "row": 7,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0,
+      "roadNeighbors": [
+        1307,
+        1508
+      ]
+    },
+    {
+      "id": 1408,
+      "col": 14,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 1409,
+      "col": 14,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 1410,
+      "col": 14,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 1411,
+      "col": 14,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 1412,
+      "col": 14,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 1413,
+      "col": 14,
+      "row": 13,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "roadNeighbors": [
+        1414,
+        1513
+      ]
+    },
+    {
+      "id": 1414,
+      "col": 14,
+      "row": 14,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0,
+      "roadNeighbors": [
+        1315,
+        1413
+      ]
+    },
+    {
+      "id": 1415,
+      "col": 14,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1416,
+      "col": 14,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1417,
+      "col": 14,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1418,
+      "col": 14,
+      "row": 18,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0,
+      "roadNeighbors": [
+        1319,
+        1518
+      ]
+    },
+    {
+      "id": 1419,
+      "col": 14,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1420,
+      "col": 14,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 1421,
+      "col": 14,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 1422,
+      "col": 14,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 1423,
+      "col": 14,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 164.0
+    },
+    {
+      "id": 1424,
+      "col": 14,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 1501,
+      "col": 15,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1502,
+      "col": 15,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 1503,
+      "col": 15,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1504,
+      "col": 15,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0,
+      "roadNeighbors": [
+        1404,
+        1603
+      ]
+    },
+    {
+      "id": 1505,
+      "col": 15,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1506,
+      "col": 15,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1507,
+      "col": 15,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1508,
+      "col": 15,
+      "row": 8,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        1407,
+        1608
+      ]
+    },
+    {
+      "id": 1509,
+      "col": 15,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 1510,
+      "col": 15,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 1511,
+      "col": 15,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 137.0
+    },
+    {
+      "id": 1512,
+      "col": 15,
+      "row": 12,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 146.0,
+      "roadNeighbors": [
+        1513,
+        1611
+      ]
+    },
+    {
+      "id": 1513,
+      "col": 15,
+      "row": 13,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 142.0,
+      "roadNeighbors": [
+        1413,
+        1512
+      ]
+    },
+    {
+      "id": 1514,
+      "col": 15,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1515,
+      "col": 15,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1516,
+      "col": 15,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 1517,
+      "col": 15,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 1518,
+      "col": 15,
+      "row": 18,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 158.0,
+      "roadNeighbors": [
+        1418,
+        1617
+      ]
+    },
+    {
+      "id": 1519,
+      "col": 15,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1520,
+      "col": 15,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1521,
+      "col": 15,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 1522,
+      "col": 15,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 1523,
+      "col": 15,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 1524,
+      "col": 15,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1601,
+      "col": 16,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1602,
+      "col": 16,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1603,
+      "col": 16,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0,
+      "roadNeighbors": [
+        1504,
+        1703
+      ]
+    },
+    {
+      "id": 1604,
+      "col": 16,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 1605,
+      "col": 16,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1606,
+      "col": 16,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1607,
+      "col": 16,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 1608,
+      "col": 16,
+      "row": 8,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 138.0,
+      "roadNeighbors": [
+        1508,
+        1709
+      ]
+    },
+    {
+      "id": 1609,
+      "col": 16,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 133.0
+    },
+    {
+      "id": 1610,
+      "col": 16,
+      "row": 10,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 136.0,
+      "roadNeighbors": [
+        1611,
+        1710
+      ]
+    },
+    {
+      "id": 1611,
+      "col": 16,
+      "row": 11,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 146.0,
+      "roadNeighbors": [
+        1512,
+        1610
+      ]
+    },
+    {
+      "id": 1612,
+      "col": 16,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 1613,
+      "col": 16,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1614,
+      "col": 16,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1615,
+      "col": 16,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1616,
+      "col": 16,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 1617,
+      "col": 16,
+      "row": 17,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 158.0,
+      "roadNeighbors": [
+        1518,
+        1717
+      ]
+    },
+    {
+      "id": 1618,
+      "col": 16,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1619,
+      "col": 16,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1620,
+      "col": 16,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 1621,
+      "col": 16,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1622,
+      "col": 16,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1623,
+      "col": 16,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 1624,
+      "col": 16,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1701,
+      "col": 17,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1702,
+      "col": 17,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 1703,
+      "col": 17,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0,
+      "roadNeighbors": [
+        1603,
+        1803
+      ]
+    },
+    {
+      "id": 1704,
+      "col": 17,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 1705,
+      "col": 17,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1706,
+      "col": 17,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1707,
+      "col": 17,
+      "row": 7,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 140.0,
+      "roadNeighbors": [
+        1708,
+        1806
+      ]
+    },
+    {
+      "id": 1708,
+      "col": 17,
+      "row": 8,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 137.0,
+      "roadNeighbors": [
+        1707,
+        1709
+      ]
+    },
+    {
+      "id": 1709,
+      "col": 17,
+      "row": 9,
+      "terrain": "walled",
+      "elevation": "low",
+      "elevationMeters": 132.0,
+      "label": "Ligny (Church)",
+      "roadNeighbors": [
+        1608,
+        1708,
+        1710,
+        1809
+      ],
+      "objectiveTag": "primary_obj"
+    },
+    {
+      "id": 1710,
+      "col": 17,
+      "row": 10,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 132.0,
+      "roadNeighbors": [
+        1610,
+        1709
+      ]
+    },
+    {
+      "id": 1711,
+      "col": 17,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 1712,
+      "col": 17,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 1713,
+      "col": 17,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1714,
+      "col": 17,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 1715,
+      "col": 17,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1716,
+      "col": 17,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 1717,
+      "col": 17,
+      "row": 17,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 156.0,
+      "roadNeighbors": [
+        1617,
+        1816
+      ]
+    },
+    {
+      "id": 1718,
+      "col": 17,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1719,
+      "col": 17,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 1720,
+      "col": 17,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1721,
+      "col": 17,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 1722,
+      "col": 17,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1723,
+      "col": 17,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1724,
+      "col": 17,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1801,
+      "col": 18,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1802,
+      "col": 18,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1803,
+      "col": 18,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        1703,
+        1903
+      ]
+    },
+    {
+      "id": 1804,
+      "col": 18,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 1805,
+      "col": 18,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0,
+      "roadNeighbors": [
+        1806,
+        1905
+      ]
+    },
+    {
+      "id": 1806,
+      "col": 18,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 144.0,
+      "roadNeighbors": [
+        1707,
+        1805
+      ]
+    },
+    {
+      "id": 1807,
+      "col": 18,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 133.0
+    },
+    {
+      "id": 1808,
+      "col": 18,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 131.0
+    },
+    {
+      "id": 1809,
+      "col": 18,
+      "row": 9,
+      "terrain": "fortified",
+      "elevation": "low",
+      "elevationMeters": 134.0,
+      "label": "Ligny (Ch\u00e2teau)",
+      "roadNeighbors": [
+        1709,
+        1909
+      ],
+      "objectiveTag": "primary_obj"
+    },
+    {
+      "id": 1810,
+      "col": 18,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 1811,
+      "col": 18,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 1812,
+      "col": 18,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1813,
+      "col": 18,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 1814,
+      "col": 18,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1815,
+      "col": 18,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1816,
+      "col": 18,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 155.0,
+      "roadNeighbors": [
+        1717,
+        1916
+      ]
+    },
+    {
+      "id": 1817,
+      "col": 18,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1818,
+      "col": 18,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1819,
+      "col": 18,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1820,
+      "col": 18,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 1821,
+      "col": 18,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1822,
+      "col": 18,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1823,
+      "col": 18,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1824,
+      "col": 18,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 1901,
+      "col": 19,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 1902,
+      "col": 19,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1903,
+      "col": 19,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        1803,
+        2003
+      ]
+    },
+    {
+      "id": 1904,
+      "col": 19,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 141.0,
+      "roadNeighbors": [
+        1905,
+        2003
+      ]
+    },
+    {
+      "id": 1905,
+      "col": 19,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "roadNeighbors": [
+        1805,
+        1904
+      ]
+    },
+    {
+      "id": 1906,
+      "col": 19,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 1907,
+      "col": 19,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 1908,
+      "col": 19,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 130.0
+    },
+    {
+      "id": 1909,
+      "col": 19,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 135.0,
+      "roadNeighbors": [
+        1809,
+        2009
+      ]
+    },
+    {
+      "id": 1910,
+      "col": 19,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 1911,
+      "col": 19,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1912,
+      "col": 19,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1913,
+      "col": 19,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 1914,
+      "col": 19,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1915,
+      "col": 19,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 1916,
+      "col": 19,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        1816,
+        2015
+      ]
+    },
+    {
+      "id": 1917,
+      "col": 19,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 1918,
+      "col": 19,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1919,
+      "col": 19,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1920,
+      "col": 19,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 1921,
+      "col": 19,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1922,
+      "col": 19,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 1923,
+      "col": 19,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 1924,
+      "col": 19,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2001,
+      "col": 20,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2002,
+      "col": 20,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2003,
+      "col": 20,
+      "row": 3,
+      "terrain": "building",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "label": "Sombreffe",
+      "roadNeighbors": [
+        1903,
+        1904,
+        2103,
+        2104
+      ],
+      "objectiveTag": "french_obj"
+    },
+    {
+      "id": 2004,
+      "col": 20,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 2005,
+      "col": 20,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2006,
+      "col": 20,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 2007,
+      "col": 20,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 135.0
+    },
+    {
+      "id": 2008,
+      "col": 20,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 134.0
+    },
+    {
+      "id": 2009,
+      "col": 20,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 141.0,
+      "roadNeighbors": [
+        1909,
+        2110
+      ]
+    },
+    {
+      "id": 2010,
+      "col": 20,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2011,
+      "col": 20,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 2012,
+      "col": 20,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2013,
+      "col": 20,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2014,
+      "col": 20,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2015,
+      "col": 20,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0,
+      "roadNeighbors": [
+        1916,
+        2115
+      ]
+    },
+    {
+      "id": 2016,
+      "col": 20,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2017,
+      "col": 20,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2018,
+      "col": 20,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 2019,
+      "col": 20,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2020,
+      "col": 20,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 2021,
+      "col": 20,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 2022,
+      "col": 20,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2023,
+      "col": 20,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 2024,
+      "col": 20,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2101,
+      "col": 21,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2102,
+      "col": 21,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 2103,
+      "col": 21,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 144.0,
+      "roadNeighbors": [
+        2003,
+        2202
+      ]
+    },
+    {
+      "id": 2104,
+      "col": 21,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 136.0,
+      "roadNeighbors": [
+        2003,
+        2203
+      ]
+    },
+    {
+      "id": 2105,
+      "col": 21,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 2106,
+      "col": 21,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 2107,
+      "col": 21,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 135.0
+    },
+    {
+      "id": 2108,
+      "col": 21,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 132.0
+    },
+    {
+      "id": 2109,
+      "col": 21,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 130.0
+    },
+    {
+      "id": 2110,
+      "col": 21,
+      "row": 10,
+      "terrain": "building",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "label": "Mont-Potriaux",
+      "roadNeighbors": [
+        2009,
+        2209
+      ]
+    },
+    {
+      "id": 2111,
+      "col": 21,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2112,
+      "col": 21,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 2113,
+      "col": 21,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2114,
+      "col": 21,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2115,
+      "col": 21,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 145.0,
+      "roadNeighbors": [
+        2015,
+        2214
+      ]
+    },
+    {
+      "id": 2116,
+      "col": 21,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 2117,
+      "col": 21,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2118,
+      "col": 21,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2119,
+      "col": 21,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2120,
+      "col": 21,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 2121,
+      "col": 21,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2122,
+      "col": 21,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 2123,
+      "col": 21,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2124,
+      "col": 21,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2201,
+      "col": 22,
+      "row": 1,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0,
+      "roadNeighbors": [
+        2202,
+        2301
+      ]
+    },
+    {
+      "id": 2202,
+      "col": 22,
+      "row": 2,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0,
+      "roadNeighbors": [
+        2103,
+        2201
+      ]
+    },
+    {
+      "id": 2203,
+      "col": 22,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        2104,
+        2304
+      ]
+    },
+    {
+      "id": 2204,
+      "col": 22,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 2205,
+      "col": 22,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 2206,
+      "col": 22,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 2207,
+      "col": 22,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2208,
+      "col": 22,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 129.0
+    },
+    {
+      "id": 2209,
+      "col": 22,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 132.0,
+      "roadNeighbors": [
+        2110,
+        2309
+      ]
+    },
+    {
+      "id": 2210,
+      "col": 22,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2211,
+      "col": 22,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2212,
+      "col": 22,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 2213,
+      "col": 22,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2214,
+      "col": 22,
+      "row": 14,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 146.0,
+      "roadNeighbors": [
+        2115,
+        2315
+      ]
+    },
+    {
+      "id": 2215,
+      "col": 22,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 2216,
+      "col": 22,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2217,
+      "col": 22,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2218,
+      "col": 22,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2219,
+      "col": 22,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 2220,
+      "col": 22,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 2221,
+      "col": 22,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2222,
+      "col": 22,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2223,
+      "col": 22,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2224,
+      "col": 22,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 2301,
+      "col": 23,
+      "row": 1,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0,
+      "roadNeighbors": [
+        2201
+      ]
+    },
+    {
+      "id": 2302,
+      "col": 23,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 2303,
+      "col": 23,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2304,
+      "col": 23,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        2203,
+        2403
+      ]
+    },
+    {
+      "id": 2305,
+      "col": 23,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2306,
+      "col": 23,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 2307,
+      "col": 23,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2308,
+      "col": 23,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 134.0
+    },
+    {
+      "id": 2309,
+      "col": 23,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 128.0,
+      "roadNeighbors": [
+        2209,
+        2409
+      ]
+    },
+    {
+      "id": 2310,
+      "col": 23,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 2311,
+      "col": 23,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 2312,
+      "col": 23,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 134.0
+    },
+    {
+      "id": 2313,
+      "col": 23,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 2314,
+      "col": 23,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2315,
+      "col": 23,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 133.0,
+      "roadNeighbors": [
+        2214,
+        2414
+      ]
+    },
+    {
+      "id": 2316,
+      "col": 23,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 2317,
+      "col": 23,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2318,
+      "col": 23,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2319,
+      "col": 23,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 2320,
+      "col": 23,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 2321,
+      "col": 23,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2322,
+      "col": 23,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 2323,
+      "col": 23,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 2324,
+      "col": 23,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2401,
+      "col": 24,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 2402,
+      "col": 24,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 2403,
+      "col": 24,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0,
+      "roadNeighbors": [
+        2304,
+        2504
+      ]
+    },
+    {
+      "id": 2404,
+      "col": 24,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 2405,
+      "col": 24,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 2406,
+      "col": 24,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2407,
+      "col": 24,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 2408,
+      "col": 24,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 128.0
+    },
+    {
+      "id": 2409,
+      "col": 24,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 141.0,
+      "roadNeighbors": [
+        2309,
+        2510
+      ]
+    },
+    {
+      "id": 2410,
+      "col": 24,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 2411,
+      "col": 24,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 129.0
+    },
+    {
+      "id": 2412,
+      "col": 24,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 123.0
+    },
+    {
+      "id": 2413,
+      "col": 24,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 2414,
+      "col": 24,
+      "row": 14,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 136.0,
+      "roadNeighbors": [
+        2315,
+        2515
+      ]
+    },
+    {
+      "id": 2415,
+      "col": 24,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 2416,
+      "col": 24,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2417,
+      "col": 24,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 2418,
+      "col": 24,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 2419,
+      "col": 24,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 2420,
+      "col": 24,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2421,
+      "col": 24,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 2422,
+      "col": 24,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 2423,
+      "col": 24,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 2424,
+      "col": 24,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2501,
+      "col": 25,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 2502,
+      "col": 25,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 2503,
+      "col": 25,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 2504,
+      "col": 25,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0,
+      "roadNeighbors": [
+        2403,
+        2603
+      ]
+    },
+    {
+      "id": 2505,
+      "col": 25,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2506,
+      "col": 25,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2507,
+      "col": 25,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 137.0
+    },
+    {
+      "id": 2508,
+      "col": 25,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 2509,
+      "col": 25,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 131.0
+    },
+    {
+      "id": 2510,
+      "col": 25,
+      "row": 10,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 136.0,
+      "roadNeighbors": [
+        2409,
+        2610
+      ]
+    },
+    {
+      "id": 2511,
+      "col": 25,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 124.0
+    },
+    {
+      "id": 2512,
+      "col": 25,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 128.0
+    },
+    {
+      "id": 2513,
+      "col": 25,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 2514,
+      "col": 25,
+      "row": 14,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 124.0,
+      "roadNeighbors": [
+        2515,
+        2613
+      ]
+    },
+    {
+      "id": 2515,
+      "col": 25,
+      "row": 15,
+      "terrain": "building",
+      "elevation": "low",
+      "elevationMeters": 144.0,
+      "label": "Boign\u00e9e",
+      "roadNeighbors": [
+        2414,
+        2514,
+        2615
+      ]
+    },
+    {
+      "id": 2516,
+      "col": 25,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 2517,
+      "col": 25,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2518,
+      "col": 25,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2519,
+      "col": 25,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 2520,
+      "col": 25,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 2521,
+      "col": 25,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 2522,
+      "col": 25,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2523,
+      "col": 25,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2524,
+      "col": 25,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2601,
+      "col": 26,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": 2602,
+      "col": 26,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 166.0
+    },
+    {
+      "id": 2603,
+      "col": 26,
+      "row": 3,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 157.0,
+      "roadNeighbors": [
+        2504,
+        2704
+      ]
+    },
+    {
+      "id": 2604,
+      "col": 26,
+      "row": 4,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2605,
+      "col": 26,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 2606,
+      "col": 26,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 2607,
+      "col": 26,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 2608,
+      "col": 26,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 127.0
+    },
+    {
+      "id": 2609,
+      "col": 26,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 131.0
+    },
+    {
+      "id": 2610,
+      "col": 26,
+      "row": 10,
+      "terrain": "walled",
+      "elevation": "low",
+      "elevationMeters": 125.0,
+      "label": "Tongrenelle",
+      "roadNeighbors": [
+        2510,
+        2710
+      ]
+    },
+    {
+      "id": 2611,
+      "col": 26,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 2612,
+      "col": 26,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2613,
+      "col": 26,
+      "row": 13,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 132.0,
+      "roadNeighbors": [
+        2514,
+        2713
+      ]
+    },
+    {
+      "id": 2614,
+      "col": 26,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 2615,
+      "col": 26,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        2515,
+        2716
+      ]
+    },
+    {
+      "id": 2616,
+      "col": 26,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2617,
+      "col": 26,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 2618,
+      "col": 26,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 2619,
+      "col": 26,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 2620,
+      "col": 26,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2621,
+      "col": 26,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 2622,
+      "col": 26,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2623,
+      "col": 26,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2624,
+      "col": 26,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2701,
+      "col": 27,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": 2702,
+      "col": 27,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 2703,
+      "col": 27,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 2704,
+      "col": 27,
+      "row": 4,
+      "terrain": "building",
+      "elevation": "crest",
+      "elevationMeters": 153.0,
+      "label": "Point du Jour",
+      "roadNeighbors": [
+        2603,
+        2705,
+        2804
+      ]
+    },
+    {
+      "id": 2705,
+      "col": 27,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        2704,
+        2805
+      ]
+    },
+    {
+      "id": 2706,
+      "col": 27,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 2707,
+      "col": 27,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2708,
+      "col": 27,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 2709,
+      "col": 27,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 129.0
+    },
+    {
+      "id": 2710,
+      "col": 27,
+      "row": 10,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 125.0,
+      "roadNeighbors": [
+        2610,
+        2809
+      ]
+    },
+    {
+      "id": 2711,
+      "col": 27,
+      "row": 11,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 140.0,
+      "roadNeighbors": [
+        2712,
+        2810
+      ]
+    },
+    {
+      "id": 2712,
+      "col": 27,
+      "row": 12,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0,
+      "roadNeighbors": [
+        2711,
+        2713
+      ]
+    },
+    {
+      "id": 2713,
+      "col": 27,
+      "row": 13,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 139.0,
+      "roadNeighbors": [
+        2613,
+        2712
+      ]
+    },
+    {
+      "id": 2714,
+      "col": 27,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 124.0
+    },
+    {
+      "id": 2715,
+      "col": 27,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2716,
+      "col": 27,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 158.0,
+      "roadNeighbors": [
+        2615,
+        2815
+      ]
+    },
+    {
+      "id": 2717,
+      "col": 27,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 2718,
+      "col": 27,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2719,
+      "col": 27,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2720,
+      "col": 27,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 2721,
+      "col": 27,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 136.0
+    },
+    {
+      "id": 2722,
+      "col": 27,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 2723,
+      "col": 27,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2724,
+      "col": 27,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 2801,
+      "col": 28,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 2802,
+      "col": 28,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 2803,
+      "col": 28,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2804,
+      "col": 28,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        2704,
+        2904
+      ]
+    },
+    {
+      "id": 2805,
+      "col": 28,
+      "row": 5,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0,
+      "roadNeighbors": [
+        2705,
+        2806
+      ]
+    },
+    {
+      "id": 2806,
+      "col": 28,
+      "row": 6,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 156.0,
+      "roadNeighbors": [
+        2805,
+        2907
+      ]
+    },
+    {
+      "id": 2807,
+      "col": 28,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 2808,
+      "col": 28,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 134.0
+    },
+    {
+      "id": 2809,
+      "col": 28,
+      "row": 9,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 134.0,
+      "roadNeighbors": [
+        2710,
+        2810,
+        2909
+      ]
+    },
+    {
+      "id": 2810,
+      "col": 28,
+      "row": 10,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 143.0,
+      "roadNeighbors": [
+        2711,
+        2809
+      ]
+    },
+    {
+      "id": 2811,
+      "col": 28,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2812,
+      "col": 28,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 2813,
+      "col": 28,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 122.0
+    },
+    {
+      "id": 2814,
+      "col": 28,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2815,
+      "col": 28,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 156.0,
+      "roadNeighbors": [
+        2716,
+        2916
+      ]
+    },
+    {
+      "id": 2816,
+      "col": 28,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2817,
+      "col": 28,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2818,
+      "col": 28,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 2819,
+      "col": 28,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 2820,
+      "col": 28,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 133.0
+    },
+    {
+      "id": 2821,
+      "col": 28,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 2822,
+      "col": 28,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2823,
+      "col": 28,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2824,
+      "col": 28,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 2901,
+      "col": 29,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 2902,
+      "col": 29,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 2903,
+      "col": 29,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2904,
+      "col": 29,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 157.0,
+      "roadNeighbors": [
+        2804,
+        3004
+      ]
+    },
+    {
+      "id": 2905,
+      "col": 29,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 2906,
+      "col": 29,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 2907,
+      "col": 29,
+      "row": 7,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 155.0,
+      "roadNeighbors": [
+        2806,
+        2908
+      ]
+    },
+    {
+      "id": 2908,
+      "col": 29,
+      "row": 8,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 146.0,
+      "roadNeighbors": [
+        2907,
+        2909
+      ]
+    },
+    {
+      "id": 2909,
+      "col": 29,
+      "row": 9,
+      "terrain": "building",
+      "elevation": "low",
+      "elevationMeters": 144.0,
+      "label": "Tongrinne",
+      "roadNeighbors": [
+        2809,
+        2908
+      ]
+    },
+    {
+      "id": 2910,
+      "col": 29,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2911,
+      "col": 29,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 2912,
+      "col": 29,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 2913,
+      "col": 29,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 124.0
+    },
+    {
+      "id": 2914,
+      "col": 29,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 133.0
+    },
+    {
+      "id": 2915,
+      "col": 29,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 2916,
+      "col": 29,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0,
+      "roadNeighbors": [
+        2815,
+        3015
+      ]
+    },
+    {
+      "id": 2917,
+      "col": 29,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 2918,
+      "col": 29,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 2919,
+      "col": 29,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 131.0
+    },
+    {
+      "id": 2920,
+      "col": 29,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 2921,
+      "col": 29,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2922,
+      "col": 29,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 2923,
+      "col": 29,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 2924,
+      "col": 29,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 3001,
+      "col": 30,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 3002,
+      "col": 30,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 3003,
+      "col": 30,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 3004,
+      "col": 30,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 156.0,
+      "roadNeighbors": [
+        2904,
+        3104
+      ]
+    },
+    {
+      "id": 3005,
+      "col": 30,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 3006,
+      "col": 30,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 3007,
+      "col": 30,
+      "row": 7,
+      "terrain": "woods",
+      "elevation": "shoulder",
+      "elevationMeters": 152.0
+    },
+    {
+      "id": 3008,
+      "col": 30,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 3009,
+      "col": 30,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 3010,
+      "col": 30,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 3011,
+      "col": 30,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 3012,
+      "col": 30,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 134.0
+    },
+    {
+      "id": 3013,
+      "col": 30,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 3014,
+      "col": 30,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 119.0
+    },
+    {
+      "id": 3015,
+      "col": 30,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0,
+      "roadNeighbors": [
+        2916,
+        3116
+      ]
+    },
+    {
+      "id": 3016,
+      "col": 30,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 3017,
+      "col": 30,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 3018,
+      "col": 30,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 3019,
+      "col": 30,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 132.0
+    },
+    {
+      "id": 3020,
+      "col": 30,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 148.0
+    },
+    {
+      "id": 3021,
+      "col": 30,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 151.0
+    },
+    {
+      "id": 3022,
+      "col": 30,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 3023,
+      "col": 30,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 3024,
+      "col": 30,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 3101,
+      "col": 31,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 3102,
+      "col": 31,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 166.0
+    },
+    {
+      "id": 3103,
+      "col": 31,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 3104,
+      "col": 31,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 159.0,
+      "roadNeighbors": [
+        3004,
+        3204
+      ]
+    },
+    {
+      "id": 3105,
+      "col": 31,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 3106,
+      "col": 31,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 3107,
+      "col": 31,
+      "row": 7,
+      "terrain": "woods",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 3108,
+      "col": 31,
+      "row": 8,
+      "terrain": "woods",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 3109,
+      "col": 31,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 3110,
+      "col": 31,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 3111,
+      "col": 31,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 146.0
+    },
+    {
+      "id": 3112,
+      "col": 31,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 3113,
+      "col": 31,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 3114,
+      "col": 31,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 3115,
+      "col": 31,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 3116,
+      "col": 31,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 134.0,
+      "roadNeighbors": [
+        3015,
+        3215
+      ]
+    },
+    {
+      "id": 3117,
+      "col": 31,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 138.0
+    },
+    {
+      "id": 3118,
+      "col": 31,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 3119,
+      "col": 31,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 3120,
+      "col": 31,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 139.0
+    },
+    {
+      "id": 3121,
+      "col": 31,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 3122,
+      "col": 31,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 3123,
+      "col": 31,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 160.0
+    },
+    {
+      "id": 3124,
+      "col": 31,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 3201,
+      "col": 32,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 3202,
+      "col": 32,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": 3203,
+      "col": 32,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 161.0
+    },
+    {
+      "id": 3204,
+      "col": 32,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 168.0,
+      "roadNeighbors": [
+        3104,
+        3304
+      ]
+    },
+    {
+      "id": 3205,
+      "col": 32,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 164.0
+    },
+    {
+      "id": 3206,
+      "col": 32,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 3207,
+      "col": 32,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 3208,
+      "col": 32,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": 3209,
+      "col": 32,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 166.0
+    },
+    {
+      "id": 3210,
+      "col": 32,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 3211,
+      "col": 32,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 153.0
+    },
+    {
+      "id": 3212,
+      "col": 32,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 3213,
+      "col": 32,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 134.0
+    },
+    {
+      "id": 3214,
+      "col": 32,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 124.0
+    },
+    {
+      "id": 3215,
+      "col": 32,
+      "row": 15,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 127.0,
+      "roadNeighbors": [
+        3116,
+        3316
+      ]
+    },
+    {
+      "id": 3216,
+      "col": 32,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 127.0
+    },
+    {
+      "id": 3217,
+      "col": 32,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 3218,
+      "col": 32,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 144.0
+    },
+    {
+      "id": 3219,
+      "col": 32,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 3220,
+      "col": 32,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 3221,
+      "col": 32,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 170.0
+    },
+    {
+      "id": 3222,
+      "col": 32,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 170.0
+    },
+    {
+      "id": 3223,
+      "col": 32,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 159.0
+    },
+    {
+      "id": 3224,
+      "col": 32,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 3301,
+      "col": 33,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 168.0
+    },
+    {
+      "id": 3302,
+      "col": 33,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 171.0
+    },
+    {
+      "id": 3303,
+      "col": 33,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 164.0
+    },
+    {
+      "id": 3304,
+      "col": 33,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 164.0,
+      "roadNeighbors": [
+        3204,
+        3404
+      ]
+    },
+    {
+      "id": 3305,
+      "col": 33,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 169.0
+    },
+    {
+      "id": 3306,
+      "col": 33,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": 3307,
+      "col": 33,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 3308,
+      "col": 33,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 3309,
+      "col": 33,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 3310,
+      "col": 33,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 3311,
+      "col": 33,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 3312,
+      "col": 33,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 3313,
+      "col": 33,
+      "row": 13,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 143.0
+    },
+    {
+      "id": 3314,
+      "col": 33,
+      "row": 14,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 134.0,
+      "roadNeighbors": [
+        3315,
+        3413
+      ]
+    },
+    {
+      "id": 3315,
+      "col": 33,
+      "row": 15,
+      "terrain": "building",
+      "elevation": "low",
+      "elevationMeters": 124.0,
+      "label": "Bal\u00e2tre",
+      "roadNeighbors": [
+        3314,
+        3316
+      ]
+    },
+    {
+      "id": 3316,
+      "col": 33,
+      "row": 16,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 139.0,
+      "roadNeighbors": [
+        3215,
+        3315
+      ]
+    },
+    {
+      "id": 3317,
+      "col": 33,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 134.0
+    },
+    {
+      "id": 3318,
+      "col": 33,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 142.0
+    },
+    {
+      "id": 3319,
+      "col": 33,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 147.0
+    },
+    {
+      "id": 3320,
+      "col": 33,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 3321,
+      "col": 33,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 3322,
+      "col": 33,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 180.0
+    },
+    {
+      "id": 3323,
+      "col": 33,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 166.0
+    },
+    {
+      "id": 3324,
+      "col": 33,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 162.0
+    },
+    {
+      "id": 3401,
+      "col": 34,
+      "row": 1,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 174.0
+    },
+    {
+      "id": 3402,
+      "col": 34,
+      "row": 2,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 170.0
+    },
+    {
+      "id": 3403,
+      "col": 34,
+      "row": 3,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 171.0
+    },
+    {
+      "id": 3404,
+      "col": 34,
+      "row": 4,
+      "terrain": "road",
+      "elevation": "crest",
+      "elevationMeters": 165.0,
+      "roadNeighbors": [
+        3304
+      ]
+    },
+    {
+      "id": 3405,
+      "col": 34,
+      "row": 5,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 168.0
+    },
+    {
+      "id": 3406,
+      "col": 34,
+      "row": 6,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 3407,
+      "col": 34,
+      "row": 7,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 156.0
+    },
+    {
+      "id": 3408,
+      "col": 34,
+      "row": 8,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 3409,
+      "col": 34,
+      "row": 9,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 163.0
+    },
+    {
+      "id": 3410,
+      "col": 34,
+      "row": 10,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 158.0
+    },
+    {
+      "id": 3411,
+      "col": 34,
+      "row": 11,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 149.0
+    },
+    {
+      "id": 3412,
+      "col": 34,
+      "row": 12,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 3413,
+      "col": 34,
+      "row": 13,
+      "terrain": "road",
+      "elevation": "low",
+      "elevationMeters": 139.0,
+      "roadNeighbors": [
+        3314
+      ]
+    },
+    {
+      "id": 3414,
+      "col": 34,
+      "row": 14,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 118.0
+    },
+    {
+      "id": 3415,
+      "col": 34,
+      "row": 15,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 141.0
+    },
+    {
+      "id": 3416,
+      "col": 34,
+      "row": 16,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 140.0
+    },
+    {
+      "id": 3417,
+      "col": 34,
+      "row": 17,
+      "terrain": "clear",
+      "elevation": "low",
+      "elevationMeters": 145.0
+    },
+    {
+      "id": 3418,
+      "col": 34,
+      "row": 18,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 150.0
+    },
+    {
+      "id": 3419,
+      "col": 34,
+      "row": 19,
+      "terrain": "clear",
+      "elevation": "shoulder",
+      "elevationMeters": 154.0
+    },
+    {
+      "id": 3420,
+      "col": 34,
+      "row": 20,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 157.0
+    },
+    {
+      "id": 3421,
+      "col": 34,
+      "row": 21,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 155.0
+    },
+    {
+      "id": 3422,
+      "col": 34,
+      "row": 22,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 167.0
+    },
+    {
+      "id": 3423,
+      "col": 34,
+      "row": 23,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 165.0
+    },
+    {
+      "id": 3424,
+      "col": 34,
+      "row": 24,
+      "terrain": "clear",
+      "elevation": "crest",
+      "elevationMeters": 166.0
+    }
+  ],
+  "streamEdges": [
+    {
+      "from": 813,
+      "to": 914,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 913,
+      "to": 914,
+      "stream": "ligne",
+      "crossing": "bridge",
+      "crossingName": "Saint-Amand Bridge"
+    },
+    {
+      "from": 913,
+      "to": 1013,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1012,
+      "to": 1013,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1012,
+      "to": 1113,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1112,
+      "to": 1113,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1112,
+      "to": 1212,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1211,
+      "to": 1212,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1211,
+      "to": 1312,
+      "stream": "ligne",
+      "crossing": "ford",
+      "crossingName": "La Haye\u2013Ligny Ford"
+    },
+    {
+      "from": 1311,
+      "to": 1312,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1311,
+      "to": 1411,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1410,
+      "to": 1411,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1410,
+      "to": 1511,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1510,
+      "to": 1511,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1510,
+      "to": 1610,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1609,
+      "to": 1610,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1609,
+      "to": 1710,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1709,
+      "to": 1710,
+      "stream": "ligne",
+      "crossing": "bridge",
+      "crossingName": "Ligny Church Bridge"
+    },
+    {
+      "from": 1710,
+      "to": 1809,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1809,
+      "to": 1810,
+      "stream": "ligne",
+      "crossing": "bridge",
+      "crossingName": "Ligny Ch\u00e2teau Bridge"
+    },
+    {
+      "from": 1809,
+      "to": 1910,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1909,
+      "to": 1910,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 1910,
+      "to": 2009,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2009,
+      "to": 2010,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2010,
+      "to": 2110,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2110,
+      "to": 2111,
+      "stream": "ligne",
+      "crossing": "ford",
+      "crossingName": "Mont-Potriaux Ford"
+    },
+    {
+      "from": 2110,
+      "to": 2210,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2209,
+      "to": 2210,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2209,
+      "to": 2310,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2309,
+      "to": 2310,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2310,
+      "to": 2409,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2409,
+      "to": 2410,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2410,
+      "to": 2510,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2510,
+      "to": 2511,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2511,
+      "to": 2610,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2610,
+      "to": 2611,
+      "stream": "ligne",
+      "crossing": "bridge",
+      "crossingName": "Tongrenelle Bridge"
+    },
+    {
+      "from": 2611,
+      "to": 2711,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2611,
+      "to": 2712,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2612,
+      "to": 2712,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2612,
+      "to": 2713,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2613,
+      "to": 2713,
+      "stream": "ligne",
+      "crossing": "bridge",
+      "crossingName": "Boign\u00e9e Bridge"
+    },
+    {
+      "from": 2713,
+      "to": 2714,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2713,
+      "to": 2813,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2812,
+      "to": 2813,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2813,
+      "to": 2913,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2913,
+      "to": 2914,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 2914,
+      "to": 3013,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3013,
+      "to": 3014,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3014,
+      "to": 3114,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3114,
+      "to": 3115,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3115,
+      "to": 3214,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3214,
+      "to": 3215,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3215,
+      "to": 3315,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3315,
+      "to": 3316,
+      "stream": "ligne",
+      "crossing": "bridge",
+      "crossingName": "Bal\u00e2tre Bridge"
+    },
+    {
+      "from": 3315,
+      "to": 3415,
+      "stream": "ligne",
+      "crossing": "none"
+    },
+    {
+      "from": 3414,
+      "to": 3415,
+      "stream": "ligne",
+      "crossing": "none"
+    }
+  ]
+}

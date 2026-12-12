@@ -106,10 +106,16 @@ inline bool loadScenarioFromJson(const std::string& path, ScenarioData& sc, Scen
     throw std::runtime_error("Too many parents for MAX_PARENTS");
   }
 
-  // West bank set
+  // West bank / penetration zone set
   std::unordered_set<int> westBankIds;
-  for (const auto& v : obj.at("goldbachWestBankHexes").arr) {
-    westBankIds.insert(static_cast<int>(v.num));
+  if (root.has("scoring") && root.at("scoring").has("penetrationZone")) {
+    for (const auto& v : root.at("scoring").at("penetrationZone").at("hexes").arr) {
+      westBankIds.insert(static_cast<int>(v.num));
+    }
+  } else {
+    for (const auto& v : obj.at("goldbachWestBankHexes").arr) {
+      westBankIds.insert(static_cast<int>(v.num));
+    }
   }
 
   std::string frEdge = obj.getStr("frenchLocEdge", "west");
@@ -177,8 +183,65 @@ inline bool loadScenarioFromJson(const std::string& path, ScenarioData& sc, Scen
   sc.objHex[OBJ_ZURAN] = lookupHex(obj.getInt("zuranHex"));
   sc.objHex[OBJ_BLASOWITZ] = lookupHex(obj.getInt("blasowitzHex"));
   sc.objHex[OBJ_HOLUBITZ] = lookupHex(obj.getInt("holubitzHex"));
-  for (int s = 0; s < 7; ++s) {
-    if (sc.objHex[s] >= 0) sc.hexObjSlot[sc.objHex[s]] = static_cast<int8_t>(s);
+
+  std::string guardParentId = "fr_reserve";
+  if (root.has("scoring")) {
+    const auto& scfg = root.at("scoring");
+    sc.useGenericScoring = 1;
+    if (scfg.has("decisiveGuardParentId")) {
+      guardParentId = scfg.getStr("decisiveGuardParentId", "fr_reserve");
+    }
+    std::string blockerId = scfg.getStr("decisiveBlockerRuleId", "");
+
+    const auto& ohexes = scfg.at("objectiveHexes").arr;
+    sc.numObjSlots = static_cast<uint8_t>(std::min<size_t>(ohexes.size(), MAX_OBJ_SLOTS));
+    for (int s = 0; s < sc.numObjSlots; ++s) {
+      int16_t hIdx = lookupHex(ohexes[s].getInt("hex"));
+      sc.genericObjHex[s] = hIdx;
+      sc.objInitOwner[s] = (ohexes[s].getStr("initialOwner") == "french") ? SIDE_FRENCH : SIDE_ALLIED;
+      std::string tag = ohexes[s].getStr("tag", "");
+      sc.objHeuristicVp[s] = (tag == "primary_obj" || tag == "pratzen") ? 10 : 6;
+      if (hIdx >= 0) sc.hexObjSlot[hIdx] = static_cast<int8_t>(s);
+    }
+
+    const auto& orules = scfg.at("objectiveRules").arr;
+    sc.numObjRules = static_cast<uint8_t>(std::min<size_t>(orules.size(), MAX_OBJ_RULES));
+    for (int r = 0; r < sc.numObjRules; ++r) {
+      const auto& ro = orules[r];
+      GenericObjRule& gr = sc.objRules[r];
+      std::string m = ro.getStr("mode", "all");
+      gr.mode = (m == "partial") ? OBJ_MODE_PARTIAL : (m == "any" ? OBJ_MODE_ANY : OBJ_MODE_ALL);
+      gr.side = (ro.getStr("side") == "french") ? SIDE_FRENCH : SIDE_ALLIED;
+      gr.vp = static_cast<int16_t>(ro.getInt("vp"));
+      gr.requireLive = ro.getBool("requireLiveUndemoralizedOccupant", false) ? 1 : 0;
+      gr.isDecisiveBlocker = (!blockerId.empty() && ro.getStr("id") == blockerId) ? 1 : 0;
+      const auto& hxArr = ro.at("hexes").arr;
+      gr.hexCount = static_cast<uint8_t>(std::min<size_t>(hxArr.size(), 4));
+      for (int k = 0; k < gr.hexCount; ++k) {
+        int16_t hIdx = lookupHex(static_cast<int>(hxArr[k].num));
+        gr.hexIdx[k] = hIdx;
+        gr.objSlot[k] = (hIdx >= 0) ? sc.hexObjSlot[hIdx] : -1;
+      }
+    }
+
+    if (scfg.has("penetrationZone")) {
+      const auto& pz = scfg.at("penetrationZone");
+      sc.penSide = (pz.getStr("side") == "french") ? SIDE_FRENCH : SIDE_ALLIED;
+      sc.penCapVp = static_cast<int16_t>(pz.getInt("capVp", 0));
+      uint8_t mask = 0;
+      for (const auto& ut : pz.at("unitTypes").arr) {
+        if (ut.str == "infantry") mask |= (1u << UTYPE_INFANTRY);
+        else if (ut.str == "cavalry") mask |= (1u << UTYPE_CAVALRY);
+        else if (ut.str == "artillery") mask |= (1u << UTYPE_ARTILLERY);
+      }
+      sc.penTypeMask = mask;
+    }
+  } else {
+    sc.useGenericScoring = 0;
+    sc.numObjSlots = 7;
+    for (int s = 0; s < 7; ++s) {
+      if (sc.objHex[s] >= 0) sc.hexObjSlot[sc.objHex[s]] = static_cast<int8_t>(s);
+    }
   }
 
   // Victory config
@@ -196,22 +259,29 @@ inline bool loadScenarioFromJson(const std::string& path, ScenarioData& sc, Scen
   sc.vc.alliedIsolationCapVp = static_cast<int16_t>(vc.getInt("alliedIsolationCapVp", 0));
   sc.vc.pocketCsMultiplier = vc.getNum("pocketCsMultiplier", 1.0);
 
-  // Dynamic tactical anchor indices
-  static constexpr int CORDON_IDS[8] = {1520, 1521, 1422, 1423, 1424, 1425, 1426, 1427};
-  for (int i = 0; i < 8; ++i) sc.cordonHexes[i] = lookupHex(CORDON_IDS[i]);
-  static constexpr int ANCHOR_IDS[3] = {1520, 1423, 1426};
-  for (int i = 0; i < 3; ++i) sc.cordonAnchors[i] = lookupHex(ANCHOR_IDS[i]);
-  static constexpr int BRIDGE_IDS[4] = {527, 723, 724, 917};
-  for (int i = 0; i < 4; ++i) sc.bridgeHeads[i] = lookupHex(BRIDGE_IDS[i]);
-  sc.h527 = lookupHex(527);
-  sc.h724 = lookupHex(724);
-  sc.h723 = lookupHex(723);
-  sc.h623 = lookupHex(623);
-  sc.h525 = lookupHex(525);
-  sc.h325 = lookupHex(325);
-  sc.h324 = lookupHex(324);
-  sc.h1426 = lookupHex(1426);
-  sc.h1423 = lookupHex(1423);
+  // Dynamic tactical anchor indices (Austerlitz-only; disabled for generic scoring scenarios)
+  if (sc.useGenericScoring) {
+    for (int i = 0; i < 8; ++i) sc.cordonHexes[i] = -1;
+    for (int i = 0; i < 3; ++i) sc.cordonAnchors[i] = -1;
+    for (int i = 0; i < 4; ++i) sc.bridgeHeads[i] = -1;
+    sc.h527 = sc.h724 = sc.h723 = sc.h623 = sc.h525 = sc.h325 = sc.h324 = sc.h1426 = sc.h1423 = -1;
+  } else {
+    static constexpr int CORDON_IDS[8] = {1520, 1521, 1422, 1423, 1424, 1425, 1426, 1427};
+    for (int i = 0; i < 8; ++i) sc.cordonHexes[i] = lookupHex(CORDON_IDS[i]);
+    static constexpr int ANCHOR_IDS[3] = {1520, 1423, 1426};
+    for (int i = 0; i < 3; ++i) sc.cordonAnchors[i] = lookupHex(ANCHOR_IDS[i]);
+    static constexpr int BRIDGE_IDS[4] = {527, 723, 724, 917};
+    for (int i = 0; i < 4; ++i) sc.bridgeHeads[i] = lookupHex(BRIDGE_IDS[i]);
+    sc.h527 = lookupHex(527);
+    sc.h724 = lookupHex(724);
+    sc.h723 = lookupHex(723);
+    sc.h623 = lookupHex(623);
+    sc.h525 = lookupHex(525);
+    sc.h325 = lookupHex(325);
+    sc.h324 = lookupHex(324);
+    sc.h1426 = lookupHex(1426);
+    sc.h1423 = lookupHex(1423);
+  }
 
   // 2. Stream edges map (crossing: 1=none/impassable, 2=bridge, 3=ford)
   std::unordered_map<uint64_t, uint8_t> streamCrossing;
@@ -342,7 +412,7 @@ inline bool loadScenarioFromJson(const std::string& path, ScenarioData& sc, Scen
     pd.cohesionThreshold = static_cast<uint8_t>(p.getInt("cohesionThreshold"));
     pd.demoralizeVp = static_cast<uint8_t>(p.getInt("demoralizeVp"));
     pd.shatterVp = static_cast<uint8_t>(p.getInt("shatterVp"));
-    pd.isFrReserve = (pid == "fr_reserve") ? 1 : 0;
+    pd.isFrReserve = (pid == guardParentId) ? 1 : 0;
     pd.roleGroup = parseParentRoleGroup(pid);
     pd.memberStart = 0;
     pd.memberCount = 0;

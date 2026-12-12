@@ -19,7 +19,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { AUSTERLITZ_PACK } from "@napoleonic/engine";
+import { AUSTERLITZ_PACK, LIGNY_PACK, type ScenarioId } from "@napoleonic/engine";
 
 type PlayMode = "human_human" | "human_french" | "human_allied" | "ai_ai";
 
@@ -68,20 +68,46 @@ const CURATED_REPLAYS = [
 
 export default function HomePage() {
   const router = useRouter();
+  const [scenario, setScenario] = useState<ScenarioId>("austerlitz");
   const [mode, setMode] = useState<PlayMode>("human_french");
   const [frenchPolicy, setFrenchPolicy] = useState<string>("promoted-champion");
   const [alliedPolicy, setAlliedPolicy] = useState<string>("promoted-champion");
   const [seed, setSeed] = useState<number>(1805);
   const [morningFogHold, setMorningFogHold] = useState<boolean>(true);
 
+  const activePack = scenario === "ligny" ? LIGNY_PACK : AUSTERLITZ_PACK;
+  const alliedLabel = activePack.alliedLabel ?? "Allied";
+  const frStartCs = activePack.units
+    .filter((u) => u.side === "french")
+    .reduce((s, u) => s + u.combatStrength, 0);
+  const alStartCs = activePack.units
+    .filter((u) => u.side === "allied")
+    .reduce((s, u) => s + u.combatStrength, 0);
+  const scenarioPolicies =
+    scenario === "ligny"
+      ? AI_POLICIES.filter((p) => p.value !== "promoted-champion")
+      : AI_POLICIES;
+
+  const handleScenarioChange = (next: ScenarioId) => {
+    setScenario(next);
+    setSeed(next === "ligny" ? 1815 : 1805);
+    if (next === "ligny") {
+      if (frenchPolicy === "promoted-champion") setFrenchPolicy("expectimax-v5");
+      if (alliedPolicy === "promoted-champion") setAlliedPolicy("expectimax-v5");
+    } else {
+      if (frenchPolicy === "expectimax-v5") setFrenchPolicy("promoted-champion");
+      if (alliedPolicy === "expectimax-v5") setAlliedPolicy("promoted-champion");
+    }
+  };
+
   const launch = () => {
     const params = new URLSearchParams({
-      scenario: "austerlitz",
+      scenario,
       mode,
-      seed: String(seed || 1805),
+      seed: String(seed || (scenario === "ligny" ? 1815 : 1805)),
       frAi: frenchPolicy,
       alAi: alliedPolicy,
-      fog: morningFogHold ? "1" : "0",
+      fog: scenario === "austerlitz" && morningFogHold ? "1" : "0",
     });
     router.push(`/play?${params.toString()}`);
   };
@@ -96,10 +122,10 @@ export default function HomePage() {
                 MIT Open Source
               </Badge>
               <Badge color="teal" variant="light">
-                {AUSTERLITZ_PACK.rulesPackVersion}
+                {activePack.rulesPackVersion}
               </Badge>
               <Badge color="gray" variant="outline">
-                {AUSTERLITZ_PACK.hexScaleMeters} m/hex · {AUSTERLITZ_PACK.cols}×{AUSTERLITZ_PACK.rows}
+                {activePack.hexScaleMeters} m/hex · {activePack.cols}×{activePack.rows}
               </Badge>
             </Group>
             <Title order={1}>Napoleonic Wargame &amp; RSI Platform</Title>
@@ -111,17 +137,33 @@ export default function HomePage() {
 
         <Card withBorder shadow="sm" padding="lg" radius="md" bg="white">
           <Stack gap="md">
+            <div>
+              <Text size="xs" tt="uppercase" fw={700} c="indigo" mb={6}>
+                Select Scenario
+              </Text>
+              <SegmentedControl
+                fullWidth
+                value={scenario}
+                onChange={(v) => handleScenarioChange(v as ScenarioId)}
+                data={[
+                  { value: "austerlitz", label: "Austerlitz (1805 · v1.4)" },
+                  { value: "ligny", label: "Ligny (1815 · v1.0 · New)" },
+                ]}
+              />
+            </div>
+
             <Group justify="space-between" align="flex-start">
               <div>
-                <Text size="xs" tt="uppercase" fw={700} c="indigo">
-                  Active Scenario
-                </Text>
                 <Title order={2} mt={2}>
-                  {AUSTERLITZ_PACK.title}
+                  {activePack.title}
                 </Title>
                 <Text size="sm" c="dimmed" mt={4}>
-                  10 hourly turns (07:00–16:00) · {AUSTERLITZ_PACK.units.length} units (98 French CS vs. 110 Allied CS) ·
-                  16 Parent Formations · Elevation, Goldbach/Litava bridges &amp; ford, LoC Isolation, and Campaign VPs.
+                  {activePack.turns} turns ({activePack.turnHours[0]}–{activePack.turnHours[activePack.turns - 1]}) ·{" "}
+                  {activePack.units.length} units ({frStartCs} French CS vs. {alStartCs} {alliedLabel} CS) ·{" "}
+                  {activePack.parents.length} Parent Formations ·{" "}
+                  {scenario === "ligny"
+                    ? "Copernicus GLO-90 relief, Ligne Brook (6 bridges & 2 fords), fortified villages, Lobau VI Corps T4 arrival, and Namur–Nivelles Plateau VPs."
+                    : "Elevation, Goldbach/Litava bridges & ford, LoC Isolation, and Campaign VPs."}
                 </Text>
               </div>
             </Group>
@@ -138,7 +180,7 @@ export default function HomePage() {
                 onChange={(v) => setMode(v as PlayMode)}
                 data={[
                   { value: "human_french", label: "Play French vs AI" },
-                  { value: "human_allied", label: "Play Allied vs AI" },
+                  { value: "human_allied", label: `Play ${alliedLabel} vs AI` },
                   { value: "human_human", label: "Hotseat (2 Human)" },
                   { value: "ai_ai", label: "Watch AI vs AI" },
                 ]}
@@ -148,14 +190,14 @@ export default function HomePage() {
             <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
               <Select
                 label="French AI Seat"
-                data={AI_POLICIES}
+                data={scenarioPolicies}
                 value={frenchPolicy}
                 onChange={(v) => v && setFrenchPolicy(v)}
                 disabled={mode === "human_human" || mode === "human_french"}
               />
               <Select
-                label="Allied AI Seat"
-                data={AI_POLICIES}
+                label={`${alliedLabel} AI Seat`}
+                data={scenarioPolicies}
                 value={alliedPolicy}
                 onChange={(v) => v && setAlliedPolicy(v)}
                 disabled={mode === "human_human" || mode === "human_allied"}
@@ -163,22 +205,24 @@ export default function HomePage() {
               <NumberInput
                 label="Deterministic RNG Seed"
                 value={seed}
-                onChange={(v) => setSeed(typeof v === "number" ? v : 1805)}
+                onChange={(v) => setSeed(typeof v === "number" ? v : scenario === "ligny" ? 1815 : 1805)}
                 min={1}
                 max={99999999}
               />
             </SimpleGrid>
 
-            <Switch
-              checked={morningFogHold}
-              onChange={(e) => setMorningFogHold(e.currentTarget.checked)}
-              label="Morning Fog Hold — Optional Realism Rule (Recommended / Training Default)"
-              description="On Turn 1 (07:00), Soult's IV Corps assault echelon (Saint-Hilaire, Vandamme, IV Arty) holds in the Goldbach valley fog until releasing on Turn 2 (08:00)."
-            />
+            {scenario === "austerlitz" && (
+              <Switch
+                checked={morningFogHold}
+                onChange={(e) => setMorningFogHold(e.currentTarget.checked)}
+                label="Morning Fog Hold — Optional Realism Rule (Recommended / Training Default)"
+                description="On Turn 1 (07:00), Soult's IV Corps assault echelon (Saint-Hilaire, Vandamme, IV Arty) holds in the Goldbach valley fog until releasing on Turn 2 (08:00)."
+              />
+            )}
 
             <Group justify="flex-end" mt="xs">
               <Button size="md" color="indigo" onClick={launch}>
-                Launch Battle of Austerlitz
+                Launch {scenario === "ligny" ? "Battle of Ligny" : "Battle of Austerlitz"}
               </Button>
             </Group>
           </Stack>

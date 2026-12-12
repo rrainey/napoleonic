@@ -188,6 +188,41 @@ HD_FN Action chooseGreedyEvAction(
 
 HD inline int16_t tacticalTargetHexForUnit(
     const ScenarioData& sc, const GameState& st, int uid, uint8_t side) {
+  if (sc.useGenericScoring) {
+    int curHex = st.units[uid].hex >= 0 ? st.units[uid].hex : sc.units[uid].entryHex;
+    if (curHex < 0) curHex = sc.genericObjHex[0];
+    if (side == SIDE_FRENCH) {
+      int16_t bestHex = sc.genericObjHex[0];
+      int bestD = 999999;
+      for (int s = 0; s < sc.numObjSlots; ++s) {
+        if (st.objControl[s] == SIDE_FRENCH) continue;
+        int d = hexDistance(sc, curHex, sc.genericObjHex[s]);
+        if (d < bestD) {
+          bestD = d;
+          bestHex = sc.genericObjHex[s];
+        }
+      }
+      return bestHex;
+    } else {
+      int16_t bestLost = -1;
+      int bestLostD = 999999;
+      int16_t bestGuard = sc.genericObjHex[0];
+      int bestGuardD = 999999;
+      for (int s = 0; s < sc.numObjSlots; ++s) {
+        if (sc.objInitOwner[s] != SIDE_ALLIED) continue;
+        int d = hexDistance(sc, curHex, sc.genericObjHex[s]);
+        if (st.objControl[s] != SIDE_ALLIED && d < bestLostD) {
+          bestLostD = d;
+          bestLost = sc.genericObjHex[s];
+        }
+        if (d < bestGuardD) {
+          bestGuardD = d;
+          bestGuard = sc.genericObjHex[s];
+        }
+      }
+      return bestLost >= 0 ? bestLost : bestGuard;
+    }
+  }
   uint8_t rg = sc.parents[sc.units[uid].parentIdx].roleGroup;
   if (side == SIDE_FRENCH) {
     if (rg == PG_FR_HOLD || rg == PG_FR_FRIANT) return sc.h527;

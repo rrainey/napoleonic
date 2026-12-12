@@ -21,21 +21,30 @@ import type {
 } from "@napoleonic/engine";
 import { VpProgressionChart, type TurnVpPoint } from "./ReplayInspectorPanel";
 
-function outcomeLabel(tier: OutcomeTier): { text: string; color: string } {
-  if (tier === "french_decisive") return { text: "French Decisive (Pressburg)", color: "blue" };
+function outcomeLabel(
+  tier: OutcomeTier,
+  scenarioId: string,
+  alliedName: string
+): { text: string; color: string } {
+  if (tier === "french_decisive") {
+    return {
+      text: scenarioId === "austerlitz" ? "French Decisive (Pressburg)" : "French Decisive Victory",
+      color: "blue",
+    };
+  }
   if (tier === "french_tactical") return { text: "French Tactical Victory", color: "indigo" };
   if (tier === "draw") return { text: "Contested / Draw", color: "yellow" };
-  return { text: "Allied Strategic Victory", color: "red" };
+  return { text: `${alliedName} Strategic Victory`, color: "red" };
 }
 
-function OwnerChip({ label, owner }: { label: string; owner: Side }) {
+function OwnerChip({ label, owner, alliedShort }: { label: string; owner: Side; alliedShort: string }) {
   return (
     <Group justify="space-between" gap={4} wrap="nowrap">
       <Text size="xs" truncate>
         {label}
       </Text>
       <Badge size="xs" color={owner === "french" ? "blue" : "teal"} variant="filled">
-        {owner === "french" ? "FR" : "AL"}
+        {owner === "french" ? "FR" : alliedShort}
       </Badge>
     </Group>
   );
@@ -52,7 +61,11 @@ export function VictoryPanel({
   vc: VictoryBreakdown;
   vpHistory?: readonly TurnVpPoint[];
 }) {
-  const tier = outcomeLabel(vc.projectedOutcome);
+  const alliedName = index.pack.alliedLabel ?? "Allied";
+  const alliedShort = alliedName === "Prussian" ? "PR" : "AL";
+  const tier = outcomeLabel(vc.projectedOutcome, index.pack.scenarioId, alliedName);
+  const vcfg = index.pack.victoryConfig;
+  const scoring = index.pack.scoring;
   // Map Net VP [-20, +30] into [0, 100] progress gauge
   const gaugePct = Math.max(0, Math.min(100, ((vc.netVp + 20) / 50) * 100));
   const currentHour = index.pack.turnHours[state.turn - 1] ?? "16:00";
@@ -77,27 +90,27 @@ export function VictoryPanel({
             Net {vc.netVp >= 0 ? `+${vc.netVp}` : vc.netVp}
           </Text>
           <Text size="sm" fw={700} c="teal.8">
-            Allied {vc.alliedVp} VP
+            {alliedName} {vc.alliedVp} VP
           </Text>
         </Group>
 
         <Progress
           value={gaugePct}
-          color={vc.netVp >= 10 ? "blue" : vc.netVp >= 1 ? "yellow" : "red"}
+          color={vc.netVp >= vcfg.frenchTacticalNetVp ? "blue" : vc.netVp >= vcfg.drawMinNetVp ? "yellow" : "red"}
           size="sm"
         />
         <Group justify="space-between">
           <Text size="10px" c="dimmed">
-            ≤0 Allied Win
+            ≤{vcfg.drawMinNetVp - 1} {alliedName} Win
           </Text>
           <Text size="10px" c="dimmed">
-            +1..+9 Draw
+            {vcfg.drawMinNetVp >= 0 ? `+${vcfg.drawMinNetVp}` : vcfg.drawMinNetVp}..+{vcfg.frenchTacticalNetVp - 1} Draw
           </Text>
           <Text size="10px" c="dimmed">
-            +10 Tactical
+            +{vcfg.frenchTacticalNetVp} Tactical
           </Text>
           <Text size="10px" c="dimmed">
-            +20 Decisive
+            +{vcfg.frenchDecisiveNetVp} Decisive
           </Text>
         </Group>
 
@@ -108,28 +121,55 @@ export function VictoryPanel({
         <Divider />
 
         {/* Key Strategic Hexes & Operational Conditions */}
-        <SimpleGrid cols={2} spacing={6}>
-          <OwnerChip label="★ Pratzen Vill." owner={vc.pratzenVillageOwner} />
-          <OwnerChip label="★ Pratzen Summ." owner={vc.pratzenSummitOwner} />
-          <OwnerChip label="◆ Santon (AL +6)" owner={vc.santonOwner} />
-          <OwnerChip label="◆ Schlapanitz" owner={vc.schlapanitzOwner} />
-          <OwnerChip label="◆ Blasowitz" owner={vc.blasowitzOwner} />
-          <OwnerChip label="◆ Holubitz" owner={vc.holubitzOwner} />
-        </SimpleGrid>
+        {scoring ? (
+          <SimpleGrid cols={2} spacing={6}>
+            {scoring.objectiveHexes.map((o) => (
+              <OwnerChip
+                key={o.hex}
+                label={`${o.tag === "primary_obj" ? "★" : "◆"} ${o.label}`}
+                owner={state.objectiveControl[o.hex] ?? o.initialOwner}
+                alliedShort={alliedShort}
+              />
+            ))}
+          </SimpleGrid>
+        ) : (
+          <SimpleGrid cols={2} spacing={6}>
+            <OwnerChip label="★ Pratzen Vill." owner={vc.pratzenVillageOwner} alliedShort={alliedShort} />
+            <OwnerChip label="★ Pratzen Summ." owner={vc.pratzenSummitOwner} alliedShort={alliedShort} />
+            <OwnerChip label="◆ Santon (AL +6)" owner={vc.santonOwner} alliedShort={alliedShort} />
+            <OwnerChip label="◆ Schlapanitz" owner={vc.schlapanitzOwner} alliedShort={alliedShort} />
+            <OwnerChip label="◆ Blasowitz" owner={vc.blasowitzOwner} alliedShort={alliedShort} />
+            <OwnerChip label="◆ Holubitz" owner={vc.holubitzOwner} alliedShort={alliedShort} />
+          </SimpleGrid>
+        )}
 
         <SimpleGrid cols={2} spacing={6}>
           <Paper withBorder p={6} bg="#f8fafc">
             <Text size="10px" c="dimmed">
-              Deep West-Bank AL Inf (Cols 1–4)
+              {scoring?.penetrationZone ? scoring.penetrationZone.label : "Deep West-Bank AL Inf (Cols 1–4)"}
             </Text>
-            <Text size="xs" fw={700} c={vc.westBankAlliedInfCs > 0 ? "red.7" : "dimmed"}>
+            <Text
+              size="xs"
+              fw={700}
+              c={
+                vc.westBankAlliedInfCs > 0
+                  ? scoring?.penetrationZone?.side === "french"
+                    ? "blue.8"
+                    : "red.7"
+                  : "dimmed"
+              }
+            >
               {vc.westBankAlliedInfCs} CS (+
-              {Math.min(index.pack.victoryConfig.westBankInfCsCapVp, vc.westBankAlliedInfCs)} AL VP)
+              {Math.min(
+                scoring?.penetrationZone?.capVp ?? vcfg.westBankInfCsCapVp,
+                vc.westBankAlliedInfCs
+              )}{" "}
+              {scoring?.penetrationZone?.side === "french" ? "FR" : alliedShort} VP)
             </Text>
           </Paper>
           <Paper withBorder p={6} bg="#f8fafc">
             <Text size="10px" c="dimmed">
-              Southern Pocket / Isolation
+              {scoring ? `${alliedName} Pocket / Isolation` : "Southern Pocket / Isolation"}
             </Text>
             <Text
               size="xs"
@@ -138,14 +178,13 @@ export function VictoryPanel({
             >
               {vc.pocketedAlliedCs} CS (+
               {Math.floor(
-                vc.pocketedAlliedCs * (index.pack.victoryConfig.pocketCsMultiplier ?? 1)
+                vc.pocketedAlliedCs * (vcfg.pocketCsMultiplier ?? 1)
               )}{" "}
               FR)
               {state.alliedParentIsolations > 0
                 ? ` · Iso +${Math.min(
-                    index.pack.victoryConfig.alliedIsolationCapVp ?? 0,
-                    state.alliedParentIsolations *
-                      (index.pack.victoryConfig.alliedIsolationParentVp ?? 0)
+                    vcfg.alliedIsolationCapVp ?? 0,
+                    state.alliedParentIsolations * (vcfg.alliedIsolationParentVp ?? 0)
                   )}`
                 : ""}
             </Text>
@@ -156,12 +195,12 @@ export function VictoryPanel({
           <Group gap="xs">
             {vc.brunnRoadCut && (
               <Badge color="red" size="xs">
-                Brünn Road Cut (+8 AL VP, blocks FR Decisive)
+                {scoring ? "French Base Seized (blocks FR Decisive)" : "Brünn Road Cut (+8 AL VP, blocks FR Decisive)"}
               </Badge>
             )}
             {vc.frenchReserveShattered && (
               <Badge color="red" size="xs">
-                FR Reserve Shattered (blocks FR Decisive)
+                {scoring ? "Imperial Guard Shattered (blocks FR Decisive)" : "FR Reserve Shattered (blocks FR Decisive)"}
               </Badge>
             )}
           </Group>
@@ -171,7 +210,7 @@ export function VictoryPanel({
           <Accordion.Item value="vp-items">
             <Accordion.Control py={4}>
               <Text size="xs" fw={600}>
-                VP Breakdown ({vc.frenchItems.length} FR / {vc.alliedItems.length} AL items)
+                VP Breakdown ({vc.frenchItems.length} FR / {vc.alliedItems.length} {alliedShort} items)
               </Text>
             </Accordion.Control>
             <Accordion.Panel>
@@ -195,7 +234,7 @@ export function VictoryPanel({
                 )}
                 <Divider my={2} />
                 <Text size="10px" fw={700} c="teal.8">
-                  ALLIED VP
+                  {alliedName.toUpperCase()} VP
                 </Text>
                 {vc.alliedItems.length === 0 ? (
                   <Text size="xs" c="dimmed">

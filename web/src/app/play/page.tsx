@@ -31,7 +31,7 @@ import {
   computeReachableHexes,
   computeVictoryBreakdown,
   createInitialState,
-  getAusterlitzIndex,
+  getScenarioIndex,
   getRemainingObligations,
   isUnitHeldByMorningFog,
   listLegalActions,
@@ -89,7 +89,7 @@ interface CuratedReplayItem {
   actionCount: number;
 }
 
-function makePolicy(name: string, side: Side): SimPolicy {
+function makePolicy(name: string, side: Side, scenarioId: string): SimPolicy {
   if (
     name === "promoted-champion" ||
     name === "phase01-champion" ||
@@ -98,7 +98,15 @@ function makePolicy(name: string, side: Side): SimPolicy {
     name === "phase04-champion" ||
     name === "phase05-champion"
   ) {
-    return side === "french" ? createPromotedFrenchChampion() : createPromotedAlliedChampion();
+    if (scenarioId === "austerlitz") {
+      return side === "french" ? createPromotedFrenchChampion() : createPromotedAlliedChampion();
+    }
+    // Non-Austerlitz scenarios use pure scenario-general Expectimax v5 search (no Austerlitz value net)
+    return createExpectimaxPolicy(
+      `expectimax-v5-${side === "french" ? "fr" : "al"}`,
+      `Expectimax v5 (${side})`,
+      side === "french" ? DEFAULT_SEARCH_FRENCH_WEIGHTS : DEFAULT_SEARCH_ALLIED_WEIGHTS
+    );
   }
   if (
     name === "expectimax-v5" ||
@@ -124,17 +132,19 @@ function makePolicy(name: string, side: Side): SimPolicy {
 
 function PlayContent() {
   const params = useSearchParams();
+  const scenarioId = params.get("scenario") ?? "austerlitz";
   const mode = params.get("mode") ?? "human_french";
-  const seed = Number(params.get("seed") ?? "1805") || 1805;
-  const frAiName = params.get("frAi") ?? "tactical-v0";
-  const alAiName = params.get("alAi") ?? "tactical-v0";
-  const morningFogHold = params.get("fog") !== "0";
+  const defaultSeed = scenarioId === "ligny" ? 1815 : 1805;
+  const seed = Number(params.get("seed") ?? String(defaultSeed)) || defaultSeed;
+  const frAiName = params.get("frAi") ?? "expectimax-v5";
+  const alAiName = params.get("alAi") ?? "expectimax-v5";
+  const morningFogHold = scenarioId === "austerlitz" ? params.get("fog") !== "0" : false;
   const initialReplayParam = params.get("replay");
   const initialReplayStep = Math.max(0, Number(params.get("step") ?? "0") || 0);
 
-  const index = useMemo(() => getAusterlitzIndex(), []);
-  const frenchPolicy = useMemo(() => makePolicy(frAiName, "french"), [frAiName]);
-  const alliedPolicy = useMemo(() => makePolicy(alAiName, "allied"), [alAiName]);
+  const index = useMemo(() => getScenarioIndex(scenarioId), [scenarioId]);
+  const frenchPolicy = useMemo(() => makePolicy(frAiName, "french", scenarioId), [frAiName, scenarioId]);
+  const alliedPolicy = useMemo(() => makePolicy(alAiName, "allied", scenarioId), [alAiName, scenarioId]);
 
   const [state, setState] = useState<GameState>(() =>
     createInitialState(index, { seed, recordEvents: true, morningFogHold })
@@ -636,7 +646,7 @@ function PlayContent() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `austerlitz-seed-${seed}-turn-${state.turn}.json`;
+    a.download = `${scenarioId}-seed-${seed}-turn-${state.turn}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -652,9 +662,9 @@ function PlayContent() {
             <Paper withBorder p="sm" bg="white">
               <Group justify="space-between" mb={6}>
                 <Group gap="xs">
-                  <Title order={4}>Austerlitz</Title>
+                  <Title order={4}>{scenarioId === "ligny" ? "Ligny" : "Austerlitz"}</Title>
                   <Badge color="indigo" variant="light">
-                    Turn {state.turn}/10 · {hour}
+                    Turn {state.turn}/{index.pack.turns} · {hour}
                   </Badge>
                 </Group>
                 <Group gap={6}>

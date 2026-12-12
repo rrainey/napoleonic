@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAusterlitzIndex } from "@napoleonic/engine";
+import { getAusterlitzIndex, getLignyIndex } from "@napoleonic/engine";
 import {
   DEFAULT_ALLIED_WEIGHTS,
   DEFAULT_FRENCH_WEIGHTS,
@@ -336,5 +336,80 @@ describe("Native C++20 & CUDA Parity vs Canonical TypeScript Engine", () => {
       }
     },
     60_000
+  );
+
+  it(
+    "matches TypeScript bit-for-bit on Ligny v1.0 across random-legal, greedy-ev, tactical-v0, and expectimax-v5",
+    async () => {
+      if (!isNativeCpuAvailable()) return;
+      const lignyIndex = getLignyIndex();
+      const pool = new NativeSimPool(8, { scenarioId: "ligny" });
+      try {
+        const seeds = [1815, 1816, 1817, 1818, 1819];
+        const fastJobs: ParallelGameJob[] = [
+          ...seeds.map((seed): ParallelGameJob => ({
+            seed,
+            french: { kind: "random-legal", seed: 701 },
+            allied: { kind: "random-legal", seed: 907 },
+          })),
+          ...seeds.map((seed): ParallelGameJob => ({
+            seed,
+            french: { kind: "greedy-ev" },
+            allied: { kind: "greedy-ev" },
+          })),
+          ...seeds.map((seed): ParallelGameJob => ({
+            seed,
+            french: { kind: "tactical-v0", id: "tac-fr", name: "Tactical FR", weights: DEFAULT_FRENCH_WEIGHTS },
+            allied: { kind: "tactical-v0", id: "tac-al", name: "Tactical AL", weights: DEFAULT_ALLIED_WEIGHTS },
+          })),
+          ...seeds.slice(0, 3).map((seed): ParallelGameJob => ({
+            seed,
+            french: { kind: "expectimax", id: "exp-fr", name: "Exp FR", weights: DEFAULT_SEARCH_FRENCH_WEIGHTS },
+            allied: { kind: "expectimax", id: "exp-al", name: "Exp AL", weights: DEFAULT_SEARCH_ALLIED_WEIGHTS },
+          })),
+        ];
+
+        const nativeRes = await pool.runJobs(fastJobs);
+        expect(nativeRes.length).toBe(fastJobs.length);
+
+        for (let i = 0; i < seeds.length; i++) {
+          assertMatchExact(
+            nativeRes[i]!,
+            playGame(createRandomLegalPolicy(701), createRandomLegalPolicy(907), seeds[i]!, lignyIndex),
+            `Ligny random-legal seed=${seeds[i]}`
+          );
+          assertMatchExact(
+            nativeRes[seeds.length + i]!,
+            playGame(createGreedyEvPolicy(), createGreedyEvPolicy(), seeds[i]!, lignyIndex),
+            `Ligny greedy-ev seed=${seeds[i]}`
+          );
+          assertMatchExact(
+            nativeRes[2 * seeds.length + i]!,
+            playGame(
+              createTacticalPolicy("tac-fr", "Tactical FR", DEFAULT_FRENCH_WEIGHTS),
+              createTacticalPolicy("tac-al", "Tactical AL", DEFAULT_ALLIED_WEIGHTS),
+              seeds[i]!,
+              lignyIndex
+            ),
+            `Ligny tactical-v0 seed=${seeds[i]}`
+          );
+        }
+        for (let i = 0; i < 3; i++) {
+          assertMatchExact(
+            nativeRes[3 * seeds.length + i]!,
+            playGame(
+              createExpectimaxPolicy("exp-fr", "Exp FR", DEFAULT_SEARCH_FRENCH_WEIGHTS),
+              createExpectimaxPolicy("exp-al", "Exp AL", DEFAULT_SEARCH_ALLIED_WEIGHTS),
+              seeds[i]!,
+              lignyIndex
+            ),
+            `Ligny expectimax-v5 seed=${seeds[i]}`
+          );
+        }
+      } finally {
+        await pool.close();
+      }
+    },
+    90_000
   );
 });

@@ -17,6 +17,7 @@ export const MORNING_FOG_HOLD_UNIT_IDS: ReadonlySet<string> = new Set([
 /** Returns true if `unitId` cannot move right now due to the Turn 1 Morning Fog Hold rule. */
 export function isUnitHeldByMorningFog(state: GameState, unitId: string): boolean {
   return (
+    state.scenarioId === "austerlitz" &&
     (state.options.morningFogHold ?? true) &&
     state.turn === 1 &&
     MORNING_FOG_HOLD_UNIT_IDS.has(unitId)

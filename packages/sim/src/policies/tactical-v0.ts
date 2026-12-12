@@ -61,6 +61,45 @@ function targetHexForUnit(
   index: ScenarioIndex,
   side: Side
 ): HexId {
+  if (index.pack.scoring) {
+    const uState = state.units.find((u) => u.id === unitId);
+    const curHex = uState?.hex ?? index.unitDefById.get(unitId)?.entryHex ?? index.pack.scoring.objectiveHexes[0]!.hex;
+    const ohexes = index.pack.scoring.objectiveHexes;
+    if (side === "french") {
+      let bestHex = ohexes[0]!.hex;
+      let bestD = Infinity;
+      for (const o of ohexes) {
+        const owner = state.objectiveControl[o.hex] ?? o.initialOwner;
+        if (owner === "french") continue;
+        const d = hexDistance(curHex, o.hex);
+        if (d < bestD) {
+          bestD = d;
+          bestHex = o.hex;
+        }
+      }
+      return bestHex;
+    } else {
+      // Defender: retake nearest lost defender objective, else guard nearest defender objective
+      let bestLost = -1;
+      let bestLostD = Infinity;
+      let bestGuard = ohexes[0]!.hex;
+      let bestGuardD = Infinity;
+      for (const o of ohexes) {
+        if (o.initialOwner !== "allied") continue;
+        const owner = state.objectiveControl[o.hex] ?? o.initialOwner;
+        const d = hexDistance(curHex, o.hex);
+        if (owner !== "allied" && d < bestLostD) {
+          bestLostD = d;
+          bestLost = o.hex;
+        }
+        if (d < bestGuardD) {
+          bestGuardD = d;
+          bestGuard = o.hex;
+        }
+      }
+      return bestLost >= 0 ? bestLost : bestGuard;
+    }
+  }
   const obj = index.pack.objectives;
   const uDef = index.unitDefById.get(unitId)!;
   const pid = uDef.parentId;

@@ -11,3 +11,5 @@ export * from "./core/victory";
 export * from "./core/legal";
 export * from "./core/game";
 export * from "./scenarios/austerlitz/index";
+export * from "./scenarios/ligny/index";
+export * from "./scenarios/registry";

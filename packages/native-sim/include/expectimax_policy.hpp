@@ -54,6 +54,7 @@ struct CordonSignal {
 };
 
 inline CordonSignal computeCordonSignal(const ScenarioData& sc, const GameState& st) {
+  if (sc.useGenericScoring) return {0, 0, 0.0};
   int trappedSouthCs = 0;
   Bitset1088 frHexes, alRoadHexes, frZoc;
   frHexes.clear();
@@ -219,6 +220,29 @@ inline double evaluateBoardState(
     int h = st.units[i].hex;
     double elevVal = static_cast<double>(sc.hexElev[h]) * 0.35 * w.elevationWeight;
     double terVal = (isDefenseDoubled(sc, h) ? 0.35 : 0.0) * w.terrainWeight;
+    if (sc.useGenericScoring) {
+      int minObjD = 99;
+      for (int s = 0; s < sc.numObjSlots; ++s) {
+        if (sc.objHeuristicVp[s] < 10) continue;
+        int d = hexDistance(sc, h, sc.genericObjHex[s]);
+        if (d < minObjD) minObjD = d;
+      }
+      if (def.side == SIDE_FRENCH) {
+        double prox = minObjD < 12 ? static_cast<double>(12 - minObjD) : 0.0;
+        posFr += elevVal + terVal + prox * 0.08 * w.objectiveWeight;
+        if (def.type == UTYPE_ARTILLERY && sc.hexElev[h] == ELEV_CREST) {
+          posFr += 0.7 * w.elevationWeight;
+        }
+      } else {
+        double prox = minObjD < 10 ? static_cast<double>(10 - minObjD) : 0.0;
+        posAl += elevVal + terVal + prox * 0.06 * w.objectiveWeight;
+        if (def.type == UTYPE_ARTILLERY && sc.hexElev[h] == ELEV_CREST) {
+          posAl += 0.7 * w.elevationWeight;
+        }
+      }
+      continue;
+    }
+
     int d1 = hexDistance(sc, h, pvHex);
     int d2 = hexDistance(sc, h, psHex);
     int dPratzen = d1 < d2 ? d1 : d2;
@@ -251,12 +275,12 @@ inline double evaluateBoardState(
   }
   score += (posFr - posAl) * sign;
 
-  if (w.cordonWeight > 0.0 && st.turn >= 3) {
+  if (!sc.useGenericScoring && w.cordonWeight > 0.0 && st.turn >= 3) {
     CordonSignal cs = computeCordonSignal(sc, st);
     score += cs.pressure * sign * w.cordonWeight;
   }
 
-  if (w.bridgeDefenseWeight > 0.0 && st.turn <= 7) {
+  if (!sc.useGenericScoring && w.bridgeDefenseWeight > 0.0 && st.turn <= 7) {
     double bridgeScore = 0.0;
     Bitset1088 frOcc;
     frOcc.clear();
@@ -341,8 +365,9 @@ inline double evaluateBoardState(
     }
 
     double objRiskFr = 0.0, objRiskAl = 0.0;
-    for (int s = 0; s < 7; ++s) {
-      int oh = sc.objHex[s];
+    int objCount = sc.useGenericScoring ? sc.numObjSlots : 7;
+    for (int s = 0; s < objCount; ++s) {
+      int oh = sc.useGenericScoring ? sc.genericObjHex[s] : sc.objHex[s];
       if (oh < 0) continue;
       uint8_t owner = st.objControl[s];
       const Bitset1088& ownerOcc = (owner == SIDE_FRENCH) ? frOcc : alOcc;
@@ -368,8 +393,9 @@ inline double evaluateBoardState(
         }
       }
       if (threat > 0.0) {
-        if (owner == SIDE_FRENCH) objRiskFr += OBJ_VP[s] * threat;
-        else objRiskAl += OBJ_VP[s] * threat;
+        int vpVal = sc.useGenericScoring ? sc.objHeuristicVp[s] : OBJ_VP[s];
+        if (owner == SIDE_FRENCH) objRiskFr += vpVal * threat;
+        else objRiskAl += vpVal * threat;
       }
     }
     score += (objRiskAl - objRiskFr) * sign * 0.45 * w.objGuardWeight;
@@ -775,6 +801,41 @@ inline double expectimaxAttackValue(
 inline int16_t sectorTarget(
     const ScenarioData& sc, const GameState& st, int uid, uint8_t side,
     int cordonSealedRows, int trappedSouthCs) {
+  if (sc.useGenericScoring) {
+    int curHex = st.units[uid].hex >= 0 ? st.units[uid].hex : sc.units[uid].entryHex;
+    if (curHex < 0) curHex = sc.genericObjHex[0];
+    if (side == SIDE_FRENCH) {
+      int16_t bestHex = sc.genericObjHex[0];
+      int bestD = 999999;
+      for (int s = 0; s < sc.numObjSlots; ++s) {
+        if (st.objControl[s] == SIDE_FRENCH) continue;
+        int d = hexDistance(sc, curHex, sc.genericObjHex[s]);
+        if (d < bestD) {
+          bestD = d;
+          bestHex = sc.genericObjHex[s];
+        }
+      }
+      return bestHex;
+    } else {
+      int16_t bestLost = -1;
+      int bestLostD = 999999;
+      int16_t bestGuard = sc.genericObjHex[0];
+      int bestGuardD = 999999;
+      for (int s = 0; s < sc.numObjSlots; ++s) {
+        if (sc.objInitOwner[s] != SIDE_ALLIED) continue;
+        int d = hexDistance(sc, curHex, sc.genericObjHex[s]);
+        if (st.objControl[s] != SIDE_ALLIED && d < bestLostD) {
+          bestLostD = d;
+          bestLost = sc.genericObjHex[s];
+        }
+        if (d < bestGuardD) {
+          bestGuardD = d;
+          bestGuard = sc.genericObjHex[s];
+        }
+      }
+      return bestLost >= 0 ? bestLost : bestGuard;
+    }
+  }
   const UnitDef& uDef = sc.units[uid];
   uint8_t rg = sc.parents[uDef.parentIdx].roleGroup;
 
@@ -880,6 +941,7 @@ inline int16_t sectorTarget(
 inline int objVpValue(const ScenarioData& sc, int h) {
   int slot = sc.hexObjSlot[h];
   if (slot < 0) return 0;
+  if (sc.useGenericScoring) return sc.objHeuristicVp[slot];
   static constexpr int VP[7] = {10, 10, 6, 6, 5, 3, 3};
   return VP[slot];
 }
@@ -1187,6 +1249,7 @@ inline bool isCordonAnchorHex(const ScenarioData& sc, int h) {
 }
 inline bool isCriticalObjHex(const ScenarioData& sc, int h) {
   int slot = sc.hexObjSlot[h];
+  if (sc.useGenericScoring) return slot >= 0;
   return slot >= 0 && slot <= 4; // PV, PS, Santon, Schlapanitz, Zuran
 }
 
@@ -1225,9 +1288,14 @@ inline double scoreMoveStep(
       (dstHex == sc.objHex[OBJ_BLASOWITZ] || dstHex == sc.objHex[OBJ_HOLUBITZ])) {
     score += 2.6 * w.objectiveWeight;
   }
-  if (side == SIDE_ALLIED && uDef.type == UTYPE_INFANTRY &&
+  if (!sc.useGenericScoring && side == SIDE_ALLIED && uDef.type == UTYPE_INFANTRY &&
       (sc.hexFlags[dstHex] & HFLAG_WEST_BANK) && !(sc.hexFlags[curHex] & HFLAG_WEST_BANK)) {
     score += 3.0 * w.operationalThrustWeight;
+  }
+  if (sc.useGenericScoring && sc.penCapVp > 0 && side == sc.penSide &&
+      (sc.penTypeMask & (1u << uDef.type)) &&
+      (sc.hexFlags[dstHex] & HFLAG_WEST_BANK) && !(sc.hexFlags[curHex] & HFLAG_WEST_BANK)) {
+    score += 2.6 * w.operationalThrustWeight;
   }
 
   if (w.objGuardWeight > 0.0) {
@@ -2424,8 +2492,13 @@ inline Action chooseExpectimaxAction(
         const ParentState& dpSt = st.parents[dDef.parentIdx];
 
         int slot = sc.hexObjSlot[dh];
-        if (slot == OBJ_PRATZEN_VILLAGE || slot == OBJ_PRATZEN_SUMMIT) quickEv += 2.2 * deDrProb;
-        else if (slot >= 2 && slot <= 6) quickEv += 1.4 * deDrProb;
+        if (sc.useGenericScoring) {
+          if (slot >= 0) quickEv += (sc.objHeuristicVp[slot] >= 10 ? 2.2 : 1.4) * deDrProb;
+        } else if (slot == OBJ_PRATZEN_VILLAGE || slot == OBJ_PRATZEN_SUMMIT) {
+          quickEv += 2.2 * deDrProb;
+        } else if (slot >= 2 && slot <= 6) {
+          quickEv += 1.4 * deDrProb;
+        }
 
         if (a.attCount > 0) {
           uint8_t cFlag = (dDef.type == UTYPE_ARTILLERY) ? EFLAG_CROSS_ARTY : EFLAG_CROSS_INFCAV;

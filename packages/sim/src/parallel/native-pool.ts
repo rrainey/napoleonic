@@ -64,6 +64,11 @@ export interface SimRunnerPool {
   close(): Promise<void>;
 }
 
+export function getScenarioDataPath(scenarioId: string): string {
+  const dir = scenarioId === "ligny" ? "ligny" : "austerlitz";
+  return path.join(REPO_ROOT, "packages", "engine", "src", "scenarios", dir, "data.json");
+}
+
 export function isNativeCpuAvailable(binPath = DEFAULT_CPU_BIN): boolean {
   return existsSync(binPath);
 }
@@ -94,10 +99,12 @@ export class NativeSimPool implements SimRunnerPool {
 
   constructor(
     threadCount?: number,
-    options?: { binaryPath?: string; dataPath?: string; valueNetPath?: string }
+    options?: { binaryPath?: string; dataPath?: string; scenarioId?: string; valueNetPath?: string }
   ) {
     const binPath = options?.binaryPath ?? DEFAULT_CPU_BIN;
-    const dataPath = options?.dataPath ?? DEFAULT_DATA_PATH;
+    const dataPath =
+      options?.dataPath ??
+      (options?.scenarioId ? getScenarioDataPath(options.scenarioId) : DEFAULT_DATA_PATH);
     const valueNetPath = options?.valueNetPath ?? DEFAULT_VALUE_NET_PATH;
     if (!existsSync(binPath)) {
       throw new Error(
