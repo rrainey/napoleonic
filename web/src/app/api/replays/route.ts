@@ -19,6 +19,7 @@ export interface CuratedReplayMeta {
 
 const ALLOWED_PHASES: ReadonlyArray<{ dir: string; label: string; scenarioId: string }> = [
   { dir: "phase-09-opponent-reply-v9-rsi", label: "Phase 09 (v1.4 · Expectimax v9 Neural + Reply)", scenarioId: "austerlitz" },
+  { dir: "ligny-phase-03-neural-v2-rsi", label: "Ligny Phase 03 (v1.0 · Expectimax Gen-2 Neural + Reply)", scenarioId: "ligny" },
   { dir: "ligny-phase-02-neural-rsi", label: "Ligny Phase 02 (v1.0 · Expectimax Neural + Reply)", scenarioId: "ligny" },
   { dir: "ligny-phase-01-rsi", label: "Ligny Phase 01 (v1.0 · Expectimax + Reply)", scenarioId: "ligny" },
   { dir: "phase-07-neural-value-v7-rsi", label: "Phase 07 (v1.4 · Expectimax v7 Neural)", scenarioId: "austerlitz" },

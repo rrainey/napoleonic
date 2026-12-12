@@ -57,6 +57,14 @@ const DEFAULT_VALUE_NET_LIGNY_P2_PATH = path.join(
   "policies",
   "value-net-ligny-p2.json"
 );
+const DEFAULT_VALUE_NET_LIGNY_P3_PATH = path.join(
+  REPO_ROOT,
+  "packages",
+  "sim",
+  "src",
+  "policies",
+  "value-net-ligny-p3.json"
+);
 
 export interface SimRunnerPool {
   readonly size: number;
@@ -126,11 +134,12 @@ export class NativeSimPool implements SimRunnerPool {
       "--value-net",
       valueNetPath,
     ];
-    if (existsSync(DEFAULT_VALUE_NET_V8_PATH)) {
-      args.push("--value-net-v8", DEFAULT_VALUE_NET_V8_PATH);
-    }
     const isLigny = options?.scenarioId === "ligny" || dataPath.includes(`${path.sep}ligny${path.sep}`);
-    const v9Path = isLigny ? DEFAULT_VALUE_NET_LIGNY_P2_PATH : DEFAULT_VALUE_NET_V9_PATH;
+    const v8Path = isLigny ? DEFAULT_VALUE_NET_LIGNY_P2_PATH : DEFAULT_VALUE_NET_V8_PATH;
+    if (existsSync(v8Path)) {
+      args.push("--value-net-v8", v8Path);
+    }
+    const v9Path = isLigny ? DEFAULT_VALUE_NET_LIGNY_P3_PATH : DEFAULT_VALUE_NET_V9_PATH;
     if (existsSync(v9Path)) {
       args.push("--value-net-v9", v9Path);
     }

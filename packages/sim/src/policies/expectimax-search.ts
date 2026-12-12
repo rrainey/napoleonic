@@ -47,6 +47,7 @@ import {
   VALUE_NET_V8,
   VALUE_NET_V9,
   VALUE_NET_LIGNY_P2,
+  VALUE_NET_LIGNY_P3,
   evalValueNet,
   evalValueNetV2,
   extractValueNetFeatures,
@@ -712,19 +713,20 @@ export function evaluateBoardState(
     score += nnVal * sign * 22.0 * valueNetW;
   }
 
-  // Phase 08: Learned 64-feature Tactical Neural Value Network v2 (64->128->64->1 MLP)
+  // Phase 08 / Ligny Phase 02: Learned 64-feature Tactical Neural Value Network
   const valueNetV8W = w.valueNetV8Weight ?? 0;
   if (valueNetV8W > 0) {
     const feats2 = extractValueNetV2Features(state, index);
-    const nnVal2 = evalValueNetV2(feats2, VALUE_NET_V8);
+    const netV8 = index.pack.scenarioId === "ligny" ? VALUE_NET_LIGNY_P2 : VALUE_NET_V8;
+    const nnVal2 = evalValueNetV2(feats2, netV8);
     score += nnVal2 * sign * 22.0 * valueNetV8W;
   }
 
-  // Phase 09: Learned 64-feature Generation-3 Neural Value Network v3 (trained on Phase 08 self-play)
+  // Phase 09 / Ligny Phase 03: Generation-2/3 64-feature Neural Value Network
   const valueNetV9W = w.valueNetV9Weight ?? 0;
   if (valueNetV9W > 0) {
     const feats3 = extractValueNetV2Features(state, index);
-    const netV9 = index.pack.scenarioId === "ligny" ? VALUE_NET_LIGNY_P2 : VALUE_NET_V9;
+    const netV9 = index.pack.scenarioId === "ligny" ? VALUE_NET_LIGNY_P3 : VALUE_NET_V9;
     const nnVal3 = evalValueNetV2(feats3, netV9);
     score += nnVal3 * sign * 22.0 * valueNetV9W;
   }

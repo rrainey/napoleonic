@@ -68,36 +68,36 @@ const AUSTERLITZ_REPLAYS = [
 
 const LIGNY_REPLAYS = [
   {
-    phase: "ligny-phase-02-neural-rsi",
+    phase: "ligny-phase-03-neural-v2-rsi",
     file: "replay-french-decisive.json",
     title: "French Decisive Breakthrough",
-    badge: "+53 VP",
+    badge: "+54 VP",
     color: "blue",
-    desc: "Seed 851161 · Ligny Phase 02 Neural Champions (v1.0)",
+    desc: "Seed 882611 · Ligny Phase 03 Gen-2 Neural (v1.0)",
   },
   {
-    phase: "ligny-phase-02-neural-rsi",
+    phase: "ligny-phase-03-neural-v2-rsi",
     file: "replay-allied-strategic.json",
     title: "Prussian Strategic Victory",
-    badge: "−40 VP",
+    badge: "−41 VP",
     color: "red",
-    desc: "Seed 851103 · Ligny Phase 02 Neural Champions (v1.0)",
+    desc: "Seed 882292 · Ligny Phase 03 Gen-2 Neural (v1.0)",
   },
   {
-    phase: "ligny-phase-02-neural-rsi",
+    phase: "ligny-phase-03-neural-v2-rsi",
     file: "replay-french-tactical.json",
     title: "French Tactical Victory",
-    badge: "+16 VP",
+    badge: "+17 VP",
     color: "indigo",
-    desc: "Seed 851451 · Ligny Phase 02 Neural Champions (v1.0)",
+    desc: "Seed 882089 · Ligny Phase 03 Gen-2 Neural (v1.0)",
   },
   {
-    phase: "ligny-phase-02-neural-rsi",
+    phase: "ligny-phase-03-neural-v2-rsi",
     file: "replay-draw.json",
     title: "Knife-Edge Draw",
-    badge: "+1 VP Draw",
+    badge: "+3 VP Draw",
     color: "yellow",
-    desc: "Seed 852205 · Ligny Phase 02 Neural Champions (v1.0)",
+    desc: "Seed 880349 · Ligny Phase 03 Gen-2 Neural (v1.0)",
   },
 ];
 
@@ -121,7 +121,7 @@ export default function HomePage() {
   const scenarioPolicies =
     scenario === "ligny"
       ? [
-          { value: "promoted-champion", label: "Ligny Phase 02 RSI Champion (Expectimax Neural + Reply)" },
+          { value: "promoted-champion", label: "Ligny Phase 03 RSI Champion (Gen-2 Neural + Reply)" },
           ...AI_POLICIES.slice(1),
         ]
       : AI_POLICIES;
@@ -266,7 +266,7 @@ export default function HomePage() {
               <div>
                 <Text size="xs" tt="uppercase" fw={700} c="orange.8">
                   {scenario === "ligny"
-                    ? "Curated Battle Replays (Ligny Phase 02 Neural · ligny-v1.0)"
+                    ? "Curated Battle Replays (Ligny Phase 03 Gen-2 Neural · ligny-v1.0)"
                     : "Curated Battle Replays (Phase 09 · austerlitz-v1.4)"}
                 </Text>
                 <Text size="xs" c="dimmed">

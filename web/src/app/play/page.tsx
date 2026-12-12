@@ -681,7 +681,7 @@ function PlayContent() {
                         <>
                           <Menu.Label>
                             {scenarioId === "ligny"
-                              ? "Ligny Phase 02 Neural Replays (ligny-v1.0)"
+                              ? "Ligny Phase 03 Gen-2 Neural Replays (ligny-v1.0)"
                               : "Phase 09 Neural+Reply Replays (austerlitz-v1.4)"}
                           </Menu.Label>
                           {curatedReplays
@@ -689,7 +689,7 @@ function PlayContent() {
                               (r) =>
                                 r.phase ===
                                 (scenarioId === "ligny"
-                                  ? "ligny-phase-02-neural-rsi"
+                                  ? "ligny-phase-03-neural-v2-rsi"
                                   : "phase-09-opponent-reply-v9-rsi")
                             )
                             .map((r) => (

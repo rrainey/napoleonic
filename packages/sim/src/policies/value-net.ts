@@ -21,6 +21,7 @@ import valueNetJson from "./value-net-v7.json" with { type: "json" };
 import valueNetV8Json from "./value-net-v8.json" with { type: "json" };
 import valueNetV9Json from "./value-net-v9.json" with { type: "json" };
 import valueNetLignyP2Json from "./value-net-ligny-p2.json" with { type: "json" };
+import valueNetLignyP3Json from "./value-net-ligny-p3.json" with { type: "json" };
 
 export const VALUE_NET_IN = 48;
 export const VALUE_NET_H1 = 64;
@@ -51,6 +52,7 @@ export const VALUE_NET_V7: ValueNetArtifact = valueNetJson as ValueNetArtifact;
 export const VALUE_NET_V8: ValueNetArtifact = valueNetV8Json as ValueNetArtifact;
 export const VALUE_NET_V9: ValueNetArtifact = valueNetV9Json as ValueNetArtifact;
 export const VALUE_NET_LIGNY_P2: ValueNetArtifact = valueNetLignyP2Json as ValueNetArtifact;
+export const VALUE_NET_LIGNY_P3: ValueNetArtifact = valueNetLignyP3Json as ValueNetArtifact;
 
 const PRATZEN_AUGEZD_CORDON: readonly HexId[] = [
   1520, 1521, 1422, 1423, 1424, 1425, 1426, 1427,
